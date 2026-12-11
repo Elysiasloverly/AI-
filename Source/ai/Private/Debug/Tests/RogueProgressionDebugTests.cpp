@@ -114,6 +114,30 @@ bool FRogueDebugResetProgressTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueDebugUnlockAllTest, "Rogue.MetaProgression.DebugUnlock.PersistsAllRanksAndPreservesRewards", RogueBrickDebugTests::Flags)
+bool FRogueDebugUnlockAllTest::RunTest(const FString&)
+{
+    RogueBrickDebugTests::FSlot Slot;
+    const auto* Tree = URogueUpgradeTreeDefinition::GetDefaultDefinition();
+    if (!TestNotNull(TEXT("The real progression tree is available"), Tree)) return false;
+    auto* Save = NewObject<URogueProgressionSaveGame>();
+    Save->IceBricks = 61;
+    const FGuid Receipt = FGuid::NewGuid();
+    Save->AppliedBossRewards.Add(Receipt);
+    if (!TestTrue(TEXT("Create the isolated local save"), UGameplayStatics::SaveGameToSlot(Save, Slot.Name, 0))) return false;
+
+    FText Error;
+    if (!TestTrue(TEXT("Unlock every rank"), URogueProgressionSubsystem::UnlockAllInSlotForDebug(Slot.Name, 0, Tree, Error))) return false;
+    bool bWritable = false;
+    auto* Loaded = URogueProgressionSubsystem::LoadProfileFromSlot(Slot.Name, 0, Tree, bWritable, Error);
+    if (!TestNotNull(TEXT("Read the result back from disk"), Loaded)) return false;
+    for (const auto& Node : Tree->GetNodes())
+        TestEqual(Node.NodeId.ToString(), Tree->GetNodeRank(Loaded->Progression, Node.NodeId), Tree->GetMaximumRank(Node));
+    TestEqual(TEXT("No currency is spent"), Loaded->IceBricks, 61);
+    TestTrue(TEXT("The boss reward remains claimed"), Loaded->AppliedBossRewards.Contains(Receipt));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueDebugResetInvalidInputTest, "Rogue.MetaProgression.DebugReset.InvalidDefinitionDoesNotWrite", RogueBrickDebugTests::Flags)
 bool FRogueDebugResetInvalidInputTest::RunTest(const FString& Parameters)
 {

@@ -6,7 +6,7 @@
 
 class ARogueCharacter;
 class UBoxComponent;
-class UParticleSystem;
+class UNiagaraSystem;
 class USceneComponent;
 class UStaticMeshComponent;
 
@@ -92,5 +92,5 @@ private:
 	TObjectPtr<USceneComponent> PromptAnchor;
 
 	UPROPERTY(EditDefaultsOnly, Category = "商店表现", meta = (DisplayName = "落地尘土"))
-	TObjectPtr<UParticleSystem> LandingDust;
+	TObjectPtr<UNiagaraSystem> LandingDust;
 };

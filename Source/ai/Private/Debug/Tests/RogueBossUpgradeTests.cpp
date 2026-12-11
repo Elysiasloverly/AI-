@@ -8,6 +8,7 @@
 #include "Combat/Targeting/RogueEnemyTrackerSubsystem.h"
 #include "Combat/Weapons/RogueWeapon_HellTower.h"
 #include "Enemies/RogueEnemy.h"
+#include "Enemies/Components/RogueBossSkillComponent.h"
 #include "Engine/DataTable.h"
 #include "Engine/World.h"
 #include "Framework/RogueGameBalanceAsset.h"
@@ -312,6 +313,8 @@ bool FRogueBossDeathRewardOrderTest::RunTest(const FString& Parameters)
     using namespace RogueBossUpgradeTests;
     FFixture F; if (!F.Initialize(*this)) { return false; }
     auto* Boss = F.SpawnBoss(*this); if (!Boss) { return false; }
+    // The two Frozen Revival tests cover a lethal hit that is intentionally intercepted.
+    Boss->BossSkills->ResetForPool();
     const int32 Level = F.Players[0]->GetPlayerLevel();
     TestFalse(TEXT("No selection before the lethal hit"), F.States[0]->IsAwaitingUpgradeChoice());
     const float HP = Boss->GetCurrentHealth();

@@ -4,9 +4,8 @@
 #include "RogueCombatAccentEffect.generated.h"
 
 class ARogueCombatAccentEffect;
-class UMaterialInterface;
-class UMaterialInstanceDynamic;
-class UStaticMeshComponent;
+class UNiagaraComponent;
+class UNiagaraSystem;
 
 /** Cosmetic identity only; no damage, range or status-effect semantics. */
 UENUM(BlueprintType)
@@ -52,26 +51,21 @@ class AI_API ARogueCombatAccentEffect : public AActor
     GENERATED_BODY()
 public:
     ARogueCombatAccentEffect();
-    virtual void Tick(float DeltaSeconds) override;
     void Activate(const FRogueCombatAccentSettings& Settings,const FVector& Location,const FVector& Direction,bool bImpact);
     void Deactivate();
     bool IsAvailableInPool() const { return bAvailable; }
-    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效",meta=(DisplayName="闪光材质")) TObjectPtr<UMaterialInterface> AccentMaterial;
+    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效") TObjectPtr<UNiagaraSystem> NiagaraOverride;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效|节奏",meta=(DisplayName="运动节奏")) ERogueAccentMotionProfile MotionProfile=ERogueAccentMotionProfile::Legacy;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效|节奏",meta=(DisplayName="亮核尺寸",ClampMin=".2",ClampMax="3")) float CoreSizeMultiplier=1;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效|节奏",meta=(DisplayName="扩散环尺寸",ClampMin=".2",ClampMax="3")) float RingSizeMultiplier=1;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效|节奏",meta=(DisplayName="碎片飞散距离",ClampMin=".2",ClampMax="3")) float ShardDistanceMultiplier=1;
-    UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="特效") TObjectPtr<UStaticMeshComponent> Core;
-    UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="特效") TObjectPtr<UStaticMeshComponent> Ring;
+    UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="特效") TObjectPtr<UNiagaraComponent> AccentVisual;
+
 private:
-    void UpdateVisuals();
-    void EnsureMaterials();
-    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Shards;
-    UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Materials;
-    FRogueCombatAccentSettings Current;
-    FVector FlightDirection=FVector::ForwardVector;
-    FVector2D ShardDirections[6];
-    float Age=0;
-    float VisualSeed=0;
-    bool bAvailable=true,bHit=false;
+    UPROPERTY() TObjectPtr<UNiagaraSystem> CastSystem;
+    UPROPERTY() TObjectPtr<UNiagaraSystem> HitSystem;
+    UPROPERTY() TObjectPtr<UNiagaraSystem> BurstSystem;
+
+    FTimerHandle ReleaseTimer;
+    bool bAvailable=true;
 };

@@ -8,8 +8,12 @@
 #include "AbilitySystem/RogueAbilitySystemLibrary.h"
 #include "AbilitySystem/RogueGameplayTags.h"
 #include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+#include "UObject/ConstructorHelpers.h"
 
 ARogueProjectile::ARogueProjectile()
 {
@@ -25,6 +29,14 @@ ARogueProjectile::ARogueProjectile()
 	Collision->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
 	Collision->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Ignore);
 	RootComponent = Collision;
+
+	FlightTrail = CreateDefaultSubobject<UNiagaraComponent>(TEXT("FrostFlightTrail"));
+	FlightTrail->SetupAttachment(RootComponent);
+	FlightTrail->SetAutoActivate(false);
+	FlightTrail->SetCastShadow(false);
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> TrailSystem(
+		TEXT("/Game/GameAssets/ArtDirection/Niagara/NS_FrostShotTrail.NS_FrostShotTrail"));
+	FlightTrail->SetAsset(TrailSystem.Object);
 
 	ProjectileMovement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("ProjectileMovement"));
 	ProjectileMovement->SetUpdatedComponent(Collision);
@@ -46,6 +58,14 @@ void ARogueProjectile::BeginPlay()
 
 	// 只允许命中球参与查询；蓝图追加的网格/特效组件不参与物理和碰撞。
 	RogueCombatCollision::DisableNonHitCollision(this, Collision);
+	if (FlightTrail->GetAsset())
+	{
+		for (UStaticMeshComponent* Mesh : TInlineComponentArray<UStaticMeshComponent*>(this))
+		{
+			// The asset still owns its projectile body and lights.
+			if (Mesh->GetFName() == TEXT("TrailMesh")) Mesh->SetHiddenInGame(true);
+		}
+	}
 	DeactivateToPool();
 }
 
@@ -69,6 +89,13 @@ void ARogueProjectile::ActivatePooledProjectile(AActor* InOwner, APawn* InInstig
 	// 贴脸发射可能在开启碰撞时已经命中并回池，不能再启动移动组件。
 	if (bPoolAvailable) { return; }
 	Collision->ClearMoveIgnoreActors();
+	if (GetNetMode() != NM_DedicatedServer && FlightTrail->GetAsset())
+	{
+		FlightTrail->SetRelativeLocation(VisualConfig.TrailOffset);
+		FlightTrail->SetVariableFloat(TEXT("User.Width"), 7.f);
+		FlightTrail->SetVariableFloat(TEXT("User.Duration"), .14f);
+		FlightTrail->Activate(true);
+	}
 
 	if (AActor* OwnerActor = GetOwner())
 	{
@@ -101,6 +128,7 @@ void ARogueProjectile::DeactivateToPool()
     { Tracker->ReleaseWeaponTarget(this); }
 	bPoolAvailable = true;
 	bResolvedImpact = true;
+	FlightTrail->DeactivateImmediate();
 
 	if (ProjectileMovement != nullptr)
 	{

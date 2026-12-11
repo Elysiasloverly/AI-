@@ -348,9 +348,6 @@ bool FRogueNightWaveClockTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueBossCatalogCompositionTest,"Rogue.Gameplay.BossSkills.NineSkills.CatalogUsesActualBlueprintAndWave",RogueWaveProgressionTests::Flags)
 bool FRogueBossCatalogCompositionTest::RunTest(const FString&)
 {
-    RogueWaveProgressionTests::FFixture F; if (!F.Initialize()) return false;
-    FRogueWaveProgressionTestAccess::CompositionBlueprints(F.Mode,F.Spawn);
-    auto& Run=FRogueWaveProgressionTestAccess::Run(F.Mode);
     const auto* Catalog=LoadObject<UDataTable>(nullptr,TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
     if (!TestNotNull(TEXT("Live boss catalog"),Catalog)) return false;
     int32 EnabledSkills=0;
@@ -359,26 +356,44 @@ bool FRogueBossCatalogCompositionTest::RunTest(const FString&)
         const auto* Row=reinterpret_cast<const FRogueBossSkillRow*>(Pair.Value);
         if (Row->bEnabled && Row->AbilityClass) ++EnabledSkills;
     }
-    for (const FIntPoint Sample : { FIntPoint(10,3), FIntPoint(30,4), FIntPoint(100,EnabledSkills) })
+    for (const int32 Interval : {10, 13})
     {
-        Run.CurrentWave=Sample.X;
-        FRogueWaveProgressionTestAccess::Composition(F.Mode,Sample.Y==4,1.f);
-        F.Spawn->SpawnBoss(Run,F.Player,F.Region);
-        auto* Boss=F.Find(true);
-        if (!TestNotNull(TEXT("Actual blueprint boss spawns"),Boss)) return false;
-        const auto& Chosen=Boss->BossSkills->GetSelectedSkills();
-        TestEqual(TEXT("Day/night/final selected count"),Chosen.Num(),Sample.Y);
-        TSet<FName> Unique;
-        for (const auto& H:Chosen)
+        RogueWaveProgressionTests::FFixture F;
+        if (!F.Initialize(3, Interval)) return false;
+        FRogueWaveProgressionTestAccess::CompositionBlueprints(F.Mode, F.Spawn);
+        auto& Run = FRogueWaveProgressionTestAccess::Run(F.Mode);
+
+        const auto VerifyWave = [&](int32 Wave, int32 ExpectedCount)
         {
-            Unique.Add(H.RowName);
-            const auto* R=H.GetRow<FRogueBossSkillRow>(TEXT("Catalog test"));
-            TestTrue(TEXT("Every chosen row is enabled and has a skill, icon and guide"),R && R->bEnabled && R->AbilityClass && R->Icon && !R->Description.IsEmpty());
-        }
-        TestEqual(TEXT("Sampled without replacement"),Unique.Num(),Chosen.Num());
-        auto* GS=F.World->GetGameState<ARogueGameState>();GS->RefreshBossHealthView();
-        TestEqual(TEXT("HUD snapshot carries exactly the Boss selection"),GS->GetBossHealthView().Skills.Num(),Sample.Y);
-        F.Clear(true); Run.bBossAlive=false;
+            Run.CurrentWave = Wave;
+            const bool bNight = (Wave > 20 && Wave <= 40) || (Wave > 60 && Wave <= 80);
+            FRogueWaveProgressionTestAccess::Composition(F.Mode, bNight, 1.f);
+            F.Spawn->SpawnBoss(Run, F.Player, F.Region);
+            const auto* Boss = F.Find(true);
+            if (!TestNotNull(TEXT("Actual blueprint boss spawns"), Boss)) return false;
+            const auto& Chosen = Boss->BossSkills->GetSelectedSkills();
+            TestEqual(FString::Printf(TEXT("Wave %d with interval %d has the expected count"), Wave, Interval), Chosen.Num(), ExpectedCount);
+            TSet<FName> Unique;
+            for (const auto& Handle : Chosen)
+            {
+                Unique.Add(Handle.RowName);
+                const auto* Row = Handle.GetRow<FRogueBossSkillRow>(TEXT("Catalog test"));
+                TestTrue(TEXT("Every chosen row is enabled and has a skill, icon and guide"),
+                    Handle.DataTable == Catalog && Row && Row->bEnabled && Row->AbilityClass && Row->Icon && !Row->Description.IsEmpty());
+            }
+            TestEqual(TEXT("Sampled without replacement"), Unique.Num(), Chosen.Num());
+            auto* GS = F.World->GetGameState<ARogueGameState>();
+            GS->RefreshBossHealthView();
+            TestEqual(TEXT("HUD snapshot carries exactly the Boss selection"), GS->GetBossHealthView().Skills.Num(), ExpectedCount);
+            F.Clear(true);
+            Run.bBossAlive = false;
+            return true;
+        };
+
+        int32 ExpectedCount = 3;
+        for (int32 Wave = Interval; Wave < ARogueGameMode::VictoryWave; Wave += Interval, ++ExpectedCount)
+            if (!VerifyWave(Wave, FMath::Min(ExpectedCount, EnabledSkills))) return false;
+        if (!VerifyWave(ARogueGameMode::VictoryWave, EnabledSkills)) return false;
     }
     return true;
 }

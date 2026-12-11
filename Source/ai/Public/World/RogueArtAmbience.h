@@ -5,8 +5,11 @@
 #include "RogueArtAmbience.generated.h"
 
 class UInstancedStaticMeshComponent;
+class UMaterialInterface;
+class UMaterialInstanceDynamic;
+class UNiagaraComponent;
 
-/** Visual-only, deterministic instanced petals / leaves / glints. Animation lives in the material. */
+/** Visual-only terrain motes with map-authored distribution and palette. */
 UCLASS(Blueprintable, meta=(DisplayName="绘本环境微粒"))
 class AI_API ARogueArtAmbience : public AActor
 {
@@ -35,4 +38,9 @@ public:
     /** Rebuild after editing placement or distribution; never adds collision or navigation. */
     UFUNCTION(CallInEditor, BlueprintCallable, Category="氛围", meta=(DisplayName="重新分布微粒"))
     void Rebuild();
+
+private:
+    UPROPERTY(VisibleAnywhere, Category="氛围") TObjectPtr<UNiagaraComponent> NiagaraMotes;
+    UPROPERTY() TObjectPtr<UMaterialInterface> NiagaraArt;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> NiagaraMaterial;
 };

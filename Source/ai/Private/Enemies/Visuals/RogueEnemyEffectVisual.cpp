@@ -1,4 +1,5 @@
 #include "Enemies/Visuals/RogueEnemyEffectVisual.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
 #include "Components/SceneComponent.h"
 #include "Components/DecalComponent.h"
@@ -16,12 +17,16 @@ void ARogueEnemyEffectVisual::BeginPlay()
 {
     Super::BeginPlay();SetActorEnableCollision(false);
     for (auto* Mesh:TInlineComponentArray<UStaticMeshComponent*>(this))
-    { Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetGenerateOverlapEvents(false);Mesh->SetSimulatePhysics(false); }
+    {
+        Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetGenerateOverlapEvents(false);Mesh->SetSimulatePhysics(false);
+        URogueNiagaraMeshVisual::Sync(Mesh);
+    }
 }
 void ARogueEnemyEffectVisual::HideVisual()
 {
     ARogueGroundEffectFade::CaptureActor(this);
     SetActorHiddenInGame(true);
+    for (auto* Mesh : TInlineComponentArray<UStaticMeshComponent*>(this)) URogueNiagaraMeshVisual::Sync(Mesh);
 }
 void ARogueEnemyEffectVisual::EndPlay(const EEndPlayReason::Type Reason)
 {
@@ -53,6 +58,7 @@ void ARogueEnemyEffectVisual::ConfigureCircle(FVector Center,float Radius)
             { Decal->DecalSize=Size;Decal->MarkRenderStateDirty(); }
         }
     SetActorHiddenInGame(false);
+    for (auto* Mesh : TInlineComponentArray<UStaticMeshComponent*>(this)) URogueNiagaraMeshVisual::Sync(Mesh);
 }
 void ARogueEnemyEffectVisual::ConfigureBeam(FVector Start,FVector End)
 {
@@ -64,6 +70,7 @@ void ARogueEnemyEffectVisual::ConfigureBeam(FVector Start,FVector End)
         const auto S=M->GetRelativeScale3D();M->SetRelativeScale3D(FVector(S.X,S.Y,D.Size()/FMath::Max(Length,1.)));
     }
     SetActorHiddenInGame(false);
+    for (auto* Mesh : TInlineComponentArray<UStaticMeshComponent*>(this)) URogueNiagaraMeshVisual::Sync(Mesh);
 }
 void ARogueEnemyEffectVisual::ConfigureMarker(FVector Center,float Radius,float Top)
 {

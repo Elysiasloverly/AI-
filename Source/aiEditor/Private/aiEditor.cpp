@@ -9,7 +9,6 @@ class FRogueEditorModule : public IModuleInterface
 public:
     void StartupModule() override
     {
-        if (IsRunningCommandlet()) return;
         auto& PropertyEditor = FModuleManager::LoadModuleChecked<FPropertyEditorModule>(TEXT("PropertyEditor"));
         PropertyEditor.RegisterCustomPropertyTypeLayout(FRogueBossAttackSettings::StaticStruct()->GetFName(),
             FOnGetPropertyTypeCustomizationInstance::CreateStatic(&FRogueBossAttackSettingsCustomization::MakeInstance));
@@ -17,7 +16,6 @@ public:
 
     void ShutdownModule() override
     {
-        if (IsRunningCommandlet()) return;
         if (auto* PropertyEditor = FModuleManager::GetModulePtr<FPropertyEditorModule>(TEXT("PropertyEditor")))
             PropertyEditor->UnregisterCustomPropertyTypeLayout(FRogueBossAttackSettings::StaticStruct()->GetFName());
     }

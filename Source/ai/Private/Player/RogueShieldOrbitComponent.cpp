@@ -1,4 +1,5 @@
 #include "Player/RogueShieldOrbitComponent.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/Pooling/RogueCombatPoolSubsystem.h"
 
 #include "AbilitySystem/RogueAttributeSet.h"
@@ -115,6 +116,7 @@ void URogueShieldOrbitComponent::RefreshShieldVisuals()
 		const FVector Position = Center + FVector(FMath::Cos(Radians) * Radius, FMath::Sin(Radians) * Radius, 0);
 		const FQuat Rotation = FRotator(0, Angle, 0).Quaternion() * MeshRotation.Quaternion();
 		Mesh->SetWorldTransform(FTransform(Rotation, Position, MeshScale));
+        URogueNiagaraMeshVisual::Sync(Mesh);
 	}
 }
 
@@ -125,7 +127,11 @@ void URogueShieldOrbitComponent::SetShieldVisible(bool bVisible)
     if(bVisible){AppearanceStartTime=GetWorld()->GetTimeSeconds();DamagePulseTime=-10000.f;}
 	for (UStaticMeshComponent* Mesh : OrbitMeshes)
 	{
-		if (IsValid(Mesh)) { Mesh->SetVisibility(bVisible); }
+		if (IsValid(Mesh))
+        {
+            Mesh->SetVisibility(bVisible);
+            if (!bVisible) URogueNiagaraMeshVisual::Sync(Mesh);
+        }
 	}
 }
 
@@ -149,6 +155,9 @@ void URogueShieldOrbitComponent::DestroyOrbitMeshes()
 		if (IsValid(Mesh))
 		{
 			if (AActor* Owner = GetOwner()) { Owner->RemoveInstanceComponent(Mesh); }
+            const auto Children = Mesh->GetAttachChildren();
+            for (USceneComponent* Child : Children)
+                if (auto* Visual = Cast<URogueNiagaraMeshVisual>(Child)) Visual->DestroyComponent();
 			Mesh->DestroyComponent();
 		}
 	}

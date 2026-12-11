@@ -226,7 +226,11 @@ bool FFlyingBalanceCurveTest::RunTest(const FString&)
                 float CurveHealth=0,CurveDamage=0;
                 TestTrue(TEXT("Health curve available"),Balance->TryEvaluateGrowthCurve(Boss?TEXT("BossHealth"):TEXT("EnemyHealth"),Wave,CurveHealth));
                 TestTrue(TEXT("Damage curve available"),Balance->TryEvaluateGrowthCurve(Boss?TEXT("BossDamage"):TEXT("EnemyDamage"),Wave,CurveDamage));
-                TestEqual(TEXT("Type health applied once"),Profile.Health,CurveHealth*(Boss?Row->BossHealthMultiplier:Row->HealthMultiplier));
+                const float ScaledHealth=CurveHealth*(Boss?Row->BossHealthMultiplier:Row->HealthMultiplier);
+                const float ExpectedHealth=Boss && Wave==ARogueGameMode::VictoryWave ? Balance->BossStats.FinalBossHealth
+                    : !Boss && Balance->EnemyStats.MaxHealth>=0.f ? FMath::Min(ScaledHealth,Balance->EnemyStats.MaxHealth)
+                    : ScaledHealth;
+                TestEqual(TEXT("Type health applied once before the appropriate wave cap"),Profile.Health,ExpectedHealth);
                 TestEqual(TEXT("Type damage applied once"),Profile.Damage,CurveDamage*(Boss?Row->BossDamageMultiplier:Row->DamageMultiplier));
                 const auto A=RogueEnemyArchetypes::BuildEnemyArchetypeFromDataTable(Table,Type,Boss);
                 const auto S=A.Flying.Sanitized();

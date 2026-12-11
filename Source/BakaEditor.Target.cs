@@ -8,8 +8,8 @@ public class BakaEditorTarget : TargetRules
 	public BakaEditorTarget(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Editor;
-		DefaultBuildSettings = BuildSettingsVersion.V5;
-		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_5;
+		DefaultBuildSettings = BuildSettingsVersion.V8;
+		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_9;
 
 		ExtraModuleNames.AddRange( new string[] { "ai", "aiEditor" } );
 	}

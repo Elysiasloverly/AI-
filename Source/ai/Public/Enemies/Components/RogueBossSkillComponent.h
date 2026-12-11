@@ -22,7 +22,6 @@ public:
     URogueBossSkillComponent();
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Boss技能",meta=(DisplayName="技能插槽",RowType="/Script/ai.RogueBossSkillRow")) TArray<FDataTableRowHandle> SkillSlots;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Boss技能",meta=(DisplayName="随机技能目录")) TObjectPtr<UDataTable> SkillCatalog;
-    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Boss技能",meta=(DisplayName="抽取规则")) FRogueBossSkillSelection Selection;
     const TArray<FDataTableRowHandle>& GetSelectedSkills() const { return SelectedSkills; }
     UPROPERTY(EditDefaultsOnly,BlueprintReadWrite,Category="Boss技能",meta=(DisplayName="自动释放技能")) bool bAutoUseSkills=true;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Boss技能|表现", meta=(DisplayName="蓄力符阵材质"))

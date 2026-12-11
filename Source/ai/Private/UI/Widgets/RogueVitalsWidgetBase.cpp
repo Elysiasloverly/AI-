@@ -245,7 +245,7 @@ void URogueVitalsWidgetBase::UpdateDashRingPosition(const FGeometry& Geometry, f
         return;
     }
     auto* Owner = GetOwningPlayer();
-    auto* Pawn = Owner ? Owner->GetPawn() : nullptr;
+    const APawn* Pawn = Owner ? Owner->GetPawn() : nullptr;
     auto* RingSlot = Cast<UCanvasPanelSlot>(PlayerDashRing->Slot);
     FVector2D ScreenPosition;
     const bool bCanProject = Owner && Owner->IsLocalController() && IsValid(Pawn) && RingSlot && !CachedView.bDowned

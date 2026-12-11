@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.5",
+	"EngineAssociation": "{2F64ECBB-4CDE-2784-DD19-ADAE63D2FFDC}",
 	"Category": "Game",
 	"Description": "Baka！—— 俯视角肉鸽动作生存（联机合作）",
 	"Modules": [
@@ -25,6 +25,14 @@
 		},
 		{
 			"Name": "GameplayAbilities",
+			"Enabled": true
+		},
+		{
+			"Name": "Cascade",
+			"Enabled": true
+		},
+		{
+			"Name": "Niagara",
 			"Enabled": true
 		},
 		{

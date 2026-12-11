@@ -39,7 +39,7 @@ const FName SkillNames[] = {
     TEXT("Octagram"), TEXT("RollingSuns"), TEXT("JudgmentRay"),
     TEXT("LastBloom"), TEXT("ScarletRain"), TEXT("FlameCrescents"),
     TEXT("EndlessRing"), TEXT("DiamondReversal"), TEXT("FrostPursuit"),
-    TEXT("SkyfirePillar"), TEXT("Crossfire"), TEXT("VoidPrison"), TEXT("FrozenRevival")
+    TEXT("SkyfirePillar"), TEXT("Crossfire"), TEXT("VoidPrison"), TEXT("FrozenRevival"), TEXT("AstralBarrage")
 };
 
 void Message(const FString& Text)
@@ -92,7 +92,7 @@ void Run(const TArray<FString>& Args, UWorld* World)
             const auto* Row = Catalog->FindRow<FRogueBossSkillRow>(SkillNames[Index], TEXT("Boss skill preview list"));
             if (Row) UE_LOG(LogTemp, Display, TEXT("[BossSkillPreview] %d  %s  %s"), Index + 1, *SkillNames[Index].ToString(), *Row->DisplayName.ToString());
         }
-        Message(TEXT("输入 Rogue.Test.BossSkill 1 到 13，或直接填写表中的行名。"));
+        Message(TEXT("输入 Rogue.Test.BossSkill 1 到 14，或直接填写表中的行名。"));
         return;
     }
     if (Args[0].Equals(TEXT("stop"), ESearchCase::IgnoreCase))
@@ -172,6 +172,6 @@ void Run(const TArray<FString>& Args, UWorld* World)
 
 static FAutoConsoleCommandWithWorldAndArgs BossSkillPreviewCommand(
     TEXT("Rogue.Test.BossSkill"),
-    TEXT("Preview one real Boss skill in a battle map: <1..13|RowName|list|stop> [baseDamage=0]. Restart PIE to resume normal play."),
+    TEXT("Preview one real Boss skill in a battle map: <1..14|RowName|list|stop> [baseDamage=0]. Restart PIE to resume normal play."),
     FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RogueBossSkillPreview::Run));
 #endif

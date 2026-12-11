@@ -40,7 +40,7 @@ void ARogueBossAttackActor::UpdateSkyfireVisuals(float Age)
         FRotator(0, Age * 17.f, 0), Age, Active ? Fade * Intro : 0.f, Warmup, Flash);
     ArenaLayer(Glow, Mid, BaseGlowScale * FVector(Radius / 50.f, Radius / 50.f, Length / 100.f),
         FRotator(0, -Age * 32.f, 0), Age, Active ? Fade * Intro : 0.f, Warmup, Flash);
-    ArenaLayer(Warning, FVector(0, 0, 10.f), FVector(Radius / 50.f, Radius / 50.f, 1), FRotator::ZeroRotator,
+    DrawHazardWarning(FVector(0, 0, 10.f), FVector(Radius / 50.f, Radius / 50.f, 1), FRotator::ZeroRotator,
         Age, Fade * (Active ? .7f : 1.f), Active ? 1.f : Warmup, Flash, Active ? 1.f : 0.f);
     ArenaLayer(Trail, FVector(0, 0, 14.f), FVector(Radius / 50.f * 1.12f, Radius / 50.f * 1.12f, 1),
         FRotator(0, -Age * 25.f, 0), Age, Active ? Intro * Fade * .85f : 0.f, Intro, Flash, 1);
@@ -71,7 +71,7 @@ void ARogueBossAttackActor::UpdateCrossfireVisuals(float Age)
 
     const FVector Ground(0, 0, 11.f - Radius * .65f);
     const FVector LaneMid = Payload.Origin + Aim * Payload.TravelDistance * .5f - GetActorLocation() + Ground;
-    ArenaLayer(Warning, LaneMid, FVector(Payload.TravelDistance / 100.f, Radius / 50.f, 1), Aim.Rotation(),
+    DrawHazardWarning(LaneMid, FVector(Payload.TravelDistance / 100.f, Radius / 50.f, 1), Aim.Rotation(),
         Age, Active ? .65f * (1.f - FMath::SmoothStep(0.f, .22f, Age)) : .8f, Warmup, Flash, Active ? 1.f : 0.f);
     ArenaLayer(Trail, -Aim * Radius * 1.9f + Ground, FVector(Radius / 50.f * 3.7f, Radius / 50.f, 1),
         Aim.Rotation(), Age, Active ? EndFade * .65f : 0.f, Warmup, Flash);

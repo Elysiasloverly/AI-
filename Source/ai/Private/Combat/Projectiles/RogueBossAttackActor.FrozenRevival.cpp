@@ -1,4 +1,5 @@
 #include "Combat/Projectiles/RogueBossAttackActor.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/Visuals/RogueFrozenRevivalBurst.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
 #include "Components/StaticMeshComponent.h"
@@ -65,7 +66,11 @@ void ARogueBossAttackActor::RetireFrozenRevivalVisuals()
     TArray<USceneComponent*> Shell{Body.Get(),Glow.Get(),Trail.Get(),Accent.Get()};
     for(UStaticMeshComponent* Mesh:FrozenShards)Shell.Add(Mesh);
     ARogueGroundEffectFade::CaptureComponents(GetWorld(),Shell,.22f);
-    for(UStaticMeshComponent* Mesh:FrozenShards)Mesh->SetVisibility(false);
+    for (UStaticMeshComponent* Mesh : FrozenShards)
+    {
+        Mesh->SetVisibility(false);
+        URogueNiagaraMeshVisual::Sync(Mesh);
+    }
     const TArray<USceneComponent*> Floor{Warning.Get()};
     ARogueGroundEffectFade::CaptureComponents(GetWorld(),Floor,.65f);
 }

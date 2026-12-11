@@ -17,6 +17,8 @@ class ARogueOrbitingBlade;
 class UStaticMesh;
 class UInputAction;
 class APlayerController;
+class UNiagaraSystem;
+class UNiagaraRendererProperties;
 
 /** 编辑器脚本辅助：资产校验、受控保存与临时预览；不参与正式游戏模块。 */
 UCLASS()
@@ -25,6 +27,19 @@ class URogueEditorAssetUtils : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 
 public:
+    UFUNCTION(BlueprintCallable, Category="Rogue|Editor|Niagara")
+    static void AddNiagaraAccentParameters(UNiagaraSystem* System);
+
+    UFUNCTION(BlueprintCallable, Category="Rogue|Editor|Niagara")
+    static bool ResetGeneratedNiagaraEmitters(UNiagaraSystem* System);
+
+    UFUNCTION(BlueprintCallable, Category="Rogue|Editor|Niagara")
+    static UNiagaraRendererProperties* MakeNiagaraPresentationRenderer(UNiagaraSystem* System,
+        UMaterialInterface* Material, FName RendererType, bool bMaterialOverride);
+
+    UFUNCTION(BlueprintCallable, Category="Rogue|Editor|Niagara")
+    static bool ValidateNiagaraSystem(UNiagaraSystem* System, int32 EmitterCount);
+
     UFUNCTION(BlueprintCallable,Category="Rogue|Editor|Preview")
     static int32 GrantPreviewLevels(ARogueCharacter* Player,int32 Count=1);
     UFUNCTION(BlueprintCallable,Category="Rogue|Editor|Preview")
@@ -90,6 +105,9 @@ public:
 	/** MarkPackageDirty + UEditorAssetLibrary::SaveAsset；用于 Python 修改 DataTable 后落盘。 */
 	UFUNCTION(BlueprintCallable, Category = "Rogue|Editor")
 	static bool SaveAsset(UObject* Asset);
+
+    UFUNCTION(BlueprintCallable, Category="Rogue|Editor|Boss")
+    static bool AddAstralBarrageSkill(UDataTable* Table, UTexture2D* Icon);
 
     /** 创建可编辑的Rich曲线数据；线性关键帧、右侧线性外推，不自动保存或更新已存在的平衡资产。 */
     UFUNCTION(BlueprintCallable, Category = "Rogue|Editor|Balance")

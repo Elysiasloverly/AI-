@@ -1,4 +1,5 @@
 #include "Player/RoguePerfectDodgeComponent.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Player/RogueCharacter.h"
 #include "Player/RoguePlayerBalanceAsset.h"
 #include "AbilitySystem/RogueGameplayTags.h"
@@ -7,15 +8,23 @@
 #include "Combat/Visuals/RogueCombatFocusSubsystem.h"
 #include "Combat/Visuals/RogueBattleCameraModifier.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
+#include "UObject/ConstructorHelpers.h"
 
 URoguePerfectDodgeComponent::URoguePerfectDodgeComponent()
 {
     PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.bStartWithTickEnabled=false;
     PrimaryComponentTick.bAllowTickOnDedicatedServer=false;PrimaryComponentTick.TickGroup=TG_PostPhysics;
     SetIsReplicatedByDefault(false);
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> System(
+        TEXT("/Game/GameAssets/ArtDirection/Niagara/NS_DodgeSlip.NS_DodgeSlip"));
+    SlipSystem = System.Object;
 }
 void URoguePerfectDodgeComponent::BeginDash(float Duration)
 {
@@ -63,6 +72,24 @@ void URoguePerfectDodgeComponent::PlayPerfectDodgePresentation()
     if(!Player)return;
     if(auto* PC=Cast<APlayerController>(Player->GetController());PC && PC->IsLocalController())
         if(auto* Camera=URogueBattleCameraModifier::ForPlayer(PC))Camera->PlayDodge(VisualSeconds,Darkness);
+    if (SlipSystem)
+    {
+        const double FootOffset = 12. - Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+        FRotator Direction = Player->GetVelocity().GetSafeNormal2D().Rotation();
+        if (Player->GetVelocity().IsNearlyZero()) Direction = FRotator(0, Player->GetActorRotation().Yaw, 0);
+        if (auto* Particles = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), SlipSystem,
+            Player->GetActorLocation() + FVector(0, 0, FootOffset), Direction, FVector::OneVector,
+            true, false, ENCPoolMethod::AutoRelease))
+        {
+            Particles->SetVariableLinearColor(TEXT("User.Tint"), FLinearColor(.48f, .88f, 1.1f));
+            Particles->SetVariableFloat(TEXT("User.Duration"), .31f);
+            Particles->SetVariableVec2(TEXT("User.CoreSize"), FVector2D(55, 19));
+            Particles->SetVariableVec2(TEXT("User.RingSize"), FVector2D(146));
+            Particles->SetVariableVec2(TEXT("User.ShardSize"), FVector2D(6, 19));
+            Particles->SetVariableInt(TEXT("User.ShardCount"), 7);
+            Particles->Activate(true);
+        }
+    }
     VisualUntil=GetWorld()->GetRealTimeSeconds()+VisualSeconds;NextCapture=0;
     SetComponentTickEnabled(true);CaptureAfterimage();NextCapture=GetWorld()->GetRealTimeSeconds()+.055f;
 }
@@ -88,6 +115,7 @@ void URoguePerfectDodgeComponent::CaptureAfterimage()
         Copy->SetCollisionEnabled(ECollisionEnabled::NoCollision);Copy->SetGenerateOverlapEvents(false);
         Copy->SetCanEverAffectNavigation(false);Copy->SetCastShadow(false);Copy->SetReceivesDecals(false);
         Copy->RegisterComponent();Copy->SetWorldTransform(Original->GetComponentTransform());
+        URogueNiagaraMeshVisual::Sync(Copy);
     }
     Images.Add({Ghost,Material,GetWorld()->GetRealTimeSeconds()});
 }

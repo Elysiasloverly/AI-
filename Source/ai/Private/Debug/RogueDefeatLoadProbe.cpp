@@ -13,7 +13,7 @@ static FAutoConsoleCommand DefeatLoadProbe(TEXT("Rogue.Test.DefeatLoad"),TEXT("E
     {
         if(FPlatformTime::Seconds()-*Started>30)return false;
         UWorld* W=nullptr;for(const auto& C:GEngine->GetWorldContexts())if(C.World()&&C.World()->IsGameWorld()){W=C.World();break;}
-        if(!W||W->GetNetMode()==NM_Client)return true;auto* S=W->GetGameState<ARogueGameState>();auto* PC=W->GetFirstPlayerController();auto* P=PC?PC->GetPawn():nullptr;if(!S||!P)return true;
+        if(!W||W->GetNetMode()==NM_Client)return true;auto* S=W->GetGameState<ARogueGameState>();auto* PC=W->GetFirstPlayerController();const APawn* P=PC?PC->GetPawn():nullptr;if(!S||!P)return true;
         const double Now=W->GetTimeSeconds();if(Now-*Last<.15)return true;*Last=Now;
         auto* Class=LoadClass<ARogueEnemyDefeatEffect>(nullptr,TEXT("/Game/BP/Effects/BP_EnemyDefeat.BP_EnemyDefeat_C"));
         for(int I=0;I<16;++I)

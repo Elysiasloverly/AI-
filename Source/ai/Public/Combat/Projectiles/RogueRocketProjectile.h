@@ -8,7 +8,6 @@
 
 class UProjectileMovementComponent;
 class USphereComponent;
-class UParticleSystem;
 class APawn;
 class ARogueIceFlameField;
 
@@ -81,10 +80,6 @@ private:
 	/** 爆炸冲击效果的生命周期 */
 	UPROPERTY(EditDefaultsOnly, Category = "Visual")
 	float ImpactEffectLifetime = 0.16f;
-
-	/** 保留的粒子配置字段；当前 C++ 爆炸路径未读取它（使用 ARogueImpactEffect），蓝图可自行使用 */
-	UPROPERTY(EditDefaultsOnly, Category = "Visual")
-	TObjectPtr<UParticleSystem> ExplosionBurstEffect;
 
 	UPROPERTY()
 	float PooledLifetime = 30.0f;

@@ -1,4 +1,5 @@
 #include "Combat/Projectiles/RogueFrostBlade.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/Projectiles/RogueFrostSwordWave.h"
 #include "Combat/Weapons/RogueWeaponBase.h"
 #include "Combat/Targeting/RogueEnemyTrackerSubsystem.h"
@@ -106,6 +107,8 @@ void ARogueFrostBlade::UpdateArt(float Delta,float SwingProgress)
         Afterimage->SetCustomPrimitiveDataFloat(0, Fade);
         if (Fade >= 1.f) Afterimage->SetVisibility(false);
     }
+    for (UStaticMeshComponent* Visual : {SlashTrail.Get(), Afterimage.Get(), IceMotes.Get()})
+        URogueNiagaraMeshVisual::Sync(Visual);
 }
 void ARogueFrostBlade::Tick(float Delta)
 {

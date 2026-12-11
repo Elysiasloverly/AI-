@@ -14,7 +14,7 @@ public class ai : ModuleRules
 
 		// EngineCameras：提供 ULegacyCameraShake（受伤镜头震动的参数化基类）。
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "EngineCameras", "OnlineSubsystemUtils", "Networking", "Sockets" });
-		PrivateDependencyModuleNames.Add("NavigationSystem");
+		PrivateDependencyModuleNames.AddRange(new string[] { "NavigationSystem", "Niagara" });
 
 		// Ship the embedded UI font licenses alongside the packaged game.
 		RuntimeDependencies.Add("$(ProjectDir)/ArtSource/Typography/OFL-NotoSansSC.txt", StagedFileType.NonUFS);

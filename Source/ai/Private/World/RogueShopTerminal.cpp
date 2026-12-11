@@ -10,8 +10,8 @@
 #include "GameFramework/GameStateBase.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
-#include "Particles/ParticleSystem.h"
-#include "Particles/ParticleSystemComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -68,8 +68,8 @@ ARogueShopTerminal::ARogueShopTerminal()
 	PromptAnchor->SetupAttachment(SceneRoot);
 	PromptAnchor->SetRelativeLocation(FVector(0.0, 0.0, 220.0));
 
-	static ConstructorHelpers::FObjectFinder<UParticleSystem> Dust(
-		TEXT("/Game/GameAssets/Realistic_Starter_VFX_Pack_Vol2/Particles/Smoke/P_Smoke_F.P_Smoke_F"));
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> Dust(
+		TEXT("/Game/GameAssets/ArtDirection/Niagara/NS_ShopLanding.NS_ShopLanding"));
 	LandingDust = Dust.Object;
 }
 
@@ -283,13 +283,8 @@ void ARogueShopTerminal::PlayLandingDust()
 	for (double Offset : {-44.0, 0.0, 44.0})
 	{
 		const FVector Position = FVector(Flight.Ground) + Right * Offset + FVector(0, 0, 12.0);
-		if (auto* Dust = UGameplayStatics::SpawnEmitterAtLocation(this, LandingDust, Position,
-			FRotator::ZeroRotator, FVector(.65, .65, .30)))
-		{
-			FTimerHandle StopDust;
-			GetWorldTimerManager().SetTimer(StopDust, FTimerDelegate::CreateWeakLambda(Dust,
-				[Dust] { Dust->DeactivateSystem(); }), .20f, false);
-		}
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, LandingDust, Position,
+			FRotator::ZeroRotator, FVector(.65, .65, .55), true, true, ENCPoolMethod::AutoRelease);
 	}
 }
 

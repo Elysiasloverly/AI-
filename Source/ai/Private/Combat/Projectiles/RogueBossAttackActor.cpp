@@ -1,5 +1,7 @@
 #include "Combat/Projectiles/RogueBossAttackActor.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
+#include "Combat/Visuals/RogueBossMonumentLayer.h"
 #include "Combat/Visuals/RogueCombatFocusSubsystem.h"
 #include "Enemies/RogueEnemy.h"
 #include "Player/RogueCharacter.h"
@@ -14,6 +16,9 @@
 #include "GameFramework/GameStateBase.h"
 #include "Framework/RogueGameState.h"
 #include "Net/UnrealNetwork.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+#include "UObject/ConstructorHelpers.h"
 
 ARogueBossAttackActor::ARogueBossAttackActor()
 {
@@ -25,6 +30,16 @@ ARogueBossAttackActor::ARogueBossAttackActor()
     Warning=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Warning"));
     Trail=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Trail"));
     Accent=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Accent"));
+    HazardWarning = CreateDefaultSubobject<UNiagaraComponent>(TEXT("HazardWarning"));
+    HazardWarning->SetupAttachment(RootComponent);
+    HazardWarning->SetAutoActivate(false);
+    HazardWarning->SetCastShadow(false);
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> WarningSystem(
+        TEXT("/Game/GameAssets/ArtDirection/Niagara/NS_BossHazardWarning.NS_BossHazardWarning"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> WarningArt(
+        TEXT("/Game/GameAssets/ArtDirection/Niagara/M_BossHazardWarning.M_BossHazardWarning"));
+    HazardWarning->SetAsset(WarningSystem.Object);
+    HazardMaterial = WarningArt.Object;
     Glow->SetTranslucentSortPriority(1);
     Body->SetTranslucentSortPriority(2);
     Accent->SetTranslucentSortPriority(3);
@@ -52,6 +67,8 @@ void ARogueBossAttackActor::RetireVisuals()
 {
     if (bVisualsRetired) return;
     bVisualsRetired=true;
+    for (URogueBossMonumentLayer* Layer : MonumentLayers) if (Layer) Layer->Hide();
+    HazardWarning->DeactivateImmediate();
     if (Payload.Shape==ERogueBossAttackShape::FrozenRevival) { RetireFrozenRevivalVisuals();return; }
     ARogueGroundEffectFade::CaptureActor(this);
 }
@@ -93,11 +110,11 @@ void ARogueBossAttackActor::InitializeAttack(ARogueEnemy* Source,ERogueBossAttac
     {
         Payload.Direction=Direction.GetSafeNormal2D();
         if (Payload.Direction.IsNearlyZero()) Payload.Direction=FVector::ForwardVector;
-        if (bReleased) Payload.ReleasedBeamLength=ResolveBeamLength(Payload.Direction);
+        Payload.BeamLength=ResolveBeamLength(Payload.Direction);
     }
     Payload.StartServerTime=ServerTime();Payload.Damage=FMath::Max(0.f,Damage);Payload.ActiveSeconds=FMath::Max(.1f,Seconds);
     Payload.Generation=Source->GetPresentationGeneration();Payload.bReleased=bReleased;
-    Payload.AimTarget=Shape==ERogueBossAttackShape::Beam ? AimTarget : nullptr;
+    BeamTarget=Shape==ERogueBossAttackShape::Beam ? AimTarget : nullptr;
     Payload.WarmupSeconds=FMath::Max(.08f,WarmupSeconds);
     CacheVisualGround();
     bInitialized=true;SetActorLocation(Origin);
@@ -115,13 +132,17 @@ void ARogueBossAttackActor::Release(const FVector& Direction)
     {
         Payload.Direction=Payload.Direction.GetSafeNormal2D();
         if (Payload.Direction.IsNearlyZero()) Payload.Direction=FVector::ForwardVector;
-        Payload.ReleasedBeamLength=ResolveBeamLength(Payload.Direction);
+        Payload.BeamLength=ResolveBeamLength(Payload.Direction);
     }
-    Payload.AimTarget=nullptr;NextDamageTime=Payload.StartServerTime;ForceNetUpdate();
+    NextDamageTime=Payload.StartServerTime;ForceNetUpdate();
 }
-void ARogueBossAttackActor::OnRep_Payload()
+void ARogueBossAttackActor::OnRep_Payload(const FRogueBossAttackPayload& Previous)
 {
+    // Updates to the aim keep the previous rendered heading for interpolation.
+    if (bInitialized && Payload.Shape == ERogueBossAttackShape::Beam && Previous.Shape == Payload.Shape
+        && Previous.Origin == Payload.Origin && Previous.Generation == Payload.Generation) return;
     bInitialized=true;
+    VisualBeamDirection=Payload.Direction;
     SetActorLocation(Payload.Origin);
     CacheVisualGround();
     UpdateVisuals(FMath::Max(0.f,ServerTime()-Payload.StartServerTime));
@@ -143,6 +164,29 @@ float ARogueBossAttackActor::ResolveBeamLength(const FVector& Direction)
     if (ArenaBoundary.IsValid() && ArenaBoundary->TryGetOuterRayDistance(Payload.Origin, Direction, Distance))
         return float(FMath::Max(1., Distance));
     return FMath::Max(1.f, Payload.Settings.BeamRange);
+}
+
+void ARogueBossAttackActor::UpdateBeamAim(float Delta)
+{
+    const float Speed = FMath::Clamp(Payload.Settings.BeamTrackingDegreesPerSecond, 0.f, 90.f);
+    if (!HasAuthority())
+    {
+        // Follow the server snapshots without stepping the visible beam at the packet rate.
+        const double Yaw = FMath::FixedTurn(VisualBeamDirection.Rotation().Yaw, Payload.Direction.Rotation().Yaw, Speed * Delta * 1.5f);
+        VisualBeamDirection = FRotator(0., Yaw, 0.).Vector();
+        return;
+    }
+
+    const auto* Target = BeamTarget.Get();
+    if (!Target || !Target->IsAlive() || Speed <= 0.f) return;
+    const FVector Aim = (Target->GetActorLocation() - Payload.Origin).GetSafeNormal2D();
+    if (Aim.IsNearlyZero()) return;
+
+    const double CurrentYaw = Payload.Direction.Rotation().Yaw;
+    const double Yaw = FMath::FixedTurn(CurrentYaw, Aim.Rotation().Yaw, Speed * Delta);
+    if (FMath::IsNearlyEqual(FMath::FindDeltaAngleDegrees(CurrentYaw, Yaw), 0.)) return;
+    Payload.Direction = FRotator(0., Yaw, 0.).Vector();
+    Payload.BeamLength = ResolveBeamLength(Payload.Direction);
 }
 
 void ARogueBossAttackActor::CacheVisualGround()
@@ -252,7 +296,11 @@ void ARogueBossAttackActor::Tick(float Delta)
         else
         {
             RetireVisuals();
-            for (UStaticMeshComponent* Mesh : {Body.Get(), Glow.Get(), Warning.Get(), Trail.Get(), Accent.Get()}) Mesh->SetVisibility(false);
+            for (UStaticMeshComponent* Mesh : {Body.Get(), Glow.Get(), Warning.Get(), Trail.Get(), Accent.Get()})
+            {
+                Mesh->SetVisibility(false);
+                URogueNiagaraMeshVisual::Sync(Mesh);
+            }
         }
         return;
     }
@@ -260,6 +308,7 @@ void ARogueBossAttackActor::Tick(float Delta)
     if (HasAuthority() && Payload.Shape==ERogueBossAttackShape::CrossfireOrb && !Payload.bReleased
         && ServerTime()-Payload.StartServerTime>=FMath::Max(.4f,S.WarningSeconds)) Release(Payload.Direction);
     const float Age=FMath::Max(0.f,ServerTime()-Payload.StartServerTime);
+    if (Payload.Shape == ERogueBossAttackShape::Beam) UpdateBeamAim(Delta);
     if (Payload.Shape==ERogueBossAttackShape::CrossfireOrb && Payload.bReleased)
     {
         AdvanceCrossfire(Age);
@@ -285,7 +334,7 @@ void ARogueBossAttackActor::Tick(float Delta)
                 NextDamageTime=ServerTime()+FMath::Max(.1f,S.DamageInterval);
                 const FVector From=Payload.Origin;
                 const bool bPillar=Payload.Shape==ERogueBossAttackShape::SkyfirePillar;
-                const FVector End=From+Payload.Direction*(bPillar?FMath::Max(300.f,S.ColumnHeight):Payload.ReleasedBeamLength);
+                const FVector End=From+Payload.Direction*(bPillar?FMath::Max(300.f,S.ColumnHeight):Payload.BeamLength);
                 ApplySweptDamage(From,End,bPillar?S.Radius:S.BeamHalfWidth,Payload.Damage,false);
             }
         }

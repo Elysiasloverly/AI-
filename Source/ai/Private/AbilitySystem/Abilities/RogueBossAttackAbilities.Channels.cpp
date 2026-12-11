@@ -38,9 +38,7 @@ void URogueBossJudgmentRayAbility::OnChargeStarted_Implementation(const FRogueBo
 void URogueBossJudgmentRayAbility::OnSkillPulse_Implementation(const FRogueBossSkillState& C)
 {
     if(!Beam.IsValid())OnChargeStarted_Implementation(C);
-    if(!Beam.IsValid())return;
-    const FVector Target=IsValid(C.Target)?C.Target->GetActorLocation():C.TargetLocation;
-    Beam->Release((Target-Beam->GetActorLocation()).GetSafeNormal2D());
+    if (Beam.IsValid()) Beam->Release(Beam->GetAttackDirection());
 }
 
 void URogueBossLastBloomAbility::OnChargeStarted_Implementation(const FRogueBossSkillState&)

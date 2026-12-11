@@ -1,4 +1,5 @@
 #include "Combat/Visuals/RogueLaserBeam.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/RogueCombatCollision.h"
 
 #include "Combat/Visuals/RogueImpactEffect.h"
@@ -196,6 +197,9 @@ void ARogueLaserBeam::ActivatePooledBeam(AActor* InOwner, const FVector& StartLo
 		World->GetTimerManager().SetTimer(ReturnToPoolTimerHandle, this, &ARogueLaserBeam::DeactivateToPool, SafeLifetime, false);
 	}
 
+    for (UStaticMeshComponent* Mesh : {BeamMesh.Get(), GlowMesh.Get(), StartRingMesh.Get(), EndRingMesh.Get()})
+        URogueNiagaraMeshVisual::Sync(Mesh);
+
 	if (bSpawnImpactEffect)
 	{
 		ARogueImpactEffect::SpawnImpactEffect(GetWorld(), EndLocation, Direction.Rotation(), ERogueImpactVisualStyle::Laser, VisualStyle.ImpactEffectScale, VisualStyle.ImpactEffectLifetime, this);
@@ -218,4 +222,6 @@ void ARogueLaserBeam::DeactivateToPool()
 	SetOwner(nullptr);
 	StartRingMesh->SetVisibility(false);
 	EndRingMesh->SetVisibility(false);
+    for (UStaticMeshComponent* Mesh : {BeamMesh.Get(), GlowMesh.Get(), StartRingMesh.Get(), EndRingMesh.Get()})
+        URogueNiagaraMeshVisual::Sync(Mesh);
 }

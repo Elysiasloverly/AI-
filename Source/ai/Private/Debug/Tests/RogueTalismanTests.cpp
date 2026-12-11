@@ -14,7 +14,8 @@
 
 #include "Combat/Targeting/RogueEnemyTrackerSubsystem.h"
 #include "Components/StaticMeshComponent.h"
-#include "Components/SplineMeshComponent.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Materials/Material.h"
 #include "Enemies/RogueEnemy.h"
 #include "Engine/DataTable.h"
@@ -214,9 +215,13 @@ bool FRogueTalismanFacingTrailTest::RunTest(const FString& Parameters)
         const FVector PaperHead=C->Mesh->GetComponentQuat().RotateVector(FVector::YAxisVector);
         TestTrue(TEXT("Paper head points along real flight direction"),FVector::DotProduct(PaperHead,C->GetActorForwardVector())>.999f);
         TestTrue(TEXT("Mesh scale remains the authored blueprint scale"),C->Mesh->GetRelativeScale3D().Equals(Scale));
-        TArray<USplineMeshComponent*> Segments;C->GetComponents(Segments);float Length=0;
-        for(const auto* Segment:Segments)if(Segment->IsVisible())Length+=FVector::Distance(Segment->GetStartPosition(),Segment->GetEndPosition());
-        TestTrue(FString::Printf(TEXT("Long trail preserved at %.0f FPS (%.1f cm)"),Rate,Length),Length >= C->FlightSpeed * FMath::Clamp(C->TrailLifetime,.03f,1.f) * .8f && Length <= C->FlightSpeed * FMath::Clamp(C->TrailLifetime,.03f,1.f) * 1.08f);
+        const auto* Trail = C->FindComponentByClass<UNiagaraComponent>();
+        if (!TestNotNull(TEXT("Saved blueprint uses a Niagara ribbon"), Trail && Trail->GetAsset() ? Trail : nullptr)) return false;
+        const FNiagaraVariable Duration(FNiagaraTypeDefinition::GetFloatDef(), TEXT("User.Duration"));
+        TestNearlyEqual(FString::Printf(TEXT("Trail age stays in seconds at %.0f FPS"), Rate),
+            Trail->GetOverrideParameters().GetParameterValue<float>(Duration), FMath::Clamp(C->TrailLifetime, .03f, 1.f));
+        TestTrue(TEXT("The trail head follows the visible paper's location"),
+            Trail->GetComponentLocation().Equals(C->Mesh->GetComponentLocation(), 1.f));
         C->FlightRotationOffset=FRotator(0,25,0);C->Tick(1.f/Rate);
         const FVector Expected=(C->GetActorQuat()*C->FlightRotationOffset.Quaternion()).RotateVector(FVector::ForwardVector);
         TestTrue(TEXT("Designer flight angle correction is applied"),FVector::DotProduct(C->Mesh->GetComponentQuat().RotateVector(FVector::YAxisVector),Expected)>.999f);
@@ -231,8 +236,9 @@ bool FRogueTalismanFacingTrailTest::RunTest(const FString& Parameters)
         if(Before!=ERogueTalismanPhase::Returning || C->GetFlightPhase()!=ERogueTalismanPhase::Returning)continue;
         const FVector Movement=(C->GetActorLocation()-Old).GetSafeNormal();
         TestTrue(TEXT("Paper also faces movement on return"),FVector::DotProduct(C->Mesh->GetComponentQuat().RotateVector(FVector::YAxisVector),Movement)>.999f);
-        TArray<USplineMeshComponent*> Segments;C->GetComponents(Segments);
-        TestTrue(TEXT("Trail survives turn into return phase"),Segments.ContainsByPredicate([](const auto* S){return S->IsVisible() && FVector::DistSquared(S->GetStartPosition(),S->GetEndPosition())>1.f;}));
+        const auto* Trail = C->FindComponentByClass<UNiagaraComponent>();
+        TestTrue(TEXT("The same ribbon component follows the return path"),
+            Trail && Trail->GetAsset() && Trail->GetComponentLocation().Equals(C->Mesh->GetComponentLocation(), 1.f));
         Returned=true;break;
     }
     TestTrue(TEXT("Return phase was exercised"),Returned);C->Destroy();return true;
@@ -447,10 +453,15 @@ bool FRogueTalismanStandbyPresentationTest::RunTest(const FString&)
     for(int I=0;I<600&&C->GetFlightPhase()!=ERogueTalismanPhase::Orbiting;++I)C->Tick(.01f);
     TestTrue(TEXT("The paper returns to its orbit"),C->GetFlightPhase()==ERogueTalismanPhase::Orbiting);
     TestTrue(TEXT("Return reapplies the waiting material"),C->Mesh->GetMaterial(0)==Standby);
-    TArray<USplineMeshComponent*> Segments;C->GetComponents(Segments);
-    TestTrue(TEXT("Old flight segments survive arrival for a natural tail"),Segments.ContainsByPredicate([](auto* S){return S->IsVisible();}));
-    for(int I=0;I<120;++I)C->Tick(.01f);
-    TestFalse(TEXT("Residual segments disappear within their original lifetime"),Segments.ContainsByPredicate([](auto* S){return S->IsVisible();}));
+    const auto* Trail = C->FindComponentByClass<UNiagaraComponent>();
+    if (!TestNotNull(TEXT("Returning paper retains its ribbon component"), Trail)) return false;
+    if (FApp::CanEverRender())
+    {
+        TestTrue(TEXT("The ribbon stops emitting on arrival"),
+            Trail->GetRequestedExecutionState() != ENiagaraExecutionState::Active);
+        for (int32 Frame = 0; Frame < 120; ++Frame) F.TestWorld.TickTestWorld(.01f);
+        TestFalse(TEXT("The remaining ribbon completes within its lifetime"), Trail->IsActive());
+    }
     C->Destroy();return true;
 }
 #endif

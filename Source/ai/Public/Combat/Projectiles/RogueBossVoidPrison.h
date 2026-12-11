@@ -10,6 +10,7 @@ class UStaticMesh;
 class UStaticMeshComponent;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
+class URogueBossMonumentLayer;
 
 USTRUCT()
 struct FRogueBossVoidPrisonLayout
@@ -58,9 +59,11 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Visuals;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CurtainMaterial;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> LineMaterial;
+    UPROPERTY(Transient) TArray<TObjectPtr<URogueBossMonumentLayer>> WallSigils;
     UFUNCTION() void OnRep_Layout();
     FGuid SourceCycle;
     float NextContainmentCheck=0;
+    float NextVisualCull=0.f;
     bool bBuilt=false,bFormed=false,bRetired=false;
     struct FPull { TWeakObjectPtr<ARogueCharacter> Player; FVector Target; uint16 RootMotionID=uint16(INDEX_NONE); };
     TArray<FPull> Pulls;
@@ -68,6 +71,7 @@ private:
     bool SourceStillValid() const;
     bool PlanWalls(ARogueEnemy* Boss,const FRogueBossVoidPrisonSettings& Settings);
     void BuildWalls();
+    void UpdateVisibleWallSegments(float Age);
     bool StartPulls();
     bool FindLanding(ARogueCharacter* Player,int32 Slot,FVector& Location) const;
     void FinishPulls(bool bComplete);

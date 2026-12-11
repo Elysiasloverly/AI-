@@ -1,4 +1,5 @@
 #include "Combat/Visuals/RogueGroundEffectFade.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 
 #include "Components/DecalComponent.h"
 #include "Components/SceneComponent.h"
@@ -100,6 +101,7 @@ void ARogueGroundEffectFade::CopyComponent(USceneComponent* Source)
             }
             Copy->SetMaterial(Index,Material);
         }
+        URogueNiagaraMeshVisual::Sync(Copy);
     }
     else if (auto* Decal=Cast<UDecalComponent>(Source))
     {

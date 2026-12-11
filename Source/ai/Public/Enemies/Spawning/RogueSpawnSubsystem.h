@@ -56,6 +56,7 @@ public:
     bool HasFinishedWaveSpawning(const FRogueRunState& RunState) const;
     /** 本波生成完成，场上无剩余敌人，且 Boss 已击败。 */
     bool IsWaveComplete(const FRogueRunState& RunState) const;
+    int32 GetBossWaveInterval() const { return BossSettings.BossWaveInterval; }
     int32 GetWaveEnemyBudget() const { return WaveEnemyBudget; }
     int32 GetSpawnedCountThisWave() const { return TotalSpawnedThisWave; }
 private:

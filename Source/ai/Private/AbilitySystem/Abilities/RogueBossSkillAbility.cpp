@@ -33,6 +33,7 @@ void URogueBossSkillAbility::ActivateAbility(const FGameplayAbilitySpecHandle Ha
     auto* C=E?E->FindComponentByClass<URogueBossSkillComponent>():nullptr;
     if (!C || !C->AttachExecution(this,Handle)) { EndAbility(Handle,Info,Activation,false,true); return; }
     Coordinator=C; Settings=C->GetActiveSettings(); SpawnId=E->GetSpawnCycleId();
+    Settings.DurationSeconds=FMath::Max(Settings.DurationSeconds, GetMinimumCastDuration(Settings));
     Settings.Attack.bEnableCameraShake=Settings.bEnableCameraShake;
     Settings.Attack.CameraShakeStrength=Settings.CameraShakeStrength;
     CastId=C->GetSkillState().CastId; Pulses=0;

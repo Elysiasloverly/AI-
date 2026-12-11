@@ -15,7 +15,10 @@
 #include "Engine/OverlapResult.h"
 #include "Framework/RogueGameState.h"
 #include "Net/UnrealNetwork.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Player/RogueCharacter.h"
+#include "UObject/ConstructorHelpers.h"
 
 ARogueEnemySkyfallProjectile::ARogueEnemySkyfallProjectile()
 {
@@ -25,6 +28,16 @@ ARogueEnemySkyfallProjectile::ARogueEnemySkyfallProjectile()
     SetReplicateMovement(false);
     SetNetUpdateFrequency(30);
     RootComponent=CreateDefaultSubobject<USceneComponent>(TEXT("SkyfallRoot"));
+    WarningVisual = CreateDefaultSubobject<UNiagaraComponent>(TEXT("WarningVisualNiagara"));
+    WarningVisual->SetupAttachment(RootComponent);
+    WarningVisual->SetAbsolute(true, true, true);
+    WarningVisual->SetAutoActivate(false);
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> WarningSystem(
+        TEXT("/Game/GameAssets/ArtDirection/Niagara/NS_SkyfallWarning.NS_SkyfallWarning"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> WarningArt(
+        TEXT("/Game/GameAssets/ArtDirection/Niagara/M_SkyfallWarning.M_SkyfallWarning"));
+    WarningVisual->SetAsset(WarningSystem.Object);
+    WarningMaterial = WarningArt.Object;
     SetActorEnableCollision(false);
 }
 
@@ -61,6 +74,7 @@ float ARogueEnemySkyfallProjectile::GetAttackAge() const
 bool ARogueEnemySkyfallProjectile::IsWarningVisible() const
 {
     if (!State.bActive || State.bImpacted || IsActorBeingDestroyed()) return false;
+    if (WarningVisual->GetAsset()) return GetNetMode() != NM_DedicatedServer && !IsHidden() && WarningVisual->IsVisible();
     for (auto* Decal:TInlineComponentArray<UDecalComponent*>(this))
         if (Decal->ComponentHasTag(TEXT("Rogue.SkyfallWarning")) && Decal->IsVisible()) return true;
     return false;
@@ -86,6 +100,11 @@ void ARogueEnemySkyfallProjectile::SetActorHiddenInGame(bool bNewHidden)
 }
 void ARogueEnemySkyfallProjectile::RetireWarning()
 {
+    if (WarningVisual->GetAsset())
+    {
+        WarningVisual->DeactivateImmediate();
+        return;
+    }
     if (!State.bActive) return;
     TArray<USceneComponent*> Components;
     for (auto* Decal:TInlineComponentArray<UDecalComponent*>(this))
@@ -101,6 +120,27 @@ void ARogueEnemySkyfallProjectile::UpdateVisuals()
 {
     const bool bShow=State.bActive&&!State.bImpacted;
     SetActorHiddenInGame(!bShow);
+    if (WarningVisual->GetAsset())
+    {
+        for (auto* Decal : TInlineComponentArray<UDecalComponent*>(this))
+        {
+            if (Decal->ComponentHasTag(TEXT("Rogue.SkyfallWarning"))) Decal->SetVisibility(false);
+        }
+        if (bShow && GetNetMode() != NM_DedicatedServer)
+        {
+            if (!WarningMID && WarningMaterial)
+            {
+                WarningMID = UMaterialInstanceDynamic::Create(WarningMaterial, this);
+                WarningVisual->SetVariableMaterial(TEXT("User.Presentation"), WarningMID);
+            }
+            const float Diameter = State.Settings.ImpactRadius * 2.f;
+            WarningVisual->SetWorldLocation(FVector(State.Ground) + FVector(0, 0, 8));
+            WarningVisual->SetVariableVec3(TEXT("User.DecalSize"), FVector(400.f, Diameter, Diameter));
+            UpdateWarningProgress();
+            if (!WarningVisual->IsActive()) WarningVisual->Activate(true);
+        }
+        return;
+    }
     for (auto* Decal:TInlineComponentArray<UDecalComponent*>(this))
     {
         if (!Decal->ComponentHasTag(TEXT("Rogue.SkyfallWarning"))) continue;
@@ -123,6 +163,16 @@ void ARogueEnemySkyfallProjectile::UpdateVisuals()
     }
 }
 
+void ARogueEnemySkyfallProjectile::UpdateWarningProgress()
+{
+    if (WarningMID)
+    {
+        const float Duration = FMath::Max(.01f, State.Settings.WarningSeconds + State.Settings.FallSeconds);
+        const float Progress = FMath::Clamp(GetAttackAge() / Duration, 0.f, 1.f);
+        WarningMID->SetVectorParameterValue(TEXT("EffectState"), FLinearColor(Progress, .88f, 0.f, 0.f));
+    }
+}
+
 void ARogueEnemySkyfallProjectile::OnRep_State()
 {
     UpdateVisuals();
@@ -140,6 +190,7 @@ void ARogueEnemySkyfallProjectile::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!State.bActive || State.bImpacted) return;
+    UpdateWarningProgress();
     const bool bServer=HasAuthority()&&GetNetMode()!=NM_Client;
     if (bServer)
     {

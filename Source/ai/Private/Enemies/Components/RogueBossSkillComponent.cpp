@@ -6,6 +6,7 @@
 #include "AbilitySystem/RogueAttributeSet.h"
 #include "AbilitySystem/RogueGameplayTags.h"
 #include "Enemies/RogueEnemy.h"
+#include "Enemies/Spawning/RogueSpawnSubsystem.h"
 #include "Player/RogueCharacter.h"
 #include "Player/RoguePlayerQuery.h"
 #include "Framework/RogueGameState.h"
@@ -68,7 +69,8 @@ void URogueBossSkillComponent::InitializeRuntime()
     if (!ASC) return;
 
     const auto* Mode=GetWorld()->GetAuthGameMode<ARogueGameMode>();
-    const bool bAll=Mode && Mode->GetCurrentWave()>=FMath::Max(1,Selection.AllSkillsWave);
+    const int32 Wave = Mode ? FMath::Max(1, Mode->GetCurrentWave()) : 1;
+    const bool bAll = Wave >= ARogueGameMode::VictoryWave;
     const bool bFixed=!bAll && !SkillSlots.IsEmpty();
     const auto AddCandidate=[this](const FDataTableRowHandle& Row)
     {
@@ -87,10 +89,20 @@ void URogueBossSkillComponent::InitializeRuntime()
 
     if (!bFixed)
     {
-        const int32 Count=bAll ? RuntimeSlots.Num() : FMath::Clamp(Mode && Mode->IsNightBattleStage() ? Selection.NightCount : Selection.DayCount,0,RuntimeSlots.Num());
-        for (int32 I=0; I<Count && I<RuntimeSlots.Num()-1 && Count<RuntimeSlots.Num(); ++I)
-            RuntimeSlots.Swap(I,FMath::RandRange(I,RuntimeSlots.Num()-1));
-        RuntimeSlots.SetNum(Count);
+        if (!bAll)
+        {
+            const auto* Spawning = GetWorld()->GetSubsystem<URogueSpawnSubsystem>();
+            const int32 Interval = Spawning ? Spawning->GetBossWaveInterval() : 0;
+            // Count scheduled encounters before this wave, including before a map transition.
+            const int32 EarlierBosses = Interval > 0 ? (Wave - 1) / Interval : 0;
+            const int32 Count = FMath::Min(3 + EarlierBosses, RuntimeSlots.Num());
+            if (Count < RuntimeSlots.Num())
+            {
+                for (int32 Index = 0; Index < Count; ++Index)
+                    RuntimeSlots.Swap(Index, FMath::RandRange(Index, RuntimeSlots.Num() - 1));
+                RuntimeSlots.SetNum(Count);
+            }
+        }
         RuntimeSlots.Sort([](const FRuntimeSlot& A,const FRuntimeSlot& B) { return A.Settings.DisplayOrder!=B.Settings.DisplayOrder
             ? A.Settings.DisplayOrder<B.Settings.DisplayOrder : A.Row.RowName.LexicalLess(B.Row.RowName); });
     }

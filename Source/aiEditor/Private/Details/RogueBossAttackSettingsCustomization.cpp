@@ -1,6 +1,7 @@
 #include "RogueBossAttackSettingsCustomization.h"
 
 #include "AbilitySystem/Abilities/RogueBossAttackAbilities.h"
+#include "AbilitySystem/Abilities/RogueBossAstralBarrageAbility.h"
 #include "DetailWidgetRow.h"
 #include "Enemies/Data/RogueBossAttackSettings.h"
 #include "Enemies/Data/RogueBossSkillTypes.h"
@@ -16,11 +17,12 @@ TConstArrayView<FName> SettingsUsedBy(const UClass* Ability)
 {
     static const FName Octagram[] = { BOSS_SETTING(DamageScale), BOSS_SETTING(Speed), BOSS_SETTING(RotationSpeed), BOSS_SETTING(BulletClass) };
     static const FName RollingSuns[] = { BOSS_SETTING(DamageScale), BOSS_SETTING(Radius), BOSS_SETTING(Speed), BOSS_SETTING(SpreadDegrees), BOSS_SETTING(EffectClass) };
-    static const FName JudgmentRay[] = { BOSS_SETTING(DamageScale), BOSS_SETTING(BeamHalfWidth), BOSS_SETTING(BeamRange), BOSS_SETTING(EffectClass) };
+    static const FName JudgmentRay[] = { BOSS_SETTING(DamageScale), BOSS_SETTING(BeamHalfWidth), BOSS_SETTING(BeamRange), BOSS_SETTING(BeamTrackingDegreesPerSecond), BOSS_SETTING(EffectClass) };
     static const FName Skyfire[] = { BOSS_SETTING(DamageScale), BOSS_SETTING(Radius), BOSS_SETTING(ColumnHeight), BOSS_SETTING(EffectClass) };
     static const FName Crossfire[] = { BOSS_SETTING(DamageScale), BOSS_SETTING(Radius), BOSS_SETTING(Speed), BOSS_SETTING(WarningSeconds), BOSS_SETTING(ImpactSpacing), BOSS_SETTING(EffectClass) };
     static const FName VoidPrison[] = { BOSS_SETTING(WarningSeconds), BOSS_SETTING(VoidPrison) };
     static const FName FrozenRevival[] = { BOSS_SETTING(FallHeight), BOSS_SETTING(EffectClass) };
+    static const FName AstralBarrage[] = { BOSS_SETTING(DamageScale), BOSS_SETTING(AstralOrbCount), BOSS_SETTING(Radius), BOSS_SETTING(WarningSeconds) };
     static const FName Support[] = { BOSS_SETTING(Radius), BOSS_SETTING(EffectClass) };
     static const FName ScarletRain[] = {
         BOSS_SETTING(DamageScale), BOSS_SETTING(BombsPerPulse), BOSS_SETTING(WarningSeconds), BOSS_SETTING(Radius),
@@ -42,6 +44,7 @@ TConstArrayView<FName> SettingsUsedBy(const UClass* Ability)
     if (Ability == URogueBossCrossfireAbility::StaticClass()) return Crossfire;
     if (Ability == URogueBossVoidPrisonAbility::StaticClass()) return VoidPrison;
     if (Ability == URogueBossFrozenRevivalAbility::StaticClass()) return FrozenRevival;
+    if (Ability == URogueBossAstralBarrageAbility::StaticClass()) return AstralBarrage;
     if (Ability == URogueBossLastBloomAbility::StaticClass() || Ability == URogueBossDiamondReversalAbility::StaticClass()) return Support;
     if (Ability == URogueBossScarletRainAbility::StaticClass()) return ScarletRain;
     if (Ability == URogueBossFlameCrescentsAbility::StaticClass()) return FlameCrescents;

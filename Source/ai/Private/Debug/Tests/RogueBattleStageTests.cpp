@@ -291,11 +291,18 @@ static FAutoConsoleCommandWithWorld RogueTestStageCycle(TEXT("Rogue.Test.StageCy
         TWeakObjectPtr<UGameInstance> Instance=World->GetGameInstance();
         TSharedRef<int32> Phase=MakeShared<int32>(0);
         TSharedRef<double> Start=MakeShared<double>(FPlatformTime::Seconds());
-        FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Instance,Phase,Start](float)
+        FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
+            [Instance,Phase,Start,WaitingWorld=TWeakObjectPtr<UWorld>(World)](float) mutable
         {
             UWorld* W=Instance.IsValid()?Instance->GetWorld():nullptr;auto* M=W?W->GetAuthGameMode<ARogueGameMode>():nullptr;
             if(!M)return true;
             if(FPlatformTime::Seconds()-*Start>180){UE_LOG(LogTemp,Error,TEXT("[StageCycleTest] FAIL timeout phase%d"),*Phase);return false;}
+            if (W != WaitingWorld.Get() && M->GetCurrentWave() == *Phase * 20 + 1)
+            {
+                WaitingWorld = W;
+                if (auto* Spawns = W->GetSubsystem<URogueSpawnSubsystem>()) Spawns->SetSpawningSuspended(true);
+                for (TActorIterator<ARogueEnemy> It(W); It; ++It) It->DeactivateToPool();
+            }
             TArray<ARogueCharacter*> Players;
             for(FConstPlayerControllerIterator It=W->GetPlayerControllerIterator();It;++It)
             {

@@ -105,7 +105,7 @@ FString URogueEditorAssetUtils::InspectUpgradeSelectionPreview(APlayerController
             Panel->GetWidthOverride(), OldDash->IsVisible() ? TEXT("true") : TEXT("false"));
         break;
     }
-    if (const auto* Pawn=Owner->GetPawn())
+    if (const APawn* Pawn=Owner->GetPawn())
     {
         const auto* Dodge=Pawn->FindComponentByClass<URoguePerfectDodgeComponent>();
         if (Dodge) RingDetails+=FString::Printf(TEXT(",\"dodge_images\":%d,\"dodge_visual\":%.3f"),

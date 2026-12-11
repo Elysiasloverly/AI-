@@ -31,6 +31,7 @@ public:
 
 protected:
     const FRogueBossSkillRow& GetCastSettings() const { return Settings; }
+    virtual float GetMinimumCastDuration(const FRogueBossSkillRow& CastSettings) const { return 0.f; }
     float GetCastProgress() const;
     // 光束和金刚只创建一次实体，随后维持到同一个施法截止时间。
     virtual bool IsSustainedEffect() const { return false; }

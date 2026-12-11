@@ -6,7 +6,7 @@
 #include "RogueIceFlameField.generated.h"
 
 class ARogueEnemy;
-class UStaticMeshComponent;
+class UNiagaraComponent;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 
@@ -32,27 +32,22 @@ class AI_API ARogueIceFlameField : public AActor
 public:
     ARogueIceFlameField();
     virtual void Tick(float DeltaSeconds) override;
-    virtual void SetActorHiddenInGame(bool bNewHidden) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
     void Activate(AActor* Source,const FVector& Location,const FVector& Normal,float Radius,float DamagePerSecond,const FRogueIceFlameCombatSettings& Settings);
     void Deactivate();
     bool IsAvailableInPool() const { return !View.bActive; }
     float GetRadius() const { return View.Radius; }
-    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="外观") TObjectPtr<UMaterialInterface> GroundMaterial;
-    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="外观") TObjectPtr<UMaterialInterface> FlameMaterial;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="外观",meta=(DisplayName="蓝焰高度",ClampMin="1",Units="cm")) float FlameHeight=90;
-    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="外观",meta=(DisplayName="蓝焰簇数",ClampMin="1",ClampMax="8")) int32 FlameCount=7;
 private:
     UFUNCTION() void OnRep_View();
     float Clock() const;
     void UpdateVisuals();
     void ReleaseSlows();
     UPROPERTY(ReplicatedUsing=OnRep_View) FRogueIceFlameView View;
-    UPROPERTY() TObjectPtr<UStaticMeshComponent> Ground;
-    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Flames;
+    UPROPERTY() TObjectPtr<UNiagaraComponent> FieldVisual;
+    UPROPERTY() TObjectPtr<UMaterialInterface> FieldBoundaryMaterial;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> GroundMID;
-    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> FlameMID;
     FRogueIceFlameCombatSettings Combat;
     float DPS=0,LastDamageTime=0;
     TMap<TWeakObjectPtr<ARogueEnemy>,uint32> SlowedEnemies;

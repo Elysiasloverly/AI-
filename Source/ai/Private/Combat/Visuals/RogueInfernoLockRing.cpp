@@ -1,4 +1,5 @@
 #include "Combat/Visuals/RogueInfernoLockRing.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/MeshComponent.h"
@@ -84,12 +85,14 @@ void ARogueInfernoLockRing::UpdateRing(ARogueEnemy* Target, float LockedSeconds)
 						FittedEndRatio,
 						DisplayOpacity));
 	}
+    URogueNiagaraMeshVisual::Sync(RingMesh);
 }
 void ARogueInfernoLockRing::DeactivateRing()
 {
     ARogueGroundEffectFade::CaptureActor(this);
 	bAvailable = true;
 	SetActorHiddenInGame(true);
+    URogueNiagaraMeshVisual::Sync(RingMesh);
 	SetActorEnableCollision(false);
 	SetOwner(nullptr);
 	CachedBirth = -1.e20f;

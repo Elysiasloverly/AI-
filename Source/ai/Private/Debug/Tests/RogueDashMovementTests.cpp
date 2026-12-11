@@ -25,6 +25,8 @@ struct FFixture
         World->GetSubsystem<URogueSpawnSubsystem>()->SetSpawningSuspended(true);
         RogueTestWorld::StaticBox(World, FVector(0,0,-25), FVector(3000,3000,25));
         auto* PC = RogueTestWorld::SpawnFreshController(World);
+        // This fixture creates the controller directly, without the local player login path.
+        PC->SetAsLocalPlayerController();
         FActorSpawnParameters Params;
         Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
         Player = World->SpawnActor<ARogueCharacter>(FVector(0,0,100), FRotator::ZeroRotator, Params);

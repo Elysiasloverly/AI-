@@ -4,6 +4,7 @@
 #include "RoguePerfectDodgeComponent.generated.h"
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
+class UNiagaraSystem;
 
 /** 服务端登记真实被闪避的攻击；本地只播放外观，不能自行返还冷却。 */
 UCLASS(ClassGroup=(Custom),meta=(BlueprintSpawnableComponent,DisplayName="完美闪避反馈"))
@@ -25,6 +26,7 @@ protected:
     virtual void TickComponent(float Delta,ELevelTick Type,FActorComponentTickFunction* Fn) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
+    UPROPERTY() TObjectPtr<UNiagaraSystem> SlipSystem;
     void CaptureAfterimage();
     void ClearAfterimages();
     double WindowUntil=-1, VisualUntil=-1, NextCapture=0;

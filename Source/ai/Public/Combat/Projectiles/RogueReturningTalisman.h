@@ -11,7 +11,7 @@ class ARogueWeaponBase;
 class ARogueEnemy;
 class USceneComponent;
 class UStaticMeshComponent;
-class USplineMeshComponent;
+class UNiagaraComponent;
 class UMaterialInterface;
 
 UENUM(BlueprintType)
@@ -65,7 +65,6 @@ public:
     UPROPERTY() float MaxSortieSeconds=30;
     UPROPERTY() float MaxReturnSeconds=8;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="灵符|拖尾", meta=(DisplayName="启用飞行拖尾")) bool bEnableTrail=true;
-    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="灵符|拖尾", meta=(DisplayName="拖尾材质")) TObjectPtr<UMaterialInterface> TrailMaterial;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="灵符|拖尾", meta=(DisplayName="拖尾宽度", ClampMin="0.2", Units="cm")) float TrailWidth=9;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="灵符|拖尾", meta=(DisplayName="拖尾保留时间", ClampMin="0.03", ClampMax="1", Units="s")) float TrailLifetime=.45f;
 
@@ -76,12 +75,11 @@ private:
         FGuid Cycle;
         int32 Hits=0;
     };
-    struct FTrailPoint { FVector Location; float Age=0; };
     UPROPERTY(Replicated) TObjectPtr<ARogueCharacter> Player;
     UPROPERTY(Replicated) ERogueTalismanPhase Phase=ERogueTalismanPhase::Orbiting;
     UPROPERTY(Replicated) int32 SlotIndex=0;
     UPROPERTY(Replicated) int32 SlotCount=1;
-    UPROPERTY() TArray<TObjectPtr<USplineMeshComponent>> TrailSegments;
+    UPROPERTY() TObjectPtr<UNiagaraComponent> TrailVisual;
     TArray<FVictim> Victims;
     TSet<TWeakObjectPtr<ARogueEnemy>> HitThisPass;
     TWeakObjectPtr<ARogueWeaponBase> TargetingWeapon;
@@ -92,7 +90,6 @@ private:
     FVector SmoothedLocation=FVector::ZeroVector;
     FVector PreviousReturnHome=FVector::ZeroVector;
     float ReturnAge=0;
-    TArray<FTrailPoint> TrailPoints;
     ERogueTalismanPhase LastVisualPhase=ERogueTalismanPhase::Orbiting;
     float Damage=0, SeekRange=1800, Cooldown=1.3f, NextLaunchTime=0, SortieAge=0;
     int32 TargetBudget=1, HitBudget=1, SortieTargetBudget=1, SortieHitBudget=1;

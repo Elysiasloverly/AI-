@@ -63,6 +63,7 @@ namespace RogueRoleTests
         ARogueCharacter* Player(FVector P)
         {
             auto* PC = RogueTestWorld::SpawnFreshController(World);
+            PC->SetAsLocalPlayerController();
             FActorSpawnParameters S;S.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
             auto* A=World->SpawnActorDeferred<ARogueCharacter>(ARogueCharacter::StaticClass(),FTransform(P),nullptr,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);A->AutoPossessPlayer=EAutoReceiveInput::Disabled;A->FinishSpawning(FTransform(P));PC->Possess(A);
             A->SetActorTickEnabled(false);A->GetCharacterMovement()->SetComponentTickEnabled(false);A->GetAbilitySystemComponent()->CancelAllAbilities();return A;
@@ -134,10 +135,13 @@ bool FRoleBossScaleTest::RunTest(const FString&)
 {
     using namespace RogueRoleTests;FFixture F;if (!F.Init()) return false;
     auto* E=F.Enemy(ERogueEnemyType::Rifleman);auto* M=F.Plane(E,FVector(.4f));M->ComponentTags.Reset();
+    const auto* Presentation=E->FindComponentByClass<URogueEnemyPresentationComponent>();
+    if (!TestNotNull(TEXT("Boss presentation component"), Presentation)) return false;
+    const FVector BossScale=FVector(.8f)*Presentation->BossModelScale;
     for (int32 I=0;I<3;++I)
     {
         E->InitializeEnemy({ERogueEnemyType::Rifleman,1000,0,1,0,true});
-        TestTrue(TEXT("Boss model enlarged"),M->GetRelativeScale3D().Equals(FVector(.6f),.001));
+        TestTrue(TEXT("Boss model uses its configured base enlargement and presentation multiplier"),M->GetRelativeScale3D().Equals(BossScale,.001));
         E->DeactivateToPool();E->ActivatePooledEnemy(nullptr,FVector(0,0,72),FRotator::ZeroRotator);
         E->InitializeEnemy({ERogueEnemyType::Rifleman,1000,0,1,0,false});
         TestTrue(TEXT("Ordinary model restored exactly"),M->GetRelativeScale3D().Equals(FVector(.4f),.001));
@@ -354,6 +358,7 @@ bool FHealerNumbersTest::RunTest(const FString&)
     auto* S=Caster->FindComponentByClass<URogueEnemySupportComponent>();S->TickComponent(.01f,LEVELTICK_All,nullptr);
     TestEqual(TEXT("One green number for real heal"),FRogueEnemyHealingTestAccess::GreenCount(HUD),1);
     TestEqual(TEXT("Correct actual heal amount"),FRogueEnemyHealingTestAccess::Feedback(Target).TotalHealing,600.f);
+    if (!TestFalse(TEXT("A local HUD actually received the larger heal"),FRogueEnemyHealingTestAccess::Numbers(HUD).IsEmpty())) return false;
     TestEqual(TEXT("Green text contains plus and correct amount"),FRogueEnemyHealingTestAccess::Numbers(HUD).Last().CachedText,FString(TEXT("+600")));
     RogueAbilitySystem::ApplyDamageToTarget(Caster,Target,800,RogueGameplayTags::Damage_Source_Projectile);
     FRogueEnemyHealingTestAccess::Clear(HUD);FRogueEnemyHealingTestAccess::Consume(Target);
@@ -367,6 +372,7 @@ bool FHealerNumbersTest::RunTest(const FString&)
     Target->GetRogueAttributeSet()->SetHealth(9999.9f);FRogueEnemyHealingTestAccess::Clear(HUD);
     const float Actual=S->HealTarget(Target,50);
     TestTrue(TEXT("Final partial heal is clipped only to missing health"),Actual>0&&Actual<.11f);
+    if (!TestFalse(TEXT("A local HUD actually received the smaller heal"),FRogueEnemyHealingTestAccess::Numbers(HUD).IsEmpty())) return false;
     TestTrue(TEXT("Sub-one heal retains decimal precision"),FRogueEnemyHealingTestAccess::Numbers(HUD).Last().CachedText.Contains(TEXT(".")));
     return true;
 }

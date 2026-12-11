@@ -6,7 +6,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Components/SplineMeshComponent.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Enemies/RogueEnemy.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -31,6 +32,14 @@ ARogueReturningTalisman::ARogueReturningTalisman()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Shape(TEXT("/Engine/BasicShapes/Cube.Cube"));
     if (Shape.Succeeded()) { Mesh->SetStaticMesh(Shape.Object); }
     Mesh->SetRelativeScale3D(FVector(.65f,.035f,1));
+
+    TrailVisual = CreateDefaultSubobject<UNiagaraComponent>(TEXT("OfudaFlightTrail"));
+    TrailVisual->SetupAttachment(VisualRoot);
+    TrailVisual->SetAutoActivate(false);
+    TrailVisual->SetCastShadow(false);
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> TrailSystem(
+        TEXT("/Game/GameAssets/ArtDirection/Niagara/NS_OfudaFlightTrail.NS_OfudaFlightTrail"));
+    TrailVisual->SetAsset(TrailSystem.Object);
 }
 
 void ARogueReturningTalisman::BeginPlay()
@@ -38,19 +47,7 @@ void ARogueReturningTalisman::BeginPlay()
     Super::BeginPlay();
     for(auto* Material:Mesh->GetMaterials())FlightMaterials.Add(Material);
     bFlightForceDisableNanite=Mesh->bForceDisableNanite;
-    if (GetNetMode()!=NM_DedicatedServer && bEnableTrail)
-    {
-        UStaticMesh* Cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-        for (int32 I=0;I<16;++I)
-        {
-            auto* Segment=NewObject<USplineMeshComponent>(this);
-            Segment->SetupAttachment(RootComponent); Segment->SetMobility(EComponentMobility::Movable);
-            Segment->SetCollisionEnabled(ECollisionEnabled::NoCollision); Segment->SetGenerateOverlapEvents(false);
-            Segment->SetStaticMesh(Cylinder); Segment->SetForwardAxis(ESplineMeshAxis::Z,false);
-            Segment->SetCastShadow(false); if (TrailMaterial) { Segment->SetMaterial(0,TrailMaterial); }
-            Segment->RegisterComponent(); Segment->SetVisibility(false); TrailSegments.Add(Segment);
-        }
-    }
+
 }
 
 void ARogueReturningTalisman::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -261,38 +258,20 @@ void ARogueReturningTalisman::UpdatePresentation(float DeltaSeconds)
         VisualRoot->SetWorldRotation(Direction.Rotation().Quaternion()*FlightRotationOffset.Quaternion());
     }
     VisualRoot->SetRelativeScale3D(FVector(Phase==ERogueTalismanPhase::Orbiting?FMath::Max(.05f,OrbitSizeMultiplier):1.f));
-    if (LastVisualPhase!=Phase)
+    if (LastVisualPhase != Phase && TrailVisual->GetAsset())
     {
-        // Returning trails stay in world space and age out; only a new launch
-        // resets history so it cannot bridge across the waiting orbit.
-        if (LastVisualPhase==ERogueTalismanPhase::Orbiting) { TrailPoints.Reset(); }
-        LastVisualPhase=Phase;
+        if (Phase == ERogueTalismanPhase::Orbiting)
+        {
+            TrailVisual->Deactivate();
+        }
+        else if (LastVisualPhase == ERogueTalismanPhase::Orbiting && bEnableTrail)
+        {
+            TrailVisual->SetVariableFloat(TEXT("User.Width"), FMath::Max(.2f, TrailWidth));
+            TrailVisual->SetVariableFloat(TEXT("User.Duration"), FMath::Clamp(TrailLifetime, .03f, 1.f));
+            TrailVisual->Activate(true);
+        }
     }
-    // 始终使用蓝图配置的拖尾时间；昼夜和敌人密度不再额外缩短或收细尾迹。
-    const float Lifetime = FMath::Clamp(TrailLifetime, .03f, 1.f);
-    for (auto& Point:TrailPoints) { Point.Age+=DeltaSeconds; }
-    TrailPoints.RemoveAll([Lifetime](const FTrailPoint& P){return P.Age>Lifetime;});
-    // 按时间均匀取历史点。逐帧取样再截断会使高帧率下的拖尾明显变短。
-    const float SampleInterval=Lifetime/FMath::Max(1,TrailSegments.Num());
-    if (bEnableTrail && Phase!=ERogueTalismanPhase::Orbiting
-        && (TrailPoints.IsEmpty() || TrailPoints[0].Age>=SampleInterval))
-    { FTrailPoint Point; Point.Location=DisplayLocation; TrailPoints.Insert(Point,0); }
-    if (TrailPoints.Num()>TrailSegments.Num()) { TrailPoints.SetNum(TrailSegments.Num()); }
-    for (int32 I=0;I<TrailSegments.Num();++I)
-    {
-        USplineMeshComponent* Segment=TrailSegments[I];
-        const bool bVisible=bEnableTrail && I<TrailPoints.Num() && (Phase!=ERogueTalismanPhase::Orbiting||I>0);
-        Segment->SetVisibility(bVisible);
-        if (!bVisible) { continue; }
-        const FVector Start=GetActorTransform().InverseTransformPosition(I==0?DisplayLocation:TrailPoints[I-1].Location);
-        const FVector End=GetActorTransform().InverseTransformPosition(TrailPoints[I].Location);
-        const FVector Tangent=End-Start;
-        const float Width = FMath::Max(.2f, TrailWidth) / 100.f;
-        const float A=Width*(I==0?1.f:1.f-TrailPoints[I-1].Age/Lifetime);
-        const float B=Width*(1.f-TrailPoints[I].Age/Lifetime);
-        Segment->SetStartScale(FVector2D(A),false); Segment->SetEndScale(FVector2D(B),false);
-        Segment->SetStartAndEnd(Start,Tangent,End,Tangent,true);
-    }
+    LastVisualPhase = Phase;
 }
 
 ARogueEnemy* ARogueReturningTalisman::GetCurrentTarget() const

@@ -187,10 +187,10 @@ bool FRogueShockPillarProjectileReuseTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Ordinary reuse restores the original 22 cm collision"), FMath::IsNearlyEqual(Collision->GetScaledSphereRadius(), 22.0f));
 	Projectile->Tick(1.1f);
 	TestFalse(TEXT("Ordinary reuse does not retain the short ring lifetime"), Projectile->IsAvailableInPool());
-	Projectile->Tick(28.0f);
-	TestFalse(TEXT("Ordinary reuse survives before the 30-second deadline"), Projectile->IsAvailableInPool());
+	Projectile->Tick(FRogueEnemyBulletRingSettings::MaxProjectileLifetime - 1.5f);
+	TestFalse(TEXT("Ordinary reuse survives before the enemy projectile deadline"), Projectile->IsAvailableInPool());
 	Projectile->Tick(1.0f);
-	TestTrue(TEXT("Ordinary reuse expires at its 30-second lifetime"), Projectile->IsAvailableInPool());
+	TestTrue(TEXT("Ordinary reuse expires at its 15-second lifetime"), Projectile->IsAvailableInPool());
 	return true;
 }
 

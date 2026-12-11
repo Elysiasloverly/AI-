@@ -14,6 +14,8 @@
 #include "UObject/UnrealType.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
 #include "Enemies/Components/RogueEnemyStationaryHazardComponent.h"
 #include "EngineUtils.h"
@@ -108,22 +110,29 @@ bool FCastBlastMaterialReuse::RunTest(const FString&)
   const FString Path=FString::Printf(TEXT("/Game/BP/Effects/WeaponCast/BP_%s.BP_%s_C"),Name,Name);
   S.EffectClass=LoadClass<ARogueCombatAccentEffect>(nullptr,*Path);
   if(!TestNotNull(*Path,S.EffectClass.Get()))return false;
-  auto* A=Pool->PlayCombatAccent(S,FVector(0,0,300),FVector::UpVector,FCString::Strncmp(Name,TEXT("Blast"),5)==0);
+  const bool bBlast=FCString::Strncmp(Name,TEXT("Blast"),5)==0;
+  auto* A=Pool->PlayCombatAccent(S,FVector(0,0,300),FVector::UpVector,bBlast);
   if(!TestNotNull(TEXT("Saved visual class acquires a real pooled effect"),A))return false;
-  auto* Material=Cast<UMaterialInstanceDynamic>(A->Core->GetMaterial(0));
-  if(!TestNotNull(TEXT("Saved material creates its pooled instance"),Material))return false;
-  float Progress=-1;
-  TestTrue(TEXT("Procedural material accepts the shared animation clock"),Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("Progress")),Progress));
-  TestEqual(TEXT("First activation starts at zero"),Progress,0.f);
-  A->Tick(.08f);Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("Progress")),Progress);
-  TestTrue(*FString::Printf(TEXT("Visible animation advances before expiry (%.6f / 0.400000)"),Progress),FMath::IsNearlyEqual(Progress,.4f,1.e-4f));
-  A->Tick(.2f);TestTrue(TEXT("Completed animation returns to pool"),A->IsAvailableInPool());
-  auto* Reused=Pool->PlayCombatAccent(S,FVector(0,0,300),FVector::UpVector,false);
-  TestTrue(TEXT("Reuse preserves the actor and its material allocation"),Reused==A&&Reused->Core->GetMaterial(0)==Material);
-  Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("Progress")),Progress);
-  TestEqual(TEXT("Pooled animation does not resume the previous fade"),Progress,0.f);
+  auto* Component=A->AccentVisual.Get();
+  auto* System=Component->GetAsset();
+  if(!TestNotNull(TEXT("Saved visual uses a Niagara system"),System))return false;
+  for(int32 Frame=0;Frame<4;++Frame)F.Test.TickTestWorld(.02f);
+  TestFalse(TEXT("The effect stays active during its authored burst"),A->IsAvailableInPool());
+  for(int32 Frame=0;Frame<29;++Frame)F.Test.TickTestWorld(.02f);
+  TestTrue(TEXT("Completed effect returns to pool"),A->IsAvailableInPool());
+  TestNull(TEXT("The idle Niagara component clears its old asset"),Component->GetAsset());
+  S.Tint=FLinearColor::Green;
+  auto* Reused=Pool->PlayCombatAccent(S,FVector(0,0,300),FVector::UpVector,bBlast);
+  if(!TestTrue(TEXT("Reuse restores the same system on the same component"),
+      Reused==A&&Reused->AccentVisual==Component&&Component->GetAsset()==System))return false;
+  if(!A->NiagaraOverride)
+  {
+   const FNiagaraVariable Tint(FNiagaraTypeDefinition::GetColorDef(),TEXT("User.Tint"));
+   TestEqual(TEXT("A reused effect takes the new hit tint"),
+       Component->GetOverrideParameters().GetParameterValue<FLinearColor>(Tint),S.Tint);
+  }
   TestFalse(TEXT("Visual does not add collision"),Reused->GetActorEnableCollision());
-  Reused->Tick(.3f);
+  Reused->Deactivate();
  }
  return true;
 }

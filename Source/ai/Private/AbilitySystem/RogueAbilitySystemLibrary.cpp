@@ -1,4 +1,3 @@
-#include "Enemies/Components/RogueBossSkillComponent.h"
 #include "AbilitySystem/RogueAbilitySystemLibrary.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
@@ -13,6 +12,7 @@
 #include "Player/RoguePerfectDodgeComponent.h"
 #include "Player/RoguePlayerState.h"
 #include "Enemies/RogueEnemy.h"
+#include "Enemies/Components/RogueBossSkillComponent.h"
 #include "Framework/RogueGameMode.h"
 #include "Engine/World.h"
 

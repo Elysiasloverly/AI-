@@ -35,6 +35,7 @@ bool FRogueDashHUDGASTest::RunTest(const FString& Parameters)
     World->GetAuthGameMode()->SetActorTickEnabled(false);
     World->GetSubsystem<URogueSpawnSubsystem>()->SetSpawningSuspended(true);
     ARoguePlayerController* PC = World->SpawnActor<ARoguePlayerController>();
+    PC->SetAsLocalPlayerController();
     const FTransform Transform(FVector(0,0,300));
     ARogueCharacter* Player = World->SpawnActorDeferred<ARogueCharacter>(ARogueCharacter::StaticClass(),Transform,nullptr,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
     Player->AutoPossessPlayer = EAutoReceiveInput::Disabled;

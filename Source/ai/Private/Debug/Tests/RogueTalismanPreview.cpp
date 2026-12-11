@@ -61,7 +61,9 @@ static FAutoConsoleCommand TalismanPreview(TEXT("Rogue.Test.Talisman"),TEXT("Iso
                 P->ApplyUpgrade(Upgrade);P->ApplyUpgrade(Upgrade);
                 Upgrade.Type=ERogueUpgradeType::TalismanPierce;P->ApplyUpgrade(Upgrade);
                 Upgrade.Type=ERogueUpgradeType::TalismanRepeat;P->ApplyUpgrade(Upgrade);
+                P->RefreshWeaponBonusSnapshotFromAttributes();
                 auto* Weapon=P->FindWeapon<ARogueWeapon_Talisman>();if(!Weapon){UE_LOG(LogTemp,Error,TEXT("[TalismanPreview] FAIL missing weapon table"));return false;}
+                Weapon->GetConfig().Count = FMath::Max(0, 2 - FMath::RoundToInt(P->GetWeaponBonusSnapshot().TalismanCount));
                 Weapons.Add(Weapon);
             }
             UClass* Class=LoadClass<ARogueEnemy>(nullptr,TEXT("/Game/BP/Enemy/Rifleman/BP_EnemyRifleman.BP_EnemyRifleman_C"));

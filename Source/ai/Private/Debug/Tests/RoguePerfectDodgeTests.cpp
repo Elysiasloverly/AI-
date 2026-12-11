@@ -30,6 +30,7 @@ struct FFixture
         World->GetSubsystem<URogueSpawnSubsystem>()->SetSpawningSuspended(true);
         RogueTestWorld::StaticBox(World,FVector(0,0,-25),FVector(3000,3000,25));
         auto* PC=RogueTestWorld::SpawnFreshController(World);
+        PC->SetAsLocalPlayerController();
         FActorSpawnParameters Params;Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
         Player=World->SpawnActor<ARogueCharacter>(PlayerClass,FVector(0,0,100),FRotator::ZeroRotator,Params);PC->Possess(Player);
         auto* Config=NewObject<URoguePlayerBalanceAsset>(World);

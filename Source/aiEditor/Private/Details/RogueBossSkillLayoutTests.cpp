@@ -47,7 +47,7 @@ bool FRogueBossSkillTableLayoutTest::RunTest(const FString& Parameters)
     TArray<FName> VisibleColumns;
     for (const auto& Column:Columns) VisibleColumns.Add(Column->ColumnId);
     TestTrue(TEXT("The grid contains just the eight ordered summary columns"),VisibleColumns==ExpectedColumns);
-    TestEqual(TEXT("The grid contains thirteen playable rows"),Rows.Num(),13);
+    TestEqual(TEXT("The grid contains fourteen playable rows"),Rows.Num(),14);
 
     auto& PropertyEditor=FModuleManager::LoadModuleChecked<FPropertyEditorModule>(TEXT("PropertyEditor"));
     auto CheckFields=[&](const FName RowName, std::initializer_list<const TCHAR*> Required,
@@ -72,10 +72,11 @@ bool FRogueBossSkillTableLayoutTest::RunTest(const FString& Parameters)
 
     CheckFields(TEXT("SkyfirePillar"),{TEXT("Radius"),TEXT("ColumnHeight")},{TEXT("Speed"),TEXT("DamageInterval")});
     CheckFields(TEXT("Crossfire"),{TEXT("Radius"),TEXT("Speed"),TEXT("WarningSeconds"),TEXT("ImpactSpacing")},{TEXT("ColumnHeight"),TEXT("WaveMaxScale")});
-    CheckFields(TEXT("JudgmentRay"),{TEXT("BeamHalfWidth")},{TEXT("DamageInterval"),TEXT("BurnInterval"),TEXT("WaveMaxScale"),TEXT("BulletClass")});
+    CheckFields(TEXT("JudgmentRay"),{TEXT("BeamHalfWidth"),TEXT("BeamTrackingDegreesPerSecond")},{TEXT("DamageInterval"),TEXT("BurnInterval"),TEXT("WaveMaxScale"),TEXT("BulletClass"),TEXT("AstralOrbCount")});
     CheckFields(TEXT("ScarletRain"),{TEXT("BombsPerPulse"),TEXT("SafeRadius"),TEXT("FireSeconds")},{TEXT("BeamHalfWidth"),TEXT("WaveMaxScale")});
     CheckFields(TEXT("FlameCrescents"),{TEXT("WaveHeightAboveGround"),TEXT("WaveHalfHeight"),TEXT("WaveGrowthDistance"),TEXT("WaveMaxScale")},{TEXT("SafeRadius"),TEXT("BeamHalfWidth")});
     CheckFields(TEXT("LastBloom"),{TEXT("Radius"),TEXT("EffectClass")},{TEXT("DamageScale"),TEXT("Speed")});
+    CheckFields(TEXT("AstralBarrage"),{TEXT("DamageScale"),TEXT("Radius"),TEXT("WarningSeconds"),TEXT("AstralOrbCount")},{TEXT("Speed"),TEXT("ColumnHeight"),TEXT("BeamTrackingDegreesPerSecond")});
     CheckFields(TEXT("JudgmentRay"),{TEXT("BeamHalfWidth"),TEXT("BurnInterval"),TEXT("WaveMaxScale")},{},true);
     return true;
 }

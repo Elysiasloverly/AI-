@@ -1,4 +1,5 @@
 #include "Combat/Projectiles/RogueFrostSwordWave.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "AbilitySystem/RogueAbilitySystemLibrary.h"
 #include "AbilitySystem/RogueGameplayTags.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
@@ -73,6 +74,7 @@ void ARogueFrostSwordWave::OnRep_State()
         SetActorRotation(FVector(State.Direction).Rotation());Mesh->SetRelativeScale3D(AuthoredScale*State.Scale);
         Mesh->SetCustomPrimitiveDataVector4(0,FVector4(GetWaveAge(),State.Lifetime,State.Serial%31,1));
     }
+    URogueNiagaraMeshVisual::Sync(Mesh);
 }
 void ARogueFrostSwordWave::Deactivate()
 {
@@ -85,7 +87,11 @@ void ARogueFrostSwordWave::Tick(float Delta)
     Super::Tick(Delta);if(!State.bActive)return;
     const float Age=GetWaveAge();
     if(Age>=State.Lifetime){if(HasAuthority())Deactivate();else{SetActorHiddenInGame(true);SetActorTickEnabled(false);}return;}
-    if(GetNetMode()!=NM_DedicatedServer)Mesh->SetCustomPrimitiveDataFloat(0,Age);
+    if(GetNetMode()!=NM_DedicatedServer)
+    {
+        Mesh->SetCustomPrimitiveDataFloat(0,Age);
+        URogueNiagaraMeshVisual::Sync(Mesh);
+    }
     const FVector Start=GetActorLocation();FVector End=FVector(State.Origin)+FVector(State.Direction)*State.Speed*Age;
     if(HasAuthority())
     {

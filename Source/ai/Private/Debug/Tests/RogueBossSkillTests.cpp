@@ -18,6 +18,7 @@
 #include "Progression/Meta/RogueProgressionSaveGame.h"
 #include "Combat/Weapons/RogueWeaponBase.h"
 #include "Combat/Projectiles/RogueBossAttackActor.h"
+#include "Combat/Projectiles/RogueBossAstralBarrage.h"
 #include "Combat/Projectiles/RogueBossVoidPrison.h"
 #include "Components/CapsuleComponent.h"
 #include "RogueTestWorld.h"
@@ -42,6 +43,7 @@ namespace RogueBossSkillTests
             if (!Scope.BeginPlayInTestWorld()) return false;
             World->GetAuthGameMode()->SetActorTickEnabled(false);
             auto* PC=World->SpawnActor<ARoguePlayerController>();
+            PC->SetAsLocalPlayerController();
             const FTransform Transform(FVector(600,0,200));
             Player=World->SpawnActorDeferred<ARogueCharacter>(ARogueCharacter::StaticClass(),Transform,nullptr,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
             auto* Weapons=NewObject<UDataTable>(World); Weapons->RowStruct=FRogueWeaponTableRow::StaticStruct();
@@ -73,6 +75,127 @@ namespace RogueBossSkillTests
         }
         void Step(float Seconds) { for (int32 I=0;I<FMath::CeilToInt(Seconds/.01f);++I) Scope.TickTestWorld(.01f); }
     };
+}
+
+struct FRogueAstralBarrageTestAccess
+{
+    static const FRogueAstralBarrageState& State(const ARogueBossAstralBarrage& Actor) { return Actor.State; }
+    static int32 Resolved(const ARogueBossAstralBarrage& Actor) { return Actor.ResolvedCount; }
+};
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossAstralBarrageTest, "Rogue.Gameplay.BossSkills.AstralBarrage.SixteenWarnedStrikes",
+    RogueBossSkillTests::Flags)
+bool FBossAstralBarrageTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;
+    FFixture F;
+    if (!F.Init(FRogueBossSkillRow())) return false;
+    auto* Catalog = LoadObject<UDataTable>(nullptr, TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    const auto* Definition = Catalog ? Catalog->FindRow<FRogueBossSkillRow>(TEXT("AstralBarrage"), TEXT("Astral test")) : nullptr;
+    if (!TestNotNull(TEXT("The shipped catalog includes Astral Barrage"), Definition)) return false;
+
+    auto Row = *Definition;
+    Row.InitialDelay = 0.f;
+    Row.Attack.AstralOrbCount = FRogueBossAttackSettings::DefaultAstralOrbCount;
+    F.Skills->AddRow(TEXT("First"), Row);
+    RogueTestWorld::StaticBox(F.World, FVector(0, 0, 100), FVector(2100, 2100, 10),
+        FRotator::ZeroRotator, ECollisionEnabled::QueryOnly);
+    auto* Boss = F.Enemy();
+    auto* Skills = Boss->BossSkills.Get();
+    auto* ASC = F.Player->GetAbilitySystemComponent();
+    ASC->SetNumericAttributeBase(URogueAttributeSet::GetMaxHealthAttribute(), 1000.f);
+    ASC->SetNumericAttributeBase(URogueAttributeSet::GetHealthAttribute(), 1000.f);
+    ASC->SetNumericAttributeBase(URogueAttributeSet::GetArmorAttribute(), 0.f);
+    const auto Health = [&] { return ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute()); };
+    const float InitialHealth = Health();
+    const FTransform Start = F.Player->GetActorTransform();
+    if (!TestTrue(TEXT("Real GAS slot starts the sequence"), Skills->TryStartSkill(0))) return false;
+
+    TActorIterator<ARogueBossAstralBarrage> Actors(F.World);
+    auto* Barrage = Actors ? *Actors : nullptr;
+    if (!TestNotNull(TEXT("The barrage begins during charge"), Barrage)) return false;
+    const auto& State = FRogueAstralBarrageTestAccess::State(*Barrage);
+    F.Step(Row.ChargeSeconds + .6f);
+    TestEqual(TEXT("All sixteen orbit before the first shot"), State.Strikes.Num(), 0);
+    F.Step(.19f);
+    if (!TestEqual(TEXT("The first warning opens on its own"), State.Strikes.Num(), 1)) return false;
+    const FVector FirstGround = State.Strikes[0].Ground;
+    F.Player->SetActorLocation(Start.GetLocation() + FVector(0, 530, 0));
+    TestTrue(TEXT("The warning stays at the committed position"), FirstGround.Equals(FVector(600, 0, 110), 2.f));
+    F.Step(.83f);
+    TestEqual(TEXT("Leaving the first warned zone avoids the damage"), Health(), InitialHealth);
+    TestEqual(TEXT("The first shot resolves just once"), FRogueAstralBarrageTestAccess::Resolved(*Barrage), 1);
+
+    const int32 OrbCount = Row.Attack.AstralOrbCount;
+    for (int32 Step = 0; Step < 570 && FRogueAstralBarrageTestAccess::Resolved(*Barrage) < OrbCount; ++Step)
+        F.Step(.01f);
+    TestEqual(TEXT("Every orb chose a ground location"), State.Strikes.Num(), OrbCount);
+    TestEqual(TEXT("Every orb resolved"), FRogueAstralBarrageTestAccess::Resolved(*Barrage), OrbCount);
+    TestTrue(TEXT("Staying inside later warned circles takes damage"), Health() < InitialHealth);
+    for (int32 Index = 0; Index < State.Strikes.Num(); ++Index)
+    {
+        const auto& Strike = State.Strikes[Index];
+        TestNearlyEqual(TEXT("Every impact grants the configured warning window"), Strike.ImpactAt - Strike.WarningAt,
+            Row.Attack.WarningSeconds, .02f);
+        TestTrue(TEXT("The ground warns before the orb takes flight"), Strike.WarningAt < Strike.LaunchAt);
+        if (Index > 0) TestTrue(TEXT("Orbs launch and land in order"), Strike.ImpactAt > State.Strikes[Index - 1].ImpactAt);
+    }
+    Skills->CancelCurrentSkill();
+    TestTrue(TEXT("Ending the skill retires the cosmetic actor"), Barrage->IsActorBeingDestroyed());
+
+    F.InitEnemy(Boss, true);
+    if (!TestTrue(TEXT("A fresh execution can start"), Skills->TryStartSkill(0))) return false;
+    F.Step(Row.ChargeSeconds + .8f);
+    Skills->CancelCurrentSkill();
+    const float OnCancel = Health();
+    F.Step(1.15f);
+    TestEqual(TEXT("Cancelling an armed shot prevents its pending hit"), Health(), OnCancel);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossAstralBarrageCustomCountTest, "Rogue.Gameplay.BossSkills.AstralBarrage.CustomOrbCount",
+    RogueBossSkillTests::Flags)
+bool FBossAstralBarrageCustomCountTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;
+    const auto* Catalog = LoadObject<UDataTable>(nullptr, TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    const auto* Definition = Catalog ? Catalog->FindRow<FRogueBossSkillRow>(TEXT("AstralBarrage"), TEXT("Astral count test")) : nullptr;
+    if (!TestNotNull(TEXT("The shipped Astral Barrage row exists"), Definition)) return false;
+
+    for (const int32 Count : {1, FRogueBossAttackSettings::MaxAstralOrbCount})
+    {
+        FFixture F;
+        if (!F.Init(FRogueBossSkillRow())) return false;
+        auto Row = *Definition;
+        Row.InitialDelay = 0.f;
+        Row.ChargeSeconds = .5f;
+        Row.DurationSeconds = .2f;
+        Row.Attack.DamageScale = 0.f;
+        Row.Attack.AstralOrbCount = Count;
+        F.Skills->AddRow(TEXT("First"), Row);
+        RogueTestWorld::StaticBox(F.World, FVector(0, 0, 100), FVector(2100, 2100, 10),
+            FRotator::ZeroRotator, ECollisionEnabled::QueryOnly);
+        auto* Skills = F.Enemy()->BossSkills.Get();
+        if (!TestTrue(TEXT("The configured skill starts"), Skills->TryStartSkill(0))) return false;
+        TActorIterator<ARogueBossAstralBarrage> Actors(F.World);
+        auto* Barrage = Actors ? *Actors : nullptr;
+        if (!TestNotNull(TEXT("The configured skill spawns its barrage"), Barrage)) return false;
+        const auto& State = FRogueAstralBarrageTestAccess::State(*Barrage);
+        TestEqual(TEXT("The shared presentation state carries the configured count"), State.OrbCount, Count);
+
+        const float Deadline = Row.ChargeSeconds + ARogueBossAstralBarrage::GetMinimumCastDuration(Row);
+        for (int32 Step = 0; Step < FMath::CeilToInt(Deadline / .01f) && IsValid(Barrage)
+            && FRogueAstralBarrageTestAccess::Resolved(*Barrage) < Count; ++Step)
+        {
+            F.Step(.01f);
+        }
+        TestEqual(TEXT("The full configured volley was warned"), State.Strikes.Num(), Count);
+        TestEqual(TEXT("A short authored duration still allows the last impact"), FRogueAstralBarrageTestAccess::Resolved(*Barrage), Count);
+        F.Step(1.f);
+        TestFalse(FString::Printf(TEXT("The %d-orb barrage has left the world"), Count),
+            static_cast<bool>(TActorIterator<ARogueBossAstralBarrage>(F.World)));
+    }
+    return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossSlotsRoleTest,"Rogue.Gameplay.BossSkills.BossOnlyGrantAndIndependentOrdinaryAbilities",RogueBossSkillTests::Flags)
@@ -382,6 +505,55 @@ bool FBossSustainedDurationTest::RunTest(const FString&)
             TestNearlyEqual(TEXT("Normal completion finishes healing"),Boss->GetCurrentHealth(),Boss->GetMaxHealth(),.01f);
         TestFalse(TEXT("No inversion tag survives completion"),ASC->HasMatchingGameplayTag(RogueGameplayTags::State_BossDamageInversion));
     }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossTrackingBeamTest, "Rogue.Gameplay.BossSkills.JudgmentRay.TracksWithoutSnapping",
+    RogueBossSkillTests::Flags)
+bool FBossTrackingBeamTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;
+    FFixture F;
+    if (!F.Init(FRogueBossSkillRow())) return false;
+    const auto* Catalog = LoadObject<UDataTable>(nullptr, TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    const auto* Definition = Catalog ? Catalog->FindRow<FRogueBossSkillRow>(TEXT("JudgmentRay"), TEXT("Beam tracking test")) : nullptr;
+    if (!TestNotNull(TEXT("The shipped Judgment Ray row exists"), Definition)) return false;
+    auto Row = *Definition;
+    Row.ChargeSeconds = .3f;
+    Row.DurationSeconds = 5.f;
+    Row.InitialDelay = 0.f;
+    Row.PulseInterval = .1f;
+    Row.Attack.BeamTrackingDegreesPerSecond = 12.f;
+    Row.Attack.BeamHalfWidth = 55.f;
+    Row.Attack.DamageScale = 1.f;
+    F.Skills->AddRow(TEXT("First"), Row);
+
+    RogueTestWorld::StaticBox(F.World, FVector(0, 0, 100), FVector(2100, 2100, 10),
+        FRotator::ZeroRotator, ECollisionEnabled::QueryOnly);
+    auto* Boss = F.Enemy();
+    auto* ASC = F.Player->GetAbilitySystemComponent();
+    ASC->SetNumericAttributeBase(URogueAttributeSet::GetMaxHealthAttribute(), 1000.f);
+    ASC->SetNumericAttributeBase(URogueAttributeSet::GetHealthAttribute(), 1000.f);
+    ASC->SetNumericAttributeBase(URogueAttributeSet::GetArmorAttribute(), 0.f);
+    const auto Health = [&] { return ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute()); };
+    const float StartHealth = Health();
+    if (!TestTrue(TEXT("The real Judgment Ray ability starts"), Boss->BossSkills->TryStartSkill(0))) return false;
+    TActorIterator<ARogueBossAttackActor> Actors(F.World);
+    auto* Beam = Actors ? *Actors : nullptr;
+    if (!TestNotNull(TEXT("The beam spawns with the charge warning"), Beam)) return false;
+    const FVector Origin = Beam->GetActorLocation();
+    F.Player->SetActorLocation(Origin + FRotator(0, 23, 0).Vector() * 800.);
+    F.Step(.28f);
+    const double BeforeRelease = Beam->GetAttackDirection().Rotation().Yaw;
+    TestTrue(TEXT("Charge warns along the slowly moving beam"), BeforeRelease > 1. && BeforeRelease < 4.);
+    F.Step(.04f);
+    TestTrue(TEXT("Release continues the warned direction"), Beam->GetAttackDirection().Rotation().Yaw < 5.);
+    F.Step(.48f);
+    TestNearlyEqual(TEXT("Tracking is capped in degrees per second"), Beam->GetAttackDirection().Rotation().Yaw, 9.6, .25);
+    TestEqual(TEXT("The player takes no damage while outside the sweeping lane"), Health(), StartHealth);
+    F.Step(1.5f);
+    TestNearlyEqual(TEXT("The beam catches up and stops at the target"), Beam->GetAttackDirection().Rotation().Yaw, 23., .1);
+    TestTrue(TEXT("The rotated beam applies damage in the new lane"), Health() < StartHealth);
     return true;
 }
 

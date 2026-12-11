@@ -8,6 +8,9 @@
 class ARogueEnemy;
 class ARogueEnemyProjectile;
 class UDecalComponent;
+class UNiagaraComponent;
+class UMaterialInterface;
+class UMaterialInstanceDynamic;
 
 /** 起点/落点/时间一次复制；触地状态连同实际撞击点一起复制，避免红圈先消失而弹体仍在空中。 */
 USTRUCT()
@@ -52,9 +55,13 @@ protected:
     UFUNCTION(BlueprintImplementableEvent, Category="天坠弹") void OnSkyfallImpact(FVector Location);
 
 private:
+    UPROPERTY() TObjectPtr<UNiagaraComponent> WarningVisual;
+    UPROPERTY() TObjectPtr<UMaterialInterface> WarningMaterial;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> WarningMID;
     UPROPERTY(ReplicatedUsing=OnRep_State) FRogueEnemySkyfallState State;
     UFUNCTION() void OnRep_State();
     void UpdateVisuals();
+    void UpdateWarningProgress();
     void ImpactGround(const FVector& Ground, const FVector& Normal);
     void EmitBurst(bool bDamageEnabled);
     float ServerTime() const;

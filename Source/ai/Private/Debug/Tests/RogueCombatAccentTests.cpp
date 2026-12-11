@@ -16,8 +16,8 @@
 #include "Framework/RogueGameMode.h"
 #include "GameFramework/WorldSettings.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/AutomationTest.h"
+#include "NiagaraComponent.h"
 #include "Player/RogueCharacter.h"
 #include "Player/RoguePlayerController.h"
 #include "Player/RoguePlayerState.h"
@@ -56,9 +56,10 @@ bool FRogueAccentPoolTest::RunTest(const FString&)
     TestFalse(TEXT("Cosmetic actor has no collision"),A->GetActorEnableCollision());
     TArray<UPrimitiveComponent*> Meshes;A->GetComponents(Meshes);
     for(auto* C:Meshes)TestTrue(TEXT("Every accent mesh is collision-free"),C->GetCollisionEnabled()==ECollisionEnabled::NoCollision);
-    auto* Material=A->Core->GetMaterial(0);TestNotNull(TEXT("Saved procedural glow material is applied"),Cast<UMaterialInstanceDynamic>(Material));
+    UNiagaraSystem* System=A->AccentVisual->GetAsset();TestNotNull(TEXT("A saved Niagara system is assigned"),System);
     F.Advance(.3f);TestTrue(TEXT("Expired actor returns to pool"),A->IsAvailableInPool());TestFalse(TEXT("Pooled actor stops ticking"),A->IsActorTickEnabled());
-    auto* B=F.Spawn();TestTrue(TEXT("Next activation reuses actor"),A==B);TestTrue(TEXT("Next activation reuses dynamic materials"),B && B->Core->GetMaterial(0)==Material);
+    auto* B=F.Spawn();TestTrue(TEXT("Next activation reuses actor and Niagara component"),A==B);
+    TestTrue(TEXT("Next activation restores the same Niagara system"),B && B->AccentVisual->GetAsset()==System);
     for(int I=0;I<60;++I)F.Spawn();TestEqual(TEXT("Local effects have a finite simultaneous budget"),F.Active(),48);
     F.Advance(.3f);TestEqual(TEXT("Whole burst budget is reclaimed"),F.Active(),0);
     F.Settings.bEnabled=false;TestNull(TEXT("Explicitly disabled accent does not spawn"),F.Spawn());return true;

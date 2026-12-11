@@ -1,6 +1,9 @@
 #include "World/RogueArtAmbience.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "UObject/ConstructorHelpers.h"
 
 ARogueArtAmbience::ARogueArtAmbience()
@@ -19,6 +22,17 @@ ARogueArtAmbience::ARogueArtAmbience()
     Motes->BoundsScale=1.12f;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
     Motes->SetStaticMesh(Plane.Object);
+
+    NiagaraMotes = CreateDefaultSubobject<UNiagaraComponent>(TEXT("NiagaraMotes"));
+    NiagaraMotes->SetupAttachment(RootComponent);
+    NiagaraMotes->SetAutoActivate(false);
+    NiagaraMotes->SetCastShadow(false);
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> System(
+        TEXT("/Game/GameAssets/ArtDirection/Niagara/NS_MapAmbience.NS_MapAmbience"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Material(
+        TEXT("/Game/GameAssets/ArtDirection/Niagara/M_MapAmbience.M_MapAmbience"));
+    NiagaraMotes->SetAsset(System.Object);
+    NiagaraArt = Material.Object;
 }
 
 void ARogueArtAmbience::OnConstruction(const FTransform& Transform)
@@ -31,6 +45,35 @@ void ARogueArtAmbience::Rebuild()
 {
     if(!Motes)return;
     Motes->ClearInstances();
+    if (GetNetMode() == NM_DedicatedServer) return;
+    if (NiagaraMotes->GetAsset() && NiagaraArt)
+    {
+        NiagaraMotes->DeactivateImmediate();
+        if (Count <= 0) return;
+
+        FLinearColor Tint(.7f, .95f, 1.f);
+        float Opacity = .36f;
+        float DriftSpeed = .42f;
+        if (const auto* Material = Motes->GetMaterial(0))
+        {
+            Material->GetVectorParameterValue(FMaterialParameterInfo(TEXT("Tint")), Tint);
+            Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("Opacity")), Opacity);
+            Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("DriftSpeed")), DriftSpeed);
+        }
+        if (!NiagaraMaterial) NiagaraMaterial = UMaterialInstanceDynamic::Create(NiagaraArt, this);
+        NiagaraMaterial->SetVectorParameterValue(TEXT("EffectState"), FLinearColor(Opacity, DriftSpeed, float(Seed % 64), 0.f));
+        NiagaraMotes->SetVariableMaterial(TEXT("User.Presentation"), NiagaraMaterial);
+        NiagaraMotes->SetVariableLinearColor(TEXT("User.Tint"), Tint);
+        NiagaraMotes->SetVariableInt(TEXT("User.Count"), FMath::Clamp(Count, 0, 192));
+        const FVector HalfExtent = Extent.GetAbs().ComponentMax(FVector::OneVector);
+        NiagaraMotes->SetVariableVec3(TEXT("User.VolumeSize"), HalfExtent * 2.f);
+        NiagaraMotes->SetVariableVec2(TEXT("User.MoteSize"), FVector2D(FMath::Max(1.f, MinSize), FMath::Max(MinSize, MaxSize)));
+        NiagaraMotes->SetRandomSeedOffset(Seed);
+        NiagaraMotes->SetSystemFixedBounds(FBox(-HalfExtent - 60.f, HalfExtent + 60.f));
+        NiagaraMotes->SetCullDistance(FMath::Max(100, DrawDistance));
+        NiagaraMotes->Activate(true);
+        return;
+    }
     Motes->SetCullDistances(FMath::Max(0,DrawDistance-1500),FMath::Max(100,DrawDistance));
     FRandomStream Random(Seed);
     const float Small=FMath::Max(1.f,MinSize),Large=FMath::Max(Small,MaxSize);
@@ -49,5 +92,5 @@ void ARogueArtAmbience::Rebuild()
 void ARogueArtAmbience::BeginPlay()
 {
     Super::BeginPlay();
-    if(GetNetMode()==NM_DedicatedServer)Motes->ClearInstances();
+    Rebuild();
 }

@@ -12,6 +12,9 @@ class ARogueCombatAccentEffect;
 class ARogueArenaBoundary;
 class ARogueFrozenRevivalBurst;
 class UStaticMesh;
+class UNiagaraComponent;
+class UMaterialInstanceDynamic;
+class URogueBossMonumentLayer;
 
 UENUM(BlueprintType)
 enum class ERogueBossAttackShape:uint8 { RollingBall, Beam, Meteor, FlameWave, IceSpike, HealAura, GoldenWard, SkyfirePillar, CrossfireOrb, FrozenRevival };
@@ -24,12 +27,11 @@ struct FRogueBossAttackPayload
     UPROPERTY() FRogueBossAttackSettings Settings;
     UPROPERTY() FVector Origin=FVector::ZeroVector;
     UPROPERTY() FVector Direction=FVector::ForwardVector;
-    UPROPERTY() TObjectPtr<ARogueCharacter> AimTarget;
     UPROPERTY() float StartServerTime=0;
     UPROPERTY() float Damage=0;
     UPROPERTY() float ActiveSeconds=5;
     UPROPERTY() float WarmupSeconds=1;
-    UPROPERTY() float ReleasedBeamLength=0;
+    UPROPERTY() float BeamLength=0;
     UPROPERTY() float TravelDistance=0;
     UPROPERTY() uint32 Generation=0;
     UPROPERTY() bool bReleased=false;
@@ -62,16 +64,25 @@ protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
+    UPROPERTY() TObjectPtr<UNiagaraComponent> HazardWarning;
+    UPROPERTY() TObjectPtr<UMaterialInterface> HazardMaterial;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> HazardMID;
+    void DrawHazardWarning(const FVector& Offset, const FVector& Scale, const FRotator& Rotation,
+        float Age, float Opacity, float Progress = 0.f, float Flash = 0.f, float Phase = 0.f);
+    void HideHazardWarning();
     UPROPERTY(ReplicatedUsing=OnRep_Payload) FRogueBossAttackPayload Payload;
-    UFUNCTION() void OnRep_Payload();
+    UFUNCTION() void OnRep_Payload(const FRogueBossAttackPayload& Previous);
     bool bInitialized=false,bImpacted=false;
     bool bPresentationReady = false;
     bool bVisualsRetired = false;
     void RetireVisuals();
     float VisualGroundZ = 0.f;
+    TWeakObjectPtr<ARogueCharacter> BeamTarget;
+    FVector VisualBeamDirection = FVector::ForwardVector;
     TWeakObjectPtr<ARogueArenaBoundary> ArenaBoundary;
     bool bLookedUpBoundary = false;
     float ResolveBeamLength(const FVector& Direction);
+    void UpdateBeamAim(float Delta);
     float GetFlameWaveScale(const FVector& Position) const;
     float GetMovingAttackHeight(const FVector& Position) const;
     void CacheVisualGround();
@@ -83,6 +94,8 @@ private:
     float ServerTime() const;
     bool SourceStillValid() const;
     void UpdateVisuals(float Age);
+    void UpdateMonumentLayers(float Age, const FVector& BeamDirection, float BeamLength);
+    UPROPERTY(Transient) TArray<TObjectPtr<URogueBossMonumentLayer>> MonumentLayers;
     void ApplyCircleDamage(const FVector& Center,float Radius,float Damage,float Interval,bool bOnce=false);
     void ApplySweptDamage(const FVector& From,const FVector& To,float HalfWidth,float Damage,bool bOnce);
     void AdvanceMovingAttack(float Delta,float Age);

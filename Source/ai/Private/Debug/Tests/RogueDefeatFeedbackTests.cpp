@@ -3,7 +3,8 @@
 #include "Combat/Visuals/RogueEnemyDefeatEffect.h"
 #include "AbilitySystem/RogueAbilitySystemLibrary.h"
 #include "AbilitySystem/RogueGameplayTags.h"
-#include "Components/InstancedStaticMeshComponent.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Enemies/RogueEnemy.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -42,9 +43,9 @@ bool FRogueDefeatBudgetTest::RunTest(const FString&)
     using namespace RogueDefeatTests;FFixture F;if(!F.Init())return false;
     auto* A=F.Pool->Play(F.Class,FVector(0,0,300),false,1);if(!TestNotNull(TEXT("Saved defeat BP loads and plays"),A))return false;
     TestFalse(TEXT("No per-frame actor tick"),A->IsActorTickEnabled());TestFalse(TEXT("No replicated effect actor"),A->GetIsReplicated());
-    TestFalse(TEXT("No actor collision"),A->GetActorEnableCollision());TestTrue(TEXT("Particle component has no collision"),A->Particles->GetCollisionEnabled()==ECollisionEnabled::NoCollision);
-    TestEqual(TEXT("One component contains all normal particles"),A->Particles->GetInstanceCount(),14);
-    F.Step(.8f);TestTrue(TEXT("Timer returns effect to local pool"),A->IsAvailableInPool());TestEqual(TEXT("Pool clears stale instances"),A->Particles->GetInstanceCount(),0);
+    TestFalse(TEXT("No actor collision"),A->GetActorEnableCollision());TestTrue(TEXT("Particle component has no collision"),A->NiagaraParticles->GetCollisionEnabled()==ECollisionEnabled::NoCollision);
+    TestEqual(TEXT("The pooled component has the authored Niagara system"), A->NiagaraParticles->GetAsset()->GetFName(), FName(TEXT("NS_EnemyDissolve")));
+    F.Step(.8f);TestTrue(TEXT("Timer returns effect to local pool"),A->IsAvailableInPool());TestFalse(TEXT("Pool stops the previous Niagara simulation"), A->NiagaraParticles->IsActive());
     auto* B=F.Pool->Play(F.Class,FVector(900,0,300),false,1);TestTrue(TEXT("Next kill reuses effect"),A==B);
     for(int I=0;I<70;++I)F.Pool->Play(F.Class,FVector(0,0,300),false,1);
     TestEqual(TEXT("Mass kills obey 24 simultaneous ordinary effects"),F.Pool->GetActiveCount(),24);

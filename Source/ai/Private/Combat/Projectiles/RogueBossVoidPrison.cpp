@@ -1,8 +1,11 @@
 #include "Combat/Projectiles/RogueBossVoidPrison.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
+#include "Combat/Visuals/RogueBossMonumentLayer.h"
 #include "Combat/Projectiles/RogueBossAttackActor.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
 #include "Combat/Movement/RogueBossPullRootMotionSource.h"
 #include "Components/BoxComponent.h"
+#include "ConvexVolume.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "Camera/PlayerCameraManager.h"
@@ -10,14 +13,19 @@
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/RogueEnemy.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Framework/RogueGameState.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/App.h"
 #include "Net/UnrealNetwork.h"
 #include "Player/RogueCharacter.h"
 #include "Player/RoguePlayerQuery.h"
+#include "SceneView.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/RogueArenaBoundary.h"
 
@@ -121,10 +129,13 @@ void ARogueBossVoidPrison::BuildWalls()
 {
     if (bBuilt || Layout.WallEnds.Num()!=6) return;
     bBuilt=true;
-    if (GetNetMode()!=NM_DedicatedServer)
+    const bool bDrawWalls = FApp::CanEverRender() && GetNetMode() != NM_DedicatedServer;
+    if (bDrawWalls)
     {
         if (WallMaterial) CurtainMaterial=UMaterialInstanceDynamic::Create(WallMaterial,this);
         if (FloorMaterial) LineMaterial=UMaterialInstanceDynamic::Create(FloorMaterial,this);
+        for (int32 Side = 0; Side < 3; ++Side)
+            WallSigils.Add(URogueBossMonumentLayer::CreateLayer(*this, 1));
     }
     for (int32 Wall=0;Wall<3;++Wall)
     {
@@ -139,7 +150,7 @@ void ARogueBossVoidPrison::BuildWalls()
             FVector Ground;
             if (ARogueBossAttackActor::FindGround(GetWorld(),Point+FVector(0,0,600),GetOwner(),Ground)) Point.Z=Ground.Z;
             MinGround=FMath::Min(MinGround,float(Point.Z));MaxGround=FMath::Max(MaxGround,float(Point.Z));
-            if (GetNetMode()==NM_DedicatedServer || !WallMesh) continue;
+            if (!bDrawWalls || !WallMesh) continue;
             for (int32 Layer=0;Layer<2;++Layer)
             {
                 auto* Mesh=NewObject<UStaticMeshComponent>(this);
@@ -151,6 +162,7 @@ void ARogueBossVoidPrison::BuildWalls()
                 Mesh->SetRelativeRotation(FRotator(0,Heading.Yaw,Layer==0?90.f:0.f));
                 Mesh->SetRelativeScale3D(FVector((Length/Pieces+2.f)/100.f,(Layer==0?VisualHeight:FloorWidth)/100.f,1));
                 Mesh->SetCustomPrimitiveDataFloat(0,Point.Z);
+                Mesh->SetVisibility(false);
                 Mesh->RegisterComponent();Visuals.Add(Mesh);
             }
         }
@@ -165,6 +177,34 @@ void ARogueBossVoidPrison::BuildWalls()
         Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);Box->SetGenerateOverlapEvents(false);
         Box->SetCanEverAffectNavigation(false);Box->CanCharacterStepUpOn=ECB_No;
         Box->RegisterComponent();Barriers.Add(Box);
+    }
+}
+
+void ARogueBossVoidPrison::UpdateVisibleWallSegments(float Age)
+{
+    if (Visuals.IsEmpty() || Age < NextVisualCull) return;
+    NextVisualCull = Age + .10f;
+    TArray<FConvexVolume, TInlineAllocator<4>> Views;
+    if (const auto* Instance = GetGameInstance())
+    {
+        for (const ULocalPlayer* Player : Instance->GetLocalPlayers())
+        {
+            FSceneViewProjectionData Projection;
+            const auto* ViewportClient = Player ? Player->ViewportClient.Get() : nullptr;
+            if (ViewportClient && ViewportClient->Viewport && Player->GetProjectionData(ViewportClient->Viewport, Projection))
+                GetViewFrustumBounds(Views.AddDefaulted_GetRef(), Projection.ComputeViewProjectionMatrix(), true);
+        }
+    }
+
+    for (UStaticMeshComponent* Mesh : Visuals)
+    {
+        if (!Mesh) continue;
+        bool bVisible = Views.IsEmpty();
+        for (const FConvexVolume& View : Views)
+            bVisible |= View.IntersectBox(Mesh->Bounds.Origin, Mesh->Bounds.BoxExtent + FVector(360));
+        if (Mesh->IsVisible() == bVisible) continue;
+        Mesh->SetVisibility(bVisible);
+        URogueNiagaraMeshVisual::Sync(Mesh);
     }
 }
 
@@ -257,12 +297,27 @@ void ARogueBossVoidPrison::Tick(float DeltaSeconds)
             }
         }
     }
+    UpdateVisibleWallSegments(Age);
     const float Progress=FMath::Clamp(Age/Layout.WarningSeconds,0.f,1.f);
+    for (int32 Side = 0; Side < WallSigils.Num(); ++Side)
+    {
+        if (auto* Sigil = WallSigils[Side].Get())
+        {
+            const FVector A = Layout.WallEnds[Side * 2];
+            const FVector Along = (Layout.WallEnds[Side * 2 + 1] - A).GetSafeNormal2D();
+            const FVector Center = A + Along * FVector::DotProduct(Layout.Center - A, Along);
+            const float Form = FMath::SmoothStep(.1f, .8f, Progress);
+            Sigil->Draw(Center + FVector(0, 0, VisualHeight * (.22f + .49f * Form)),
+                FRotationMatrix::MakeFromXY(Along, FVector::UpVector).Rotator(),
+                FVector2D(VisualHeight * .92f * Form), ERogueMonumentShape::Diadem, FLinearColor(.92f, .31f, 1.55f),
+                Age, Progress, .76f * Form, FMath::Exp(-FMath::Abs(Age - Layout.WarningSeconds) * 4.f));
+        }
+    }
     FVector Camera=FVector::ZeroVector,ViewTarget=Layout.Center;
     if (auto* PC=GetWorld()->GetFirstPlayerController();PC && PC->PlayerCameraManager)
     {
         Camera=PC->PlayerCameraManager->GetCameraLocation();
-        if(auto* Pawn=PC->GetPawn())ViewTarget=Pawn->GetActorLocation()+FVector(0,0,30);
+        if(const APawn* Pawn=PC->GetPawn())ViewTarget=Pawn->GetActorLocation()+FVector(0,0,30);
     }
     for (auto* Material:{CurtainMaterial.Get(),LineMaterial.Get()}) if (Material)
     {
@@ -282,7 +337,13 @@ void ARogueBossVoidPrison::Retire()
 {
     if (bRetired) return;bRetired=true;
     FinishPulls(false);SetFormed(false);ARogueGroundEffectFade::CaptureActor(this);
-    for (UStaticMeshComponent* Mesh:Visuals) if (Mesh) Mesh->SetVisibility(false);
+    for (URogueBossMonumentLayer* Sigil : WallSigils) if (Sigil) Sigil->Hide();
+    for (UStaticMeshComponent* Mesh : Visuals)
+        if (Mesh)
+        {
+            Mesh->SetVisibility(false);
+            URogueNiagaraMeshVisual::Sync(Mesh);
+        }
     SetActorTickEnabled(false);
 }
 void ARogueBossVoidPrison::EndPlay(const EEndPlayReason::Type Reason)

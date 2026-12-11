@@ -22,15 +22,15 @@ else if (Style < 1.5)
     // Axial streams remain visible along the whole map-length beam.
     float channel = pow(saturate(.5 + .5 * sin(UV.x * 25 + UV.y * 103 - EffectAge * 37)), 5);
     float cuts = pow(saturate(.5 + .5 * sin(UV.y * 183 - EffectAge * 43)), 20);
-    color = lerp(Ink.rgb * 2.4, Tip.rgb * 7.5, saturate(.63 + channel * .33 + cuts * .17 + Flash * .15));
-    alpha = .96;
+    color = lerp(Ink.rgb * 1.6, Tip.rgb * 2.15, saturate(.34 + channel * .43 + cuts * .17 + Flash * .42));
+    alpha = .57 + .19 * channel + .21 * Flash;
 }
 else if (Style < 2.5)
 {
     float braid = pow(saturate(.5 + .5 * sin(UV.x * 41 - UV.y * 63 + EffectAge * 25)), 7);
     float cross = pow(saturate(.5 + .5 * cos(UV.x * 39 + UV.y * 53 - EffectAge * 29)), 10);
-    color = lerp(Ink.rgb * 2.3, Tip.rgb * 4.8, saturate(braid * .61 + cross * .3 + Flash * .4));
-    alpha = .12 + rim * .59 + braid * .30 + cross * .12;
+    color = lerp(Ink.rgb * 1.62, Tip.rgb * 2.6, saturate(braid * .61 + cross * .3 + Flash * .4));
+    alpha = .08 + rim * .48 + braid * .29 + cross * .12;
 }
 else if (Style < 3.5)
 {
