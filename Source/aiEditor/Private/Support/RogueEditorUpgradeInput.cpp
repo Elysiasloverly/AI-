@@ -1,4 +1,6 @@
 #include "RogueEditorAssetUtils.h"
+#include "Player/RoguePerfectDodgeComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
 #include "Components/PanelWidget.h"
@@ -102,6 +104,20 @@ FString URogueEditorAssetUtils::InspectUpgradeSelectionPreview(APlayerController
             Hint->IsVisible() ? TEXT("true") : TEXT("false"), Hint->GetRenderOpacity(), *Hint->GetText().ToString(),
             Panel->GetWidthOverride(), OldDash->IsVisible() ? TEXT("true") : TEXT("false"));
         break;
+    }
+    if (const auto* Pawn=Owner->GetPawn())
+    {
+        const auto* Dodge=Pawn->FindComponentByClass<URoguePerfectDodgeComponent>();
+        if (Dodge) RingDetails+=FString::Printf(TEXT(",\"dodge_images\":%d,\"dodge_visual\":%.3f"),
+            Dodge->GetAfterimageCount(), FMath::Max(0.,Dodge->GetVisualDeadline()-Owner->GetWorld()->GetRealTimeSeconds()));
+    }
+    if (Owner->PlayerCameraManager)
+    {
+        const TArray<FPostProcessSettings>* Settings=nullptr;const TArray<float>* Weights=nullptr;
+        Owner->PlayerCameraManager->GetCachedPostProcessBlends(Settings,Weights);
+        float Gain=1.f;
+        if(Settings)for(const auto& PP:*Settings)if(PP.bOverride_ColorGain)Gain=PP.ColorGain.X;
+        RingDetails+=FString::Printf(TEXT(",\"dodge_gain\":%.3f"),Gain);
     }
     return FString::Printf(TEXT("{\"count\":%d,\"queued\":%d,\"open\":%s,\"visible\":%s,\"ready\":%s,\"cursor\":%s,\"receipt\":\"%s\",\"types\":[%s],\"counter\":\"%s\"%s}"),
         State->GetPendingUpgradeCount(),State->GetQueuedUpgradeSelections(),State->IsAwaitingUpgradeChoice()?TEXT("true"):TEXT("false"),

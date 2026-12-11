@@ -14,7 +14,7 @@
 namespace
 {
 // 添加武器时在此登记稳定身份；枚举数值和已经发布的行名不要更改。
-const FRogueWeaponDescriptor Weapons[] = {
+const FRogueWeaponDescriptor WeaponCatalogEntries[] = {
 	{TEXT("Projectile"), ERogueUpgradeType::ProjectileCount, ERogueWeaponUpgradeSource::Projectile,
 	 &ARogueWeapon_Projectile::StaticClass},
 	{TEXT("Scythe"), ERogueUpgradeType::ScytheCount, ERogueWeaponUpgradeSource::Scythe,
@@ -53,18 +53,18 @@ constexpr FExclusive ExclusiveCards[] = {
 
 TConstArrayView<FRogueWeaponDescriptor> RogueWeaponCatalog::GetAll()
 {
-	return Weapons;
+	return WeaponCatalogEntries;
 }
 const FRogueWeaponDescriptor *RogueWeaponCatalog::FindByQuantity(ERogueUpgradeType Type)
 {
-	for (const auto &W : Weapons)
+	for (const auto &W : WeaponCatalogEntries)
 		if (W.QuantityType == Type)
 			return &W;
 	return nullptr;
 }
 const FRogueWeaponDescriptor *RogueWeaponCatalog::FindBySource(ERogueWeaponUpgradeSource Source)
 {
-	for (const auto &W : Weapons)
+	for (const auto &W : WeaponCatalogEntries)
 		if (W.UpgradeSource == Source)
 			return &W;
 	return nullptr;
@@ -129,7 +129,7 @@ TSubclassOf<ARogueWeaponBase> RogueWeaponCatalog::ResolveClass(FName RowName, co
 {
 	if (Row.WeaponClass)
 		return Row.WeaponClass;
-	for (const auto &W : Weapons)
+	for (const auto &W : WeaponCatalogEntries)
 		if (W.RowName == RowName)
 			return W.NativeClass();
 	if (const auto *W = FindByQuantity(Row.CountUpgradeType))

@@ -533,3 +533,8 @@ bool ARogueEnemy::SpawnBulletRing(const FVector &Center, float StartYaw, float S
 	}
 	return bSpawnedAny;
 }
+
+bool ARogueEnemy::TryPreventFatalDamage()
+{
+    return BossSkills && BossSkills->TryStartFatalReaction();
+}

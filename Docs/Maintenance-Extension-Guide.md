@@ -103,6 +103,8 @@ IA_Choice（Q）
 
 敌人移动由服务器选择意图，再交给绕障组件。地面单位优先尝试可用 NavMesh，必要时走有预算的局部 A*；飞行单位按实际飞行胶囊绕障。刷怪区域不是导航数据。修改建筑碰撞、楼梯、窄门或地图尺寸后，需要重新检查通路。
 
+当前冲刺的起落包络、完美闪避的 50% 冷却返还、慢动作暗屏拖影，以及 Boss 通用震动开关，见 [冲刺与镜头反馈](Dash-And-Combat-Camera.md)。
+
 ## 4. 状态栏与冲刺圆弧怎样维护
 
 当前外观以保存的 `WBP_PlayerVitals` 为准，设计尺寸 620×144，暗色圆角、底部居中。运行时不重建控件树。
@@ -247,3 +249,25 @@ Development Editor 用于日常编辑；DebugGame Editor 用于相应调试启�
 | 远程怪散在全图 | 固定点所属区域、距离筛选、就近回退与禁用规则 |
 | 敌人卡建筑或穿进地形 | 出生检查、真实胶囊、场景碰撞、NavMesh/局部路线与实际移动入口；不要只扩大到达距离 |
 | 卡有文案却无效果 | GE 映射、Magnitude、属性上限、武器读取与当前使用的定义资产 |
+
+
+### 2026-11-14：Boss 天降光柱与三弹贯场
+
+- `DT_BossSkills` 新增 `SkyfirePillar`、`Crossfire`，两者都自动参加普通 Boss 随机选招与终局全部技能；不更改原有九招的数值。
+- 逻辑在 `RogueBossAttackAbilities.Arena.cpp`，持续伤害/高速扫掠复用 Boss 效果实体；外观在 `RogueBossAttackActor.ArenaPresentation.cpp` 和独立效果 BP。
+- 新增效果形态追加在枚举末尾，保留已有资产的枚举值。网络同步继续使用同一服务器时间与 Payload，伤害只由服务器结算。
+- 预览命令、图标、教程文字及地图边界/取消回收回归同步更新。详细参数和使用方式见 [Boss 符卡](Boss-Spellcards.md)。
+
+
+### 2026-11-14：虚空封锁与冰封复活
+
+新增 `VoidPrison`、`FrozenRevival` 两张 Boss 符卡，独立蓝图、图标和教程同步。前者瞬发后由 `ARogueBossVoidPrison` 负责 1.5 秒预警、全员拉拽、玩家专用碰撞与 Boss 生命周期；后者通过 `IRogueFatalDamageReceiver` 在死亡标签之前拦截首次致命伤，走 GAS 维持冰封、精华落地复苏或提前击杀。首次冰封获得同等最大生命的冰封血；解封只保留剩余生命，不再恢复满血。
+
+扩展时不要把持久虚空墙登记到 `TrackActorUntilSkillEnds`，否则换招时会撤墙；不要用死亡后计时回血实现冰封，否则会提前发奖、推进波次并影响对象池。接口与配置见 [Boss 符卡](Boss-Spellcards.md)。
+
+
+### 2026-11-14：虚空墙与冰封美术精修
+
+高墙的本地视线透明由 `ARogueBossVoidPrison` 给动态材质传递本机镜头与玩家位置实现。地形高度通过 CustomPrimitiveData[0] 传给每段墙体，星云取世界坐标，避免分段接缝。外观高度、窗口范围和透明度在 BP；原有预警、拉拽和碰撞规则不变。
+
+冰封的晶体、冰刺、菱形精华和光轨由同一服务器时间驱动。`ARogueFrozenRevivalBurst` 仅为本地收尾，不参与 Boss 复活判断；不要为了等待碎冰动画而延迟回池或死亡。材质和 OBJ 生成器源文件已保存，详见 [Boss 符卡](Boss-Spellcards.md)。

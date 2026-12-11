@@ -14,6 +14,7 @@ namespace RogueCombatCollision
 {
     // Object channel configured in DefaultEngine.ini. Enemy capsules ignore it; walls still block.
     inline constexpr ECollisionChannel EnemyProjectileChannel = ECC_GameTraceChannel1;
+    inline constexpr ECollisionChannel BossVoidWallChannel = ECC_GameTraceChannel3;
 
 	inline void DisableNonHitCollision(AActor* Actor, const UPrimitiveComponent* HitCollision)
 	{

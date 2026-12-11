@@ -25,8 +25,8 @@ if(Shape<.5)
   float branch=pow(saturate(.5+.5*cos(a*6+.65)),32)*(1-smoothstep(.3,.65,r));
   alpha=max(ray,diamond);alpha=max(alpha,branch*.85);
   float ring=1-smoothstep(aa,aa+.018,abs(r-.62));
-  alpha=max(alpha,ring*smoothstep(.1,.5,t)*.75);
-  hue=lerp(float3(.015,.35,.95),white,saturate(.90-r*.65));
+  alpha=max(alpha,ring*smoothstep(.1,.5,t)*.49);
+  hue=lerp(float3(.075,.28,.49),white,saturate(.91-r*.61));
  }
  else if(Style<2.5)
  {
@@ -65,18 +65,22 @@ if(Shape<.5)
 }
 else if(Shape<1.5)
 {
- float arc=1-smoothstep(.014,.035+aa,abs(r-.74));
+ // Style zero is the shared generic accent. Preserve its warning coverage.
+ float arc=1-smoothstep(Style > .5 ? .010 : .014, (Style > .5 ? .027 : .035)+aa, abs(r-.74));
  float segments=smoothstep(-.45,-.2,cos(a*(fire>0?6:8)+Seed*.5));
  float inner=1-smoothstep(.009,.025+aa,abs(r-.54));
  float ticks=pow(saturate(.5+.5*cos(a*(fire>0?6:8))),24)*(1-smoothstep(.05,.075,abs(r-.74)));
- alpha=max(arc*segments,max(ticks,inner*.55*smoothstep(.12,.40,t)));
+ alpha=max(arc*segments,max(ticks*(Style > .5 ? .74 : 1),inner*(Style > .5 ? .34 : .55)*smoothstep(.12,.40,t)));
  hue=lerp(Tint.rgb,white,.45);
 }
 else
 {
  float d=Style>4.5&&Style<5.5?max(abs(p.x),abs(p.y)*1.35):abs(p.x)*.65+abs(p.y)*1.65;
- alpha=1-smoothstep(.48,.53,d);
- hue=lerp(Tint.rgb,white,.8);
+ alpha=1-smoothstep(Style > .5 ? .425 : .48, Style > .5 ? .48 : .53, d);
+ hue=lerp(Tint.rgb,white,Style > .5 ? .56 : .8);
 }
 float edge=1-smoothstep(.94,1,r);
-return float4(hue*Energy,saturate(alpha*Opacity*edge));
+// Keep the hit core and let the wider ring and debris fall behind it.
+float layerOpacity = Style <= .5 ? 1.55 : (Shape < .5 ? lerp(1.48, 1.02, smoothstep(.17,.82,r))
+    : (Shape < 1.5 ? .91 : 1.05));
+return float4(hue*Energy,saturate(alpha*Opacity*edge*layerOpacity));

@@ -1,4 +1,4 @@
-﻿#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS
 
 #include "AbilitySystemComponent.h"
 #include "Enemies/Data/RogueEnemyAssetPaths.h"
@@ -363,4 +363,33 @@ bool FRogueBossBlueprintHealthTest::RunTest(const FString& Parameters)
     return true;
 }
 
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueFinalBossHealthTest,
+    "Rogue.Gameplay.BossHealth.FinalBlueprintsUseAbsoluteHealthAndPoolReset", RogueBossUpgradeTests::Flags)
+bool FRogueFinalBossHealthTest::RunTest(const FString& Parameters)
+{
+    using namespace RogueBossUpgradeTests;
+    FFixture F;if(!F.Initialize(*this,2))return false;
+    TestEqual(TEXT("Formal final boss health"),F.Balance->BossStats.FinalBossHealth,4999999.f);
+    const TCHAR* Variants[]={TEXT("Rifleman"),TEXT("Juggernaut"),TEXT("Orbiter"),TEXT("ShockPillar"),TEXT("SkyMoth"),TEXT("AuraHealer")};
+    for(const auto* Variant:Variants)
+    {
+        auto* Boss=F.SpawnBoss(*this,Variant,100);if(!Boss)return false;
+        TestEqual(TEXT("Actual Blueprint GAS maximum is fixed across archetypes"),Boss->GetRogueAttributeSet()->GetMaxHealth(),4999999.f);
+        TestEqual(TEXT("Final boss spawns at full health"),Boss->GetRogueAttributeSet()->GetHealth(),4999999.f);
+        TestEqual(TEXT("The displayed maximum matches GAS"),Boss->GetMaxHealth(),4999999.f);
+        Boss->DeactivateToPool();Boss->ActivatePooledEnemy(F.Mode,FVector(700,0,200),FRotator::ZeroRotator);
+        const auto NormalBoss=RogueGameModeRules::BuildBossProfile(50,Boss->GetEnemyType(),F.Balance);
+        Boss->InitializeEnemy(NormalBoss);
+        TestEqual(TEXT("Pool reuse restores the correct earlier-wave health"),Boss->GetRogueAttributeSet()->GetMaxHealth(),NormalBoss.Health);
+        Boss->DeactivateToPool();
+    }
+    auto* Config=NewObject<URogueGameBalanceAsset>();
+    Config->BossStats.FinalBossHealth=1234567.f;
+    FRogueEnemyBalanceRow Type;Type.EnemyType=ERogueEnemyType::Rifleman;Type.BossHealthMultiplier=9.f;Config->EnemyBalanceRows={Type};
+    TestEqual(TEXT("Configured absolute health ignores even a large type multiplier"),RogueGameModeRules::BuildBossProfile(100,Type.EnemyType,Config).Health,1234567.f);
+    TestEqual(TEXT("Null asset still has the final-wave default"),RogueGameModeRules::BuildBossProfile(100,Type.EnemyType,nullptr).Health,4999999.f);
+    TestTrue(TEXT("An ordinary wave keeps normal scaling"),RogueGameModeRules::BuildBossProfile(90,Type.EnemyType,Config).Health!=1234567.f);
+    return true;
+}
 #endif

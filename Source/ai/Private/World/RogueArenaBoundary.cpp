@@ -42,7 +42,7 @@ void ARogueArenaBoundary::RebuildWalls()
         }
     }
 }
-bool ARogueArenaBoundary::TryGetOuterRayDistance(const FVector& Origin, const FVector& Direction, double& OutDistance) const
+bool ARogueArenaBoundary::TryGetOuterRayDistance(const FVector& Origin, const FVector& Direction, double& OutDistance, bool bRequireInside) const
 {
     const FRogueBoundaryLoop* Outer = nullptr;
     double LargestArea = 0.;
@@ -89,7 +89,7 @@ bool ARogueArenaBoundary::TryGetOuterRayDistance(const FVector& Origin, const FV
             Last = FMath::Max(Last, AlongRay);
         }
     }
-    if (Last < 0.) return false;
+    if (Last < 0. || (bRequireInside && !bInside)) return false;
     OutDistance = bInside ? First : Last;
     return true;
 }

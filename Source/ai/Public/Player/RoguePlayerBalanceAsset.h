@@ -5,6 +5,17 @@
 #include "RoguePlayerBalanceAsset.generated.h"
 
 USTRUCT(BlueprintType)
+struct AI_API FRoguePerfectDodgeConfig
+{
+    GENERATED_BODY()
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="启用完美闪避")) bool bEnabled=true;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="冲刺起始判定窗口",ClampMin="0",Units="s")) float WindowSeconds=.10f;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="返还总冷却比例",ClampMin="0",ClampMax="1")) float CooldownRefundFraction=.5f;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="慢动作速度倍率",ClampMin="0.1",ClampMax="1")) float SlowMotionScale=.25f;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(DisplayName="慢动作真实时长",ClampMin="0.08",ClampMax="0.8",Units="s")) float SlowMotionRealSeconds=.30f;
+};
+
+USTRUCT(BlueprintType)
 struct AI_API FRoguePlayerBaseStatConfig
 {
 	GENERATED_BODY()
@@ -50,6 +61,12 @@ struct AI_API FRoguePlayerBaseStatConfig
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "机动", meta = (DisplayName = "冲刺速度"))
 	float DashSpeed = 4200.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="机动", meta=(DisplayName="冲刺起步占比", ClampMin="0.02", ClampMax="0.4", ToolTip="总时长中用于平滑加速的比例；理论距离仍为速度×时长。"))
+    float DashAccelerationFraction = .12f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="机动", meta=(DisplayName="冲刺收势占比", ClampMin="0.05", ClampMax="0.5", ToolTip="总时长中用于平滑减速的比例；结束后回到正常移动速度。"))
+    float DashDecelerationFraction = .40f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "机动", meta = (DisplayName = "空中控制力"))
 	float AirControl = 0.55f;
@@ -251,6 +268,9 @@ class AI_API URoguePlayerBalanceAsset : public UPrimaryDataAsset
 
 public:
 	URoguePlayerBalanceAsset();
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="07 完美闪避",meta=(DisplayName="完美闪避"))
+    FRoguePerfectDodgeConfig PerfectDodge;
+
 
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "属性", meta = (DisplayName = "恢复默认玩家数值"))
 	void ResetToDefaults();

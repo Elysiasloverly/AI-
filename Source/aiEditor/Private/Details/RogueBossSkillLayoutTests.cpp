@@ -47,7 +47,7 @@ bool FRogueBossSkillTableLayoutTest::RunTest(const FString& Parameters)
     TArray<FName> VisibleColumns;
     for (const auto& Column:Columns) VisibleColumns.Add(Column->ColumnId);
     TestTrue(TEXT("The grid contains just the eight ordered summary columns"),VisibleColumns==ExpectedColumns);
-    TestEqual(TEXT("The grid contains the nine playable rows"),Rows.Num(),9);
+    TestEqual(TEXT("The grid contains thirteen playable rows"),Rows.Num(),13);
 
     auto& PropertyEditor=FModuleManager::LoadModuleChecked<FPropertyEditorModule>(TEXT("PropertyEditor"));
     auto CheckFields=[&](const FName RowName, std::initializer_list<const TCHAR*> Required,
@@ -70,6 +70,8 @@ bool FRogueBossSkillTableLayoutTest::RunTest(const FString& Parameters)
             TestFalse(FString::Printf(TEXT("%s hides %s"),*RowName.ToString(),Field),Fields.Contains(FName(Field)));
     };
 
+    CheckFields(TEXT("SkyfirePillar"),{TEXT("Radius"),TEXT("ColumnHeight")},{TEXT("Speed"),TEXT("DamageInterval")});
+    CheckFields(TEXT("Crossfire"),{TEXT("Radius"),TEXT("Speed"),TEXT("WarningSeconds"),TEXT("ImpactSpacing")},{TEXT("ColumnHeight"),TEXT("WaveMaxScale")});
     CheckFields(TEXT("JudgmentRay"),{TEXT("BeamHalfWidth")},{TEXT("DamageInterval"),TEXT("BurnInterval"),TEXT("WaveMaxScale"),TEXT("BulletClass")});
     CheckFields(TEXT("ScarletRain"),{TEXT("BombsPerPulse"),TEXT("SafeRadius"),TEXT("FireSeconds")},{TEXT("BeamHalfWidth"),TEXT("WaveMaxScale")});
     CheckFields(TEXT("FlameCrescents"),{TEXT("WaveHeightAboveGround"),TEXT("WaveHalfHeight"),TEXT("WaveGrowthDistance"),TEXT("WaveMaxScale")},{TEXT("SafeRadius"),TEXT("BeamHalfWidth")});

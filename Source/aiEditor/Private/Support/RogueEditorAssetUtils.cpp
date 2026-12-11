@@ -1,4 +1,4 @@
-﻿#include "RogueEditorAssetUtils.h"
+#include "RogueEditorAssetUtils.h"
 #include "EdGraph/EdGraph.h"
 #include "K2Node_Variable.h"
 #include "Kismet2/BlueprintEditorUtils.h"
@@ -132,8 +132,10 @@ FString URogueEditorAssetUtils::InspectEnemyPreview(ARogueEnemy* Enemy)
 
 bool URogueEditorAssetUtils::ApplyPreviewDamage(AActor* Source, AActor* Target, float Damage,int32 HitVisualStyle)
 {
-    return IsValid(Target) && Target->GetWorld() && Target->GetWorld()->IsGameWorld()
-        && RogueAbilitySystem::ApplyDamageToTarget(Source, Target, Damage, FGameplayTag(),nullptr,uint8(FMath::Clamp(HitVisualStyle,0,5)));
+    if(!IsValid(Target) || !Target->GetWorld() || !Target->GetWorld()->IsGameWorld())return false;
+    // Python 默认的编辑器执行标志会把 RPC 降为仅本地调用。临时游戏世界必须使用真实联机路径。
+    TGuardValue<bool> ScriptExecution(GAllowActorScriptExecutionInEditor,false);
+    return RogueAbilitySystem::ApplyDamageToTarget(Source, Target, Damage, FGameplayTag(),nullptr,uint8(FMath::Clamp(HitVisualStyle,0,5)));
 }
 bool URogueEditorAssetUtils::SetPreviewArmor(ARogueCharacter* P,float Maximum,float Current)
 {

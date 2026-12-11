@@ -574,3 +574,10 @@ UAbilitySystemComponent* ARogueCharacter::GetAbilitySystemComponent() const
 	const ARoguePlayerState* RoguePlayerState = GetPlayerState<ARoguePlayerState>();
 	return RoguePlayerState != nullptr ? RoguePlayerState->GetAbilitySystemComponent() : nullptr;
 }
+
+FVector2D ARogueCharacter::GetDashBlendFractions() const
+{
+    const FRoguePlayerBaseStatConfig Defaults;
+    const auto& Stats = LoadedPlayerBalanceAsset ? LoadedPlayerBalanceAsset->BaseStats : Defaults;
+    return FVector2D(Stats.DashAccelerationFraction, Stats.DashDecelerationFraction);
+}

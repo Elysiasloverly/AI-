@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="506" height="86" viewBox="0 0 506 86">
+  <defs>
+    <linearGradient id="ink" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#373040"/><stop offset="1" stop-color="#201A2A"/></linearGradient>
+    <pattern id="paper" width="12" height="11" patternUnits="userSpaceOnUse"><path d="M0 2h4m4 1h3M3 8h5m2 2h2" stroke="#D3B184" stroke-width=".55" opacity=".10"/><path d="M1 4h7m-4 6h5" stroke="#141221" stroke-width=".65" opacity=".16"/></pattern>
+  </defs><path d="M4 14 15 4h476l11 9v58l-13 11H15L4 72Z" fill="url(#ink)" stroke="#120E17" stroke-width="3"/>
+  <path d="M4 14 15 4h476l11 9v58l-13 11H15L4 72Z" fill="url(#paper)"/>
+  <path d="M9 16 18 9h472l7 7v53l-10 8H18l-9-8Z" fill="none" stroke="#C4A074" stroke-opacity=".69" stroke-width="1.05"/><path d="M10 17 18 10h51v63H18l-8-8Z" fill="#793740"/>
+    <path d="M14 20 22 14h39v55H22l-8-5Z" fill="none" stroke="#F4DBAA" stroke-opacity=".53"/>
+    <path d="M76 5h314l-7 3H76Z" fill="#A43C41"/>
+    <path d="M70 45h415M446 71h38l8-8" stroke="#C4A074" stroke-opacity=".37" fill="none"/>
+    <path d="m481 19-4 4 4 4 4-4Z" fill="#A43C41"/>
+</svg>

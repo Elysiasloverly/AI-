@@ -56,6 +56,9 @@ void ARogueBossAttackActor::UpdateVisuals(float Age)
     const FVector Origin = FVector::ZeroVector;
     const FRotator Level = FRotator::ZeroRotator;
 
+    if (Payload.Shape==ERogueBossAttackShape::FrozenRevival) { UpdateFrozenRevivalVisuals(Age); return; }
+    if (Payload.Shape==ERogueBossAttackShape::SkyfirePillar) { UpdateSkyfireVisuals(Age); return; }
+    if (Payload.Shape==ERogueBossAttackShape::CrossfireOrb) { UpdateCrossfireVisuals(Age); return; }
     switch (Payload.Shape)
     {
     case ERogueBossAttackShape::RollingBall:

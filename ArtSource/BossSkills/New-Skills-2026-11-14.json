@@ -1,0 +1,33 @@
+{
+  "tool": "built-in image_gen",
+  "prompts": [
+    {
+      "key": "SkyfirePillar",
+      "prompt": "Use case: stylized-concept. Asset: single square boss spell icon for a Touhou inspired low-poly survival game. A huge vertical white-hot orange flame laser descending from a small floating red-and-ivory circular magic seal into a bold impact star on the ground. Strong clear silhouette legible at 48 pixels, ivory and vermilion palette, dark burgundy ink outline, hand painted flat Japanese watercolor on textured paper shapes, slight irregular edges. One isolated symbol filling 85% of square, actual transparent background, no backdrop, no characters, no text, no letters, no border frame. Use rich vermilion outer fire, warm cream beam core, a small impact ring, minimal decorative streaks. 1:1 composition."
+    },
+    {
+      "key": "Crossfire",
+      "prompt": "Use case: stylized-concept. Asset: single square boss spell icon for a Touhou inspired low-poly survival game. Exactly three large parallel burning fireballs charging horizontally from left to right, three brilliant ivory-hot circular cores in a diagonal stacked formation and long vermilion tails streaming left. Strong clear silhouette legible at 48 pixels. Ivory, orange and vermilion, dark burgundy ink outlines, hand-painted flat Japanese watercolor on paper-textured shapes, simple and bold. One isolated symbol filling 85% square with actual transparent background. No text, no characters, no scenery, no border frame. Exactly three separate fireballs with space between each. 1:1 composition."
+    },
+    {
+      "key": "VoidPrison",
+      "prompt": "Use case: stylized-concept. Asset: single square boss spell icon for a Touhou inspired Japanese fantasy survival game. Exactly three violet void-energy walls form a triangular magical prison, viewed in simple isometric perspective, with a tiny ivory diamond at its center being pulled inward by three short curved motion strokes. Three low transparent purple panels, bright ivory lavender edges, dark plum ink outlines, a sparse magical seal pattern at the three corners. Clear bold silhouette readable at 48 pixels, hand-painted flat watercolor texture inside the shapes, irregular paper-cut edges. Isolated centered symbol filling 85% of square. Actual transparent background. No people, no landscape, no text, no letters, no square border, no extra walls. Refined simple Touhou spell card aesthetic.",
+      "project_file": "ArtSource/BossSkills/T_BossSkill_VoidPrison.png"
+    },
+    {
+      "key": "FrozenRevival",
+      "prompt": "Use case: stylized-concept. Asset: one square boss spell icon for a Touhou inspired Japanese fantasy survival game. A pale cyan ice cocoon shaped like a faceted crystal encasing a small dark-blue spirit silhouette, with one brilliant ivory-blue diamond essence descending from above along three sparse downward light streaks. A small circular frost seal under the crystal. Strong simple silhouette readable at 48 pixels. Hand painted flat Japanese watercolor on textured-paper shapes, icy blue and ivory palette, dark indigo ink outlines, slight irregular paper-cut edges. Centered isolated symbol occupying 85% square, actual transparent background. No words, no people, no scenery, no border frame, no extra gems. Mysterious rebirth spell rather than a weapon.",
+      "project_file": "ArtSource/BossSkills/T_BossSkill_FrozenRevival.png"
+    }
+  ],
+  "files": [
+    {
+      "key": "SkyfirePillar",
+      "path": "C:\\Users\\Elysia\\.codex\\generated_images\\01a13125-3e60-7880-99c8-c87b91946e0f\\exec-d8769802-17f7-468f-bc87-ddf7820facb7.png"
+    },
+    {
+      "key": "Crossfire",
+      "path": "C:\\Users\\Elysia\\.codex\\generated_images\\01a13125-3e60-7880-99c8-c87b91946e0f\\exec-90884b02-1870-41e7-94ae-20558f64cce3.png"
+    }
+  ]
+}

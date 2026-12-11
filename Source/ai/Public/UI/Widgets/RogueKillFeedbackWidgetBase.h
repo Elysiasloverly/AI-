@@ -11,6 +11,7 @@ class AI_API URogueKillFeedbackWidgetBase : public UUserWidget
     GENERATED_BODY()
 public:
     void SetBottomInset(float Height);
+    void UpdateCurrentDPS(float Value);
     UFUNCTION(BlueprintCallable,Category="击杀反馈") void RegisterKills(int32 Count,bool bBoss);
     UFUNCTION(BlueprintPure,Category="击杀反馈") int32 GetStreakCount()const{return StreakCount;}
     UPROPERTY(EditDefaultsOnly,BlueprintReadWrite,Category="击杀反馈",meta=(ClampMin=".5",ClampMax="10")) float StreakWindow=2.5f;
@@ -19,13 +20,17 @@ public:
     UPROPERTY(EditDefaultsOnly,BlueprintReadWrite,Category="击杀反馈") bool bBlueprintHandlesMotion=false;
 protected:
     friend struct FRogueKillFeedbackTestAccess;
+    friend struct FRogueDPSTestAccess;
     virtual void NativeConstruct()override;
     virtual void NativeTick(const FGeometry& Geometry,float DeltaSeconds)override;
     UFUNCTION(BlueprintImplementableEvent,Category="击杀反馈") void OnKillFeedback(int32 Count,bool bBoss);
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UTextBlock> CurrentDPSText;
     UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UTextBlock> KillText;
     UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UTextBlock> ChainText;
     UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UBorder> SpiritSeal;
 private:
+    void SetFeedbackOpacity(float Value);
+    float GetFeedbackOpacity() const;
     int32 StreakCount=0;
     float Age=100,LastKillTime=-100;
     float AttackStartOpacity=0;

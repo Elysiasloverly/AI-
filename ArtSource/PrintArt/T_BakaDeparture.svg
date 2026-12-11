@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 900 506" preserveAspectRatio="none">
+<title>Baka — First Flight</title>
+<defs><pattern id="cut" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12 12 0" fill="none" stroke="#ebecdf" opacity=".42"/></pattern></defs>
+<path d="M0 0h900v506H0z" fill="#f1e9d8"/>
+<circle cx="628" cy="209" r="157" fill="#dfad90"/>
+<path d="M477 241h298m-298 16 288-7m-270 22 254-8" fill="none" stroke="#f1e9d8" stroke-width="4"/>
+<path d="M0 456l160-88 155-19 171-37 93 42 155-39 166-80v271H0z" fill="#a6bec2"/>
+<path d="M0 492l141-31 192-22 154-67 134 32 180-63 99-11v176H0z" fill="#587e98"/>
+<path d="M0 492l141-31 192-22 154-67 134 32 180-63 99-11v176H0z" fill="url(#cut)"/>
+<path d="M58 345c141 32 254 6 371-38m-252 74c139 11 211-25 343-66m-194 74c131-12 191-55 247-73" fill="none" stroke="#729aa8" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(619 230) rotate(25)">
+  <path d="M-71-121h142v242l-20 16-19-9-25 9-25-11-19 10-34-16z" fill="#f9f1df" stroke="#20374e" stroke-width="7"/>
+  <path d="M-55-104H55m-110 13H55M-54 105H53" fill="none" stroke="#a14b45" stroke-width="3"/>
+  <g fill="none" stroke="#396980" stroke-width="5" stroke-linejoin="round">
+    <path d="M0-63 47-6 0 59-47-6zM0-42v81m-26-59L26 15m0-35-52 35"/>
+    <circle cy="-3" r="11" fill="#a14b45" stroke="none"/>
+  </g>
+</g>
+<path d="m355 157 24-23 11 32-21 23zm462 82 22-36 15 34-28 18zm-313-137 17-18 13 21-12 20z" fill="#7399aa" stroke="#f1e9d8" stroke-width="3"/>
+<path d="M202 117h22m-11-11v22m127 61h14m-7-7v14m474-66h20m-10-10v20" fill="none" stroke="#a14b45" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

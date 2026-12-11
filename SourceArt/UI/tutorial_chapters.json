@@ -16,7 +16,7 @@
         },
         {
           "heading": "第一波怎么打",
-          "body": "开局的冰符·寒弹会自动攻击。先沿着敌群边缘走，找弹幕之间的空隙。冲刺就绪时，用左 Shift 穿过包围。\n捡经验球升级后，待选次数会累积在状态栏上方，不会自动弹窗。安全时按 Q 选卡，确认一张才消耗一次；还有次数会继续显示下一组。"
+          "body": "开局的冰符·寒弹会自动攻击。先沿着敌群边缘走，找弹幕之间的空隙。冲刺就绪时，用左 Shift 穿过包围。起步瞬间闪过敌方攻击可触发完美闪避，短暂慢动作并返还一半总冷却。\n捡经验球升级后，待选次数会累积在状态栏上方，不会自动弹窗。安全时按 Q 选卡，确认一张才消耗一次；还有次数会继续显示下一组。"
         },
         {
           "heading": "出发前认一认状态条",
@@ -38,7 +38,7 @@
         },
         {
           "heading": "打完第 100 波，赢下终局挑战",
-          "body": "第 100 波会召出掌握全部九种符卡的终局 Boss。击败它并清空本波敌人后，才会显示胜利结算。\n结算会记下抵达波次、战斗用时和全队击败数；已存下的冰砖与永久解锁会保留。"
+          "body": "第 100 波会召出终局 Boss。它掌握全部已启用符卡，生命固定为 4,999,999。击败它并清空本波敌人后，才会显示胜利结算。\n结算会记下抵达波次、战斗用时和全队击败数；已存下的冰砖与永久解锁会保留。"
         },
         {
           "heading": "倒下了，队友还能把这一局撑住",
@@ -96,7 +96,7 @@
       "cards": [
         {
           "heading": "首领登场，先认血条下的符卡",
-          "body": "白天首领随机获得 3 种符卡，黑夜获得 4 种；第 100 波的首领拥有全部 9 种。血条下只显示这位首领持有的符卡，施法时对应图标亮起。Boss 身后的立体符阵和脚下法阵会随出招展开。地面红圈、光带标出危险范围；青绿色光柱表示回血，金色护体期间应暂停输出并走位。\n技能、治疗或法阵效果结束后，地面余光会短暂淡出；这段余光只用于视觉收尾，不会延长伤害或治疗。"
+          "body": "白天首领随机获得 3 种符卡，黑夜获得 4 种；第 100 波的首领拥有全部已启用符卡。血条下只显示这位首领持有的符卡，施法时对应图标亮起。Boss 身后的立体符阵和脚下法阵会随出招展开。地面红圈、光带标出危险范围；青绿色光柱表示回血，金色护体期间应暂停输出并走位。\n技能、治疗或法阵效果结束后，地面余光会短暂淡出；这段余光只用于视觉收尾，不会延长伤害或治疗。"
         },
         {
           "heading": "绿色圆圈｜范围治疗",
@@ -196,6 +196,34 @@
           "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_FrostPursuit.T_BossSkill_FrostPursuit",
           "body_widget": "BossGuideTextFrostPursuit",
           "heading_widget": "BossGuideTitleFrostPursuit"
+        },
+        {
+          "heading": "天焰·焚界之柱",
+          "body": "Boss 在蓄力开始时锁定玩家脚下的落点，红圈预警后，一束巨型火焰激光从天而降。光柱持续 10 秒，每 0.5 秒灼烧一次，并伴随持续震动。落点不会追随玩家移动，看到红圈及时离开。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_SkyfirePillar.T_BossSkill_SkyfirePillar",
+          "body_widget": "BossGuideTextSkyfirePillar",
+          "heading_widget": "BossGuideTitleSkyfirePillar"
+        },
+        {
+          "heading": "焰符·三重贯界",
+          "body": "Boss 持续召唤三枚一组的高速火焰弹，从地图一侧平行贯穿到另一侧，前后轮次交替来向。默认持续 10 秒，每 0.5 秒一组，每组发射前有 1.2 秒光带预警。三条弹道间留有空隙，火弹穿过场景摆件，到地图外边界消散。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_Crossfire.T_BossSkill_Crossfire",
+          "body_widget": "BossGuideTextCrossfire",
+          "heading_widget": "BossGuideTitleCrossfire"
+        },
+        {
+          "heading": "界符·三重虚狱",
+          "body": "瞬发触发三面虚空墙。先显示 1.5 秒紫色预警，同时把所有存活玩家平滑拉向中心的独立安全落点；随后墙体开始阻挡玩家，直到这位 Boss 死亡。怪物、弹幕和摄像机不受墙体阻挡。",
+          "body_widget": "BossGuideTextVoidPrison",
+          "heading_widget": "BossGuideTitleVoidPrison",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_VoidPrison.T_BossSkill_VoidPrison"
+        },
+        {
+          "heading": "霜命·冰棺还魂",
+          "body": "第一次生命耗尽后，Boss 不会立即死亡，而是进入冰封状态，获得与原最大生命相同的一条冰封血。默认 10 秒后精华落下：提前打空冰封血可彻底击杀，否则 Boss 按冰封阶段剩余生命复苏，不再回满血。冰封期间无法移动和攻击，整场仅触发一次。",
+          "body_widget": "BossGuideTextFrozenRevival",
+          "heading_widget": "BossGuideTitleFrozenRevival",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_FrozenRevival.T_BossSkill_FrozenRevival"
         }
       ]
     },

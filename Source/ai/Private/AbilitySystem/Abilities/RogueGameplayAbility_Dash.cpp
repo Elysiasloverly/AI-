@@ -8,6 +8,7 @@
 #include "Framework/RogueGameState.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Player/RogueCharacter.h"
+#include "Player/RoguePerfectDodgeComponent.h"
 
 URogueGameplayAbility_Dash::URogueGameplayAbility_Dash()
 {
@@ -91,13 +92,7 @@ void URogueGameplayAbility_Dash::ActivateAbility(
 		return;
 	}
 
-	// 与旧实现一致：先停下当前移动、面向冲刺方向
-	if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
-	{
-		Movement->StopMovementImmediately();
-	}
-	Character->SetActorRotation(DashDirection.Rotation());
-
+	// 保留已有动量，起步与收势交给移动任务，避免先清零再突变速度。
 	DashTask = URogueAbilityTask_Dash::Dash(this, DashDirection, DashSpeed, DashDuration);
 	if (DashTask == nullptr)
 	{
@@ -112,6 +107,7 @@ void URogueGameplayAbility_Dash::ActivateAbility(
             FVector(0, 0, Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - 20.f);
         Character->Multicast_DashPresentation(true, Feet, DashDirection);
     }
+    if (Character->PerfectDodgeFeedback) Character->PerfectDodgeFeedback->BeginDash(DashDuration);
 	DashTask->OnDashFinished.AddDynamic(this, &URogueGameplayAbility_Dash::HandleDashFinished);
 	DashTask->ReadyForActivation();
 }

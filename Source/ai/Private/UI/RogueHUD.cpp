@@ -1,4 +1,4 @@
-﻿#include "UI/RogueHUD.h"
+#include "UI/RogueHUD.h"
 #include "UI/Widgets/RogueKillFeedbackWidgetBase.h"
 #include "UI/Widgets/RogueVictoryScreenWidgetBase.h"
 #include "UI/Widgets/RogueMenuWidgetBases.h"
@@ -58,6 +58,7 @@ void ARogueHUD::BeginPlay()
 	RegisterPauseInput();
     if(GetOwningPlayerController()&&!OwnedItemsWidgetClassPath.IsNull())
     {OwnedItemsWidget=CreateWidget<URogueOwnedItemsWidget>(GetOwningPlayerController(),OwnedItemsWidgetClassPath.LoadSynchronous());if(OwnedItemsWidget)OwnedItemsWidget->AddToViewport(67);}
+    UpdateDamageStatistics();
     if(GetOwningPlayerController()&&!BattlePresentationWidgetClassPath.IsNull())
     {BattlePresentationWidget=CreateWidget<URogueBattlePresentationWidget>(GetOwningPlayerController(),BattlePresentationWidgetClassPath.LoadSynchronous());if(BattlePresentationWidget)BattlePresentationWidget->AddToViewport(9);}
     if (GetOwningPlayerController() && !BossHealthBarWidgetClassPath.IsNull())
@@ -97,6 +98,7 @@ void ARogueHUD::Tick(float DeltaSeconds)
     if((OwnedItemsRefreshAge+=DeltaSeconds)>=.1f)
     {
         OwnedItemsRefreshAge=0;
+        UpdateDamageStatistics();
         if(OwnedItemsWidget){OwnedItemsWidget->RefreshItems();if(KillFeedbackWidget)KillFeedbackWidget->SetBottomInset(OwnedItemsWidget->GetOccupiedHeight());}
     }
 }

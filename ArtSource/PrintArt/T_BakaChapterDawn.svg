@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 900 506" preserveAspectRatio="none">
+<title>Baka — Dawn</title>
+<defs><pattern id="cut" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M0 11 11 0" stroke="#f4eddf" stroke-width=".8" opacity=".36"/></pattern></defs>
+<path fill="#eee4d3" d="M0 0h900v506H0z"/>
+<circle cx="643" cy="179" r="109" fill="#ce8275"/>
+<path d="M551 196h179m-186 12 191-4m-172 22 166-6" fill="none" stroke="#eee4d3" stroke-width="3"/>
+<path fill="#a5bfc5" d="m0 352 162-75 84 5L431 141l33 22 62 14 77 63 87-38 88 26 122-54v332H0z"/>
+<path fill="#e1e3d9" d="m351 206 80-65 33 22 62 14 77 63-88-42-43-7-34 14 5-19z"/>
+<path fill="#60899c" d="m0 407 135-20 123-66 119 25 120-86 98 49 128-11 177-81v289H0z"/>
+<path fill="#2e485e" d="m0 473 182-57 88 13 133-56 161 20 98-47 88 16 150-46v190H0z"/>
+<path fill="url(#cut)" d="m0 473 182-57 88 13 133-56 161 20 98-47 88 16 150-46v190H0z"/>
+<g transform="translate(659 336)" fill="#a24b44"><path d="M-67-65q64 9 134-2l-6 12q-65 11-123-1zM-53-43h106v8H-53zM-34-56h10l-4 78h-11zm57 0h10l7 78H29zM-7-48H7v16H-7z"/></g>
+<path d="m675 380 70-14 32 9m-114 13 112-8 70 15m-229 12 126-10 125 12m-332 25 195-12 166 15" fill="none" stroke="#9cabb0" stroke-width="2" opacity=".76"/>
+<path d="M87 76v46m-23-23h46m-39-16 32 32m0-32-32 32" fill="none" stroke="#3c6578" stroke-width="4" stroke-linecap="round"/>
+<path fill="#a24b44" d="M70 145h34v4H70z"/>
+</svg>

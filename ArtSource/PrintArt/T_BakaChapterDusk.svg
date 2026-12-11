@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 900 506" preserveAspectRatio="none">
+<title>Baka — Dusk</title>
+<defs><pattern id="cut" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M0 11 11 0" stroke="#a9c0cd" stroke-width=".8" opacity=".31"/></pattern></defs>
+<path fill="#202e45" d="M0 0h900v506H0z"/>
+<circle cx="644" cy="172" r="112" fill="#e2b29b"/>
+<path d="M598 73c-24 30-30 67-22 98 19 76 99 105 157 69-20 28-52 44-90 44-62 0-112-50-112-112 0-43 23-81 67-99z" fill="#a76770"/>
+<path d="M534 192h221m-209 18 195-5m-180 24 168-5" fill="none" stroke="#202e45" stroke-width="3"/>
+<path fill="#7290a6" d="m0 352 162-75 84 5L431 141l33 22 62 14 77 63 87-38 88 26 122-54v332H0z"/>
+<path fill="#a9bac6" d="m351 206 80-65 33 22 62 14 77 63-88-42-43-7-34 14 5-19z"/>
+<path fill="#435a76" d="m0 407 135-20 123-66 119 25 120-86 98 49 128-11 177-81v289H0z"/>
+<path fill="#152239" d="m0 473 182-57 88 13 133-56 161 20 98-47 88 16 150-46v190H0z"/>
+<path fill="url(#cut)" d="m0 473 182-57 88 13 133-56 161 20 98-47 88 16 150-46v190H0z"/>
+<g transform="translate(659 336)" fill="#bd716a"><path d="M-67-65q64 9 134-2l-6 12q-65 11-123-1zM-53-43h106v8H-53zM-34-56h10l-4 78h-11zm57 0h10l7 78H29zM-7-48H7v16H-7z"/></g>
+<path d="m675 380 70-14 32 9m-114 13 112-8 70 15m-229 12 126-10 125 12m-332 25 195-12 166 15" fill="none" stroke="#698ba4" stroke-width="2"/>
+<path d="M106 75a26 26 0 1 0 4 41 24 24 0 0 1-4-41z" fill="#e2b29b"/>
+<path d="M126 69v13m-6-7h12m24 26v11m-5-6h10M71 145h34" fill="none" stroke="#a9c0cd" stroke-width="2"/>
+</svg>

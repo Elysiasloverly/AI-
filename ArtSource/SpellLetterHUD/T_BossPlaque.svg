@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="136" viewBox="0 0 760 136">
+  <defs>
+    <linearGradient id="ink" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#372330"/><stop offset="1" stop-color="#211C2B"/></linearGradient>
+    <pattern id="paper" width="12" height="11" patternUnits="userSpaceOnUse"><path d="M0 2h4m4 1h3M3 8h5m2 2h2" stroke="#D3B184" stroke-width=".55" opacity=".10"/><path d="M1 4h7m-4 6h5" stroke="#141221" stroke-width=".65" opacity=".16"/></pattern>
+  </defs><path d="M4 20 19 5h245l10 5h212l10-5h245l15 15v96l-15 15H19L4 116Z" fill="url(#ink)" stroke="#120E17" stroke-width="3"/>
+  <path d="M4 20 19 5h245l10 5h212l10-5h245l15 15v96l-15 15H19L4 116Z" fill="url(#paper)"/>
+  <path d="M10 23 22 11h240l9 5h218l9-5h240l12 12v90l-12 12H22l-12-12Z" fill="none" stroke="#C4A074" stroke-opacity=".69" stroke-width="1.05"/><path d="M24 10h186l-6 4H23L10 27v-7ZM736 10H550l6 4h181l13 13v-7Z" fill="#A43C41"/>
+    <path d="M21 48h718m-712 33h706" stroke="#C4A074" stroke-opacity=".49"/>
+    <path d="m380 10 7 5-7 5-7-5Z" fill="#A43C41" stroke="#C4A074" stroke-width=".8"/>
+    <path d="M19 96q20 0 42 22m-42-12q14 0 31 13m-30-6q9 0 17 7m704-24q-20 0-42 22m42-12q-14 0-31 13m30-6q-9 0-17 7" stroke="#C4A074" stroke-opacity=".33" fill="none"/>
+    <path d="M80 119h222m156 0h222" stroke="#C4A074" stroke-opacity=".20"/>
+</svg>

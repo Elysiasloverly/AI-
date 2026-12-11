@@ -1,4 +1,5 @@
 #include "AbilitySystem/RogueAttributeSet.h"
+#include "AbilitySystem/RogueFatalDamageReceiver.h"
 
 #include "AbilitySystem/GameplayEffects/RogueStateEffects.h"
 #include "AbilitySystem/RogueGameplayTags.h"
@@ -337,6 +338,11 @@ void URogueAttributeSet::TryApplyDeathEffect()
 	{
 		return;
 	}
+
+    if (auto* Receiver=Cast<IRogueFatalDamageReceiver>(ASC->GetAvatarActor()))
+    {
+        if (Receiver->TryPreventFatalDamage() && GetHealth()>0.f) return;
+    }
 
 	FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
 	Context.AddSourceObject(GetOwningActor());

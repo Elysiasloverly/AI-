@@ -9,6 +9,8 @@ class URogueUIPolishBuilder:public UBlueprintFunctionLibrary
 {
     GENERATED_BODY()
 public:
+    /** 在原退治面板上方追加常驻秒伤，保留原控件与事件图。 */
+    UFUNCTION(BlueprintCallable,Category="Rogue|Editor|UI") static bool AddDamagePerSecond(UWidgetBlueprint* Blueprint);
     /** Refine four saved battle HUDs in place; preserve bindings and graph behavior. */
     UFUNCTION(BlueprintCallable,Category="Rogue|Editor|UI") static bool PolishBattleHUD(UWidgetBlueprint* Blueprint,UMaterialInterface* Frame,UMaterialInterface* Fill);
     UFUNCTION(BlueprintCallable,Category="Rogue|Editor|UI") static UFont* MakeFont(const FString& Name,UFontFace* Regular,UFontFace* Semibold);

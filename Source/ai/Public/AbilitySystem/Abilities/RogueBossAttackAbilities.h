@@ -15,7 +15,7 @@ class AI_API URogueBossAttackAbility:public URogueBossSkillAbility
 protected:
     FRogueBossAttackSettings Tuning() const;
     FVector AimDirection() const;
-    ARogueBossAttackActor* SpawnEffect(ERogueBossAttackShape Shape,const FVector& Origin,const FVector& Direction,bool bReleased=true,float Seconds=5);
+    ARogueBossAttackActor* SpawnEffect(ERogueBossAttackShape Shape,const FVector& Origin,const FVector& Direction,bool bReleased=true,float Seconds=5,float TravelDistance=0);
     void EmitRing(int32 Count,float StartYaw);
     int32 GetOrdinaryRingCount() const;
     void HealOwner(float Amount);
@@ -87,3 +87,48 @@ protected:
 };
 UCLASS() class AI_API URogueBossFrostPursuitAbility:public URogueBossAttackAbility
 { GENERATED_BODY() protected: virtual void OnSkillPulse_Implementation(const FRogueBossSkillState& Context) override; };
+
+
+/** 落点在蓄力开始时锁定；同一根光柱持续到施法结束，期间不追踪玩家。 */
+UCLASS()
+class AI_API URogueBossSkyfirePillarAbility : public URogueBossAttackAbility
+{
+    GENERATED_BODY()
+    TWeakObjectPtr<ARogueBossAttackActor> Pillar;
+protected:
+    virtual bool IsSustainedEffect() const override { return true; }
+    virtual void OnChargeStarted_Implementation(const FRogueBossSkillState& Context) override;
+    virtual void OnSkillPulse_Implementation(const FRogueBossSkillState& Context) override;
+};
+
+/** 每轮三条平行弹道；起终点来自地图外轮廓，场景小障碍不截断冲场。 */
+UCLASS()
+class AI_API URogueBossCrossfireAbility : public URogueBossAttackAbility
+{
+    GENERATED_BODY()
+protected:
+    virtual void OnSkillPulse_Implementation(const FRogueBossSkillState& Context) override;
+};
+
+
+/** 瞬时触发独立的封锁实体，不把整场墙体登记到单次施法的清理列表。 */
+UCLASS()
+class AI_API URogueBossVoidPrisonAbility : public URogueBossAttackAbility
+{
+    GENERATED_BODY()
+protected:
+    virtual void OnSkillPulse_Implementation(const FRogueBossSkillState& Context) override;
+};
+
+
+/** 首次致命伤进入冰封；冰封血打空则真正死亡，时间到只解封并保留剩余生命。 */
+UCLASS()
+class AI_API URogueBossFrozenRevivalAbility : public URogueBossAttackAbility
+{
+    GENERATED_BODY()
+public:
+    virtual bool IsFatalDamageReaction() const override { return true; }
+protected:
+    virtual bool IsSustainedEffect() const override { return true; }
+    virtual void OnSkillPulse_Implementation(const FRogueBossSkillState& Context) override;
+};

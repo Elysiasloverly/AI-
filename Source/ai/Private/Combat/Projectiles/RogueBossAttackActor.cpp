@@ -1,5 +1,6 @@
 #include "Combat/Projectiles/RogueBossAttackActor.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
+#include "Combat/Visuals/RogueCombatFocusSubsystem.h"
 #include "Enemies/RogueEnemy.h"
 #include "Player/RogueCharacter.h"
 #include "Player/RoguePlayerQuery.h"
@@ -51,10 +52,12 @@ void ARogueBossAttackActor::RetireVisuals()
 {
     if (bVisualsRetired) return;
     bVisualsRetired=true;
+    if (Payload.Shape==ERogueBossAttackShape::FrozenRevival) { RetireFrozenRevivalVisuals();return; }
     ARogueGroundEffectFade::CaptureActor(this);
 }
 void ARogueBossAttackActor::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if(GetWorld())GetWorld()->GetSubsystem<URogueCombatFocusSubsystem>()->SetShakeSource(this,false,0);
     if (Reason==EEndPlayReason::Destroyed) RetireVisuals();
     Super::EndPlay(Reason);
 }
@@ -79,11 +82,12 @@ bool ARogueBossAttackActor::FindGround(UWorld* W,const FVector& Near,AActor* Ign
     Ground=Hit.ImpactPoint;return true;
 }
 void ARogueBossAttackActor::InitializeAttack(ARogueEnemy* Source,ERogueBossAttackShape Shape,const FRogueBossAttackSettings& S,
-    const FVector& Origin,const FVector& Direction,float Damage,float Seconds,bool bReleased,ARogueCharacter* AimTarget,float WarmupSeconds)
+    const FVector& Origin,const FVector& Direction,float Damage,float Seconds,bool bReleased,ARogueCharacter* AimTarget,float WarmupSeconds,float TravelDistance)
 {
     if (!HasAuthority() || !IsValid(Source)) return;
     SetOwner(Source);SetInstigator(Source);SourceCycle=Source->GetSpawnCycleId();
-    Payload.Shape=Shape;Payload.Settings=S;Payload.Origin=Origin;Payload.Direction=Direction.GetSafeNormal();
+    Payload.Shape=Shape;
+    Payload.TravelDistance=FMath::Max(0.f,TravelDistance);Payload.Settings=S;Payload.Origin=Origin;Payload.Direction=Direction.GetSafeNormal();
     if (Payload.Direction.IsNearlyZero()) Payload.Direction=FVector::ForwardVector;
     if (Shape==ERogueBossAttackShape::Beam)
     {
@@ -159,7 +163,7 @@ void ARogueBossAttackActor::ApplyCircleDamage(const FVector& Center,float Radius
     for (auto* P:Players)
     {
         const float Last=LastHits.Contains(P)?LastHits[P]:-MAX_flt;
-        if (Now-Last<Interval || FMath::Abs(P->GetActorLocation().Z-Center.Z)>P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+150
+        if (Now<Last+Interval || FMath::Abs(P->GetActorLocation().Z-Center.Z)>P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+150
             || FVector::DistSquared2D(P->GetActorLocation(),Center)>FMath::Square(Radius+P->GetCapsuleComponent()->GetScaledCapsuleRadius())) continue;
         LastHits.Add(P,bOnce?MAX_flt:Now);
         RogueAbilitySystem::ApplyDamageToTarget(GetOwner(),P,Damage,RogueGameplayTags::Damage_Source_Area);
@@ -190,11 +194,12 @@ void ARogueBossAttackActor::ApplySweptDamage(const FVector& From,const FVector& 
     for (auto* P:Players)
     {
         const float Last=LastHits.Contains(P)?LastHits[P]:-MAX_flt;
-        const float Interval=Payload.Shape==ERogueBossAttackShape::Beam?FMath::Max(.1f,Payload.Settings.DamageInterval):.75f;
+        const bool bBeam=Payload.Shape==ERogueBossAttackShape::Beam || Payload.Shape==ERogueBossAttackShape::SkyfirePillar;
+        const float Interval=bBeam?FMath::Max(.1f,Payload.Settings.DamageInterval):.75f;
         const FVector Position=P->GetActorLocation();
         const FVector Closest=FMath::ClosestPointOnSegment(Position,From,To);
         float EffectiveWidth=Width;
-        float EffectiveHalfHeight=70.f;
+        float EffectiveHalfHeight=Payload.Shape==ERogueBossAttackShape::CrossfireOrb?FMath::Max(10.f,Payload.Settings.Radius):70.f;
         if (Payload.Shape==ERogueBossAttackShape::FlameWave)
         {
             const float Growth=GetFlameWaveScale(Closest);
@@ -204,10 +209,10 @@ void ARogueBossAttackActor::ApplySweptDamage(const FVector& From,const FVector& 
             EffectiveWidth*=Growth;
             EffectiveHalfHeight=FMath::Max(1.f,Payload.Settings.WaveHalfHeight)*Growth;
         }
-        if (Now-Last<Interval || FMath::Abs(P->GetActorLocation().Z-Closest.Z)>P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+EffectiveHalfHeight
+        if (Now<Last+Interval || FMath::Abs(P->GetActorLocation().Z-Closest.Z)>P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+EffectiveHalfHeight
             || FVector::DistSquared2D(Closest,P->GetActorLocation())>FMath::Square(EffectiveWidth+P->GetCapsuleComponent()->GetScaledCapsuleRadius())) continue;
         LastHits.Add(P,bOnce?MAX_flt:Now);
-        RogueAbilitySystem::ApplyDamageToTarget(GetOwner(),P,Damage,Payload.Shape==ERogueBossAttackShape::Beam?RogueGameplayTags::Damage_Source_Beam:RogueGameplayTags::Damage_Source_Projectile);
+        RogueAbilitySystem::ApplyDamageToTarget(GetOwner(),P,Damage,bBeam?RogueGameplayTags::Damage_Source_Beam:RogueGameplayTags::Damage_Source_Projectile);
     }
 }
 
@@ -242,6 +247,7 @@ void ARogueBossAttackActor::Tick(float Delta)
     const auto* GS=GetWorld()->GetGameState<ARogueGameState>();
     if (!SourceStillValid() || (GS&&GS->IsGameOver()))
     {
+        GetWorld()->GetSubsystem<URogueCombatFocusSubsystem>()->SetShakeSource(this,false,0);
         if (HasAuthority()) Destroy();
         else
         {
@@ -250,7 +256,15 @@ void ARogueBossAttackActor::Tick(float Delta)
         }
         return;
     }
-    const float Age=FMath::Max(0.f,ServerTime()-Payload.StartServerTime);const auto& S=Payload.Settings;
+    const auto& S=Payload.Settings;
+    if (HasAuthority() && Payload.Shape==ERogueBossAttackShape::CrossfireOrb && !Payload.bReleased
+        && ServerTime()-Payload.StartServerTime>=FMath::Max(.4f,S.WarningSeconds)) Release(Payload.Direction);
+    const float Age=FMath::Max(0.f,ServerTime()-Payload.StartServerTime);
+    if (Payload.Shape==ERogueBossAttackShape::CrossfireOrb && Payload.bReleased)
+    {
+        AdvanceCrossfire(Age);
+        if (IsActorBeingDestroyed()) return;
+    }
     if (Payload.bReleased && (Payload.Shape==ERogueBossAttackShape::RollingBall || Payload.Shape==ERogueBossAttackShape::FlameWave))
     {
         if (HasAuthority()) AdvanceMovingAttack(Delta,Age);
@@ -263,15 +277,16 @@ void ARogueBossAttackActor::Tick(float Delta)
     }
     if (HasAuthority())
     {
-        if (Payload.Shape==ERogueBossAttackShape::Beam && Payload.bReleased)
+        if ((Payload.Shape==ERogueBossAttackShape::Beam || Payload.Shape==ERogueBossAttackShape::SkyfirePillar) && Payload.bReleased)
         {
             if(Age>=Payload.ActiveSeconds) { Destroy();return; }
             if (ServerTime()>=NextDamageTime)
             {
                 NextDamageTime=ServerTime()+FMath::Max(.1f,S.DamageInterval);
                 const FVector From=Payload.Origin;
-                const FVector End=From+Payload.Direction*Payload.ReleasedBeamLength;
-                ApplySweptDamage(From,End,S.BeamHalfWidth,Payload.Damage,false);
+                const bool bPillar=Payload.Shape==ERogueBossAttackShape::SkyfirePillar;
+                const FVector End=From+Payload.Direction*(bPillar?FMath::Max(300.f,S.ColumnHeight):Payload.ReleasedBeamLength);
+                ApplySweptDamage(From,End,bPillar?S.Radius:S.BeamHalfWidth,Payload.Damage,false);
             }
         }
         if (Payload.Shape==ERogueBossAttackShape::Meteor || Payload.Shape==ERogueBossAttackShape::IceSpike)
@@ -287,6 +302,9 @@ void ARogueBossAttackActor::Tick(float Delta)
         if(!Payload.bReleased && Age>30)Destroy();
     }
     UpdateVisuals(Age);
+    const bool bMeteorGone=Payload.Shape==ERogueBossAttackShape::Meteor && Age>=FMath::Max(.4f,Payload.Settings.WarningSeconds);
+    if(GetNetMode()!=NM_DedicatedServer)GetWorld()->GetSubsystem<URogueCombatFocusSubsystem>()->SetShakeSource(this,
+        Payload.Settings.bEnableCameraShake && !IsActorBeingDestroyed() && SourceStillValid() && !bMeteorGone,Payload.Settings.CameraShakeStrength);
 }
 
 void ARogueBossAttackActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

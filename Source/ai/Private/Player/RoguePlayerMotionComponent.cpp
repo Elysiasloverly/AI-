@@ -114,14 +114,14 @@ void URoguePlayerMotionComponent::TickComponent(float Delta,ELevelTick Type,FAct
         (1.f - FMath::SmoothStep(RoguePlayerMotion::CastRiseTime, RoguePlayerMotion::CastDuration, CastAge));
     const float Cast = bEnableCastMotion ? CastEnvelope * FMath::Clamp(CastMotionStrength, 0.f, 2.f) * (1.f - DashAmount) : 0.f;
     const float Hit = HitAge < .24f ? FMath::Sin(PI * HitAge / .24f) : 0.f;
-    const float Brake = !bDashing && DashReleaseAge < .29f ? FMath::Sin(PI * DashReleaseAge / .29f) : 0.f;
+    const float Brake = !bDashing && DashReleaseAge < .29f ? FMath::Square(FMath::Sin(PI * DashReleaseAge / .29f)) : 0.f;
     const float Cheer = bVictory ? FMath::SmoothStep(0.f, .25f, VictoryAge) : 0.f;
     const float CheerLift = bVictory && VictoryAge < .66f ? FMath::Sin(PI * VictoryAge / .66f) : 0.f;
     const float Active = (1.f - DownedAmount) * (1.f - Cheer);
     const float Pitch = Active * (-FMath::Clamp(Local.X, -1.f, 1.f) * MoveLean - DashAmount * DashLean +
-        1.2f * Cast + 5.f * Brake) - 11.f * DownedAmount + 8.f * Cheer;
+        1.2f * Cast + 2.f * Brake) - 11.f * DownedAmount + 8.f * Cheer;
     const float Roll = Active * (-FMath::Clamp(Local.Y, -1.f, 1.f) * MoveLean + 3.5f * Hit) + 18.f * DownedAmount - 6.f * Cheer;
-    const float Height = Active * (.8f * Cast - 5.f * Brake) - 18.f * DownedAmount + 9.f * Cheer + 12.f * CheerLift;
+    const float Height = Active * (.8f * Cast - 1.5f * Brake) - 18.f * DownedAmount + 9.f * Cheer + 12.f * CheerLift;
 
     // 24/25 驱动共享面部材质。三个眼部材质使用同一进度，避免眼白和瞳孔错开。
     const float BlinkClock = FMath::Fmod(Phase / 3.f, 3.8f);

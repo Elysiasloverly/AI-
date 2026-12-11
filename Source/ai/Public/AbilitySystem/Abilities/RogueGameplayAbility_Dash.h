@@ -6,9 +6,8 @@
 
 class URogueAbilityTask_Dash;
 
-/** 玩家冲刺：按输入激活，提交冷却后用自定义逐帧任务移动。
- * 使用 LocalPredicted 激活；当前任务直接 AddActorWorldOffset，未接入 CharacterMovement
- * 的 SavedMove/RootMotionSource 预测与重放，不能据执行策略推断移动纠正已完整实现。 */
+/** 玩家冲刺：GAS 提交冷却与状态，任务通过 CharacterMovement 的 RootMotionSource 移动。
+ * 使用 LocalPredicted 激活；移动来源参与保存与复制，仍需实测不同延迟下的方向与校正。 */
 UCLASS()
 class AI_API URogueGameplayAbility_Dash : public UGameplayAbility
 {

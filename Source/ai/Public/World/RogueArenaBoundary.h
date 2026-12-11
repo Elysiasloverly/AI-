@@ -26,7 +26,7 @@ public:
     static constexpr ECollisionChannel CollisionChannel = ECC_GameTraceChannel2;
     UFUNCTION(BlueprintCallable,Category="边界") void RebuildWalls();
     /** XY 射线到最大闭合外轮廓的距离。水面内孔和内部围栏不参与。 */
-    bool TryGetOuterRayDistance(const FVector& Origin, const FVector& Direction, double& OutDistance) const;
+    bool TryGetOuterRayDistance(const FVector& Origin, const FVector& Direction, double& OutDistance, bool bRequireInside = false) const;
     virtual void OnConstruction(const FTransform& Transform)override;
     virtual void PostInitializeComponents()override;
 private:

@@ -1,4 +1,4 @@
-﻿
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -32,6 +32,7 @@ class UDataTable;
 class URogueCharacterVisualComponent;
 class URogueFloatingComponent;
 class URoguePlayerMotionComponent;
+class URoguePerfectDodgeComponent;
 class URogueTurnSmoothingComponent;
 class URogueShieldOrbitComponent;
 class URoguePlayerBalanceAsset;
@@ -59,6 +60,8 @@ class AI_API ARogueCharacter : public ACharacter, public IAbilitySystemInterface
 
 public:
 	ARogueCharacter();
+    UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="组件") TObjectPtr<URoguePerfectDodgeComponent> PerfectDodgeFeedback;
+
 
 	virtual void PreInitializeComponents() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -86,6 +89,13 @@ public:
 	/** 按本机缓存输入与相机方向计算水平冲刺方向，无输入时回退到速度或角色朝向。
 	 *  输入缓存本身未复制，因此不同端的回退结果不保证相同，需另行验证预测与移动校正。 */
 	FVector GetDashDirection() const;
+
+	/** 起步/收势占比来自玩家平衡资产，不参与 GAS 属性加成。 */
+	FVector2D GetDashBlendFractions() const;
+    /** 复用角色的可靠表现通道；组件本身只保存本端运行态。 */
+    UFUNCTION(NetMulticast,Reliable) void Multicast_PerfectDodgePresentation();
+    const URoguePlayerBalanceAsset* GetPlayerBalanceConfiguration() const { return LoadedPlayerBalanceAsset; }
+
 
 	/** 服务端进入濒死阶段并启动复活等待；死亡标签回调会延后调用，重复请求不重置期限。 */
 	void Die();

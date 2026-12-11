@@ -14,10 +14,8 @@
 
 FRogueBossAttackSettings URogueBossAttackAbility::Tuning() const
 {
-    const auto State=GetExecutionState();
-    const auto* Row=State.Skill.DataTable?State.Skill.GetRow<FRogueBossSkillRow>(TEXT("Boss attack")):nullptr;
-    auto AttackSettings=Row?Row->Attack:FRogueBossAttackSettings();
-    if (IsA<URogueBossJudgmentRayAbility>()) AttackSettings.DamageInterval=GetCastSettings().PulseInterval;
+    auto AttackSettings=GetCastSettings().Attack;
+    if (IsA<URogueBossJudgmentRayAbility>() || IsA<URogueBossSkyfirePillarAbility>()) AttackSettings.DamageInterval=GetCastSettings().PulseInterval;
     return AttackSettings;
 }
 FVector URogueBossAttackAbility::AimDirection() const
@@ -28,7 +26,7 @@ FVector URogueBossAttackAbility::AimDirection() const
     FVector Dir=(Target-E->GetActorLocation()).GetSafeNormal2D();
     return Dir.IsNearlyZero()?E->GetActorForwardVector().GetSafeNormal2D():Dir;
 }
-ARogueBossAttackActor* URogueBossAttackAbility::SpawnEffect(ERogueBossAttackShape Shape,const FVector& Origin,const FVector& Direction,bool Released,float Seconds)
+ARogueBossAttackActor* URogueBossAttackAbility::SpawnEffect(ERogueBossAttackShape Shape,const FVector& Origin,const FVector& Direction,bool Released,float Seconds,float TravelDistance)
 {
     auto* E=GetSkillEnemy();if(!E||!E->HasAuthority())return nullptr;
     const auto S=Tuning();FActorSpawnParameters P;P.Owner=E;P.Instigator=E;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -37,7 +35,7 @@ ARogueBossAttackActor* URogueBossAttackAbility::SpawnEffect(ERogueBossAttackShap
     {
         const FRogueBossSkillState State = GetExecutionState();
         A->InitializeAttack(E, Shape, S, Origin, Direction, E->GetContactDamage() * FMath::Max(0.f, S.DamageScale),
-            Seconds, Released, State.Target, State.PhaseEndServerTime - State.PhaseStartServerTime);
+            Seconds, Released, State.Target, State.PhaseEndServerTime - State.PhaseStartServerTime, TravelDistance);
     }
     return A;
 }

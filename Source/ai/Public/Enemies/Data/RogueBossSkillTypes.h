@@ -54,6 +54,9 @@ struct AI_API FRogueBossSkillRow : public FTableRowBase
     UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="05 高级控制",meta=(DisplayName="暂停移动",DisplayPriority="4",HideFromDataTableEditorColumn)) bool bPauseMovement=true;
     UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="05 高级控制",meta=(DisplayName="暂停普通攻击",ToolTip="覆盖蓄力、释放和恢复；不清除已发出的普通弹体。",DisplayPriority="5",HideFromDataTableEditorColumn)) bool bPauseNormalAttacks=true;
 
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="06 镜头表现",meta=(DisplayName="启用持续震动",HideFromDataTableEditorColumn,ToolTip="从蓄力开始，直到施法和最后一个危险实体结束；共用镜头层平滑淡入淡出，多实体不会叠加放大。")) bool bEnableCameraShake=false;
+    UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="06 镜头表现",meta=(DisplayName="震动强度",ClampMin="0",ClampMax="1",EditCondition="bEnableCameraShake",HideFromDataTableEditorColumn)) float CameraShakeStrength=.65f;
+
     FRogueBossSkillRow Sanitized() const;
 };
 
@@ -73,4 +76,6 @@ struct AI_API FRogueBossSkillState
     UPROPERTY(BlueprintReadOnly) FVector TargetLocation=FVector::ZeroVector;
     UPROPERTY(BlueprintReadOnly) TObjectPtr<ARogueCharacter> Target=nullptr;
     UPROPERTY(BlueprintReadOnly) bool bCancelled=false;
+    UPROPERTY() bool bEnableCameraShake=false;
+    UPROPERTY() float CameraShakeStrength=.65f;
 };

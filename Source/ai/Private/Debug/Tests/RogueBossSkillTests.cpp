@@ -18,7 +18,10 @@
 #include "Progression/Meta/RogueProgressionSaveGame.h"
 #include "Combat/Weapons/RogueWeaponBase.h"
 #include "Combat/Projectiles/RogueBossAttackActor.h"
+#include "Combat/Projectiles/RogueBossVoidPrison.h"
+#include "Components/CapsuleComponent.h"
 #include "RogueTestWorld.h"
+#include "Combat/Visuals/RogueCombatFocusSubsystem.h"
 #include "World/RogueArenaBoundary.h"
 #include "Tests/AutomationCommon.h"
 #include "UObject/UnrealType.h"
@@ -381,4 +384,268 @@ bool FBossSustainedDurationTest::RunTest(const FString&)
     }
     return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossCommonShakeTest,"Rogue.Gameplay.BossSkills.CameraFeedback.CommonChargeAndCancel",RogueBossSkillTests::Flags)
+bool FBossCommonShakeTest::RunTest(const FString& Parameters)
+{
+    RogueBossSkillTests::FFixture F;FRogueBossSkillRow Row;Row.bEnableCameraShake=true;
+    if(!F.Init(Row))return false;
+    auto* Boss=F.Enemy();auto* Focus=F.World->GetSubsystem<URogueCombatFocusSubsystem>();
+    TestTrue(TEXT("Base skill starts charging"),Boss->BossSkills->TryStartSkill(0));
+    TestTrue(TEXT("Common charge starts camera feedback"),Focus->GetShakeSourceCount()>0);
+    Boss->BossSkills->CancelCurrentSkill();
+    TestEqual(TEXT("Cancellation clears charge shake"),Focus->GetShakeSourceCount(),0);
+    FRogueBossAttackSettings Settings;Settings.bEnableCameraShake=true;
+    auto* Effect=F.World->SpawnActor<ARogueBossAttackActor>();
+    Effect->InitializeAttack(Boss,ERogueBossAttackShape::RollingBall,Settings,FVector(100,0,200),FVector::ForwardVector,1,4,true);
+    F.Step(.02f);
+    TestTrue(TEXT("Released fireball keeps feedback after the ability stops"),Focus->GetShakeSourceCount()>0);
+    Effect->Destroy();
+    TestEqual(TEXT("Final fireball destruction clears feedback"),Focus->GetShakeSourceCount(),0);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossSkyfirePillarTest,"Rogue.Gameplay.BossSkills.ArenaAdditions.SkyfireWarningDamageAndCleanup",RogueBossSkillTests::Flags)
+bool FBossSkyfirePillarTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;
+    FFixture F;
+    if (!F.Init(FRogueBossSkillRow())) return false;
+    const auto* Catalog=LoadObject<UDataTable>(nullptr,TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    const auto* Entry=Catalog?Catalog->FindRow<FRogueBossSkillRow>(TEXT("SkyfirePillar"),TEXT("Skyfire lifecycle")):nullptr;
+    if (!TestNotNull(TEXT("Skyfire skill is in the shipped catalog"),Entry)) return false;
+    auto Row=*Entry;
+    Row.ChargeSeconds=.25f; Row.DurationSeconds=1.2f; Row.PulseInterval=.5f; Row.InitialDelay=0;
+    Row.Attack.Radius=180; Row.Attack.DamageScale=.2f; Row.Attack.ColumnHeight=2000;
+    F.Skills->AddRow(TEXT("First"),Row);
+    auto* Boss=F.Enemy();
+    auto* ASC=F.Player->GetAbilitySystemComponent();
+    const float Before=ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute());
+    TestTrue(TEXT("Skyfire begins charging"),Boss->BossSkills->TryStartSkill(0));
+    F.Step(.15f);
+    TestNearlyEqual(TEXT("Charging telegraph deals no damage"),ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute()),Before,.001f);
+    F.Step(.15f);
+    const float First=ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute());
+    TestTrue(TEXT("Released column deals damage"),First<Before);
+    F.Step(.25f);
+    TestNearlyEqual(TEXT("Column respects the configured tick interval"),ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute()),First,.001f);
+    F.Step(.28f);
+    TestTrue(TEXT("Column applies repeated damage rather than a single hit"),ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute())<First);
+    F.Player->SetActorLocation(FVector(1000,0,200));
+    const float Escaped=ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute());
+    F.Step(.25f);
+    TestNearlyEqual(TEXT("Locked landing does not follow a dodging player"),ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute()),Escaped,.001f);
+    Boss->BossSkills->CancelCurrentSkill();
+    int32 Living=0;
+    for(TActorIterator<ARogueBossAttackActor> It(F.World);It;++It)
+        if(It->GetOwner()==Boss&&!It->IsActorBeingDestroyed()) ++Living;
+    TestEqual(TEXT("Cancellation removes the damaging column"),Living,0);
+    TestEqual(TEXT("Cancellation releases common camera feedback"),F.World->GetSubsystem<URogueCombatFocusSubsystem>()->GetShakeSourceCount(),0);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossCrossfireSweepTest,"Rogue.Gameplay.BossSkills.ArenaAdditions.CrossfireSweepsThroughCoverAndExpires",RogueBossSkillTests::Flags)
+bool FBossCrossfireSweepTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;
+    FFixture F;
+    if (!F.Init(FRogueBossSkillRow())) return false;
+    auto* Boss=F.Enemy();
+    F.Player->SetActorLocation(FVector(0,0,200));
+    RogueTestWorld::StaticBox(F.World,FVector(-600,0,200),FVector(60,200,200),FRotator::ZeroRotator,ECollisionEnabled::QueryOnly);
+    auto* Orb=F.World->SpawnActor<ARogueBossAttackActor>();
+    FRogueBossAttackSettings Settings;
+    Settings.Radius=100; Settings.Speed=3000; Settings.WarningSeconds=.4f;
+    Orb->InitializeAttack(Boss,ERogueBossAttackShape::CrossfireOrb,Settings,FVector(-1200,0,200),FVector::ForwardVector,3,30,false,nullptr,.4f,2400);
+    auto* ASC=F.Player->GetAbilitySystemComponent();
+    const float Before=ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute());
+    F.Step(.35f);
+    TestNearlyEqual(TEXT("The full-lane warning is harmless"),ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute()),Before,.001f);
+    F.Step(.1f);
+    F.Scope.TickTestWorld(.55f);
+    TestNearlyEqual(TEXT("A long frame still hits a player behind cover exactly once"),ASC->GetNumericAttribute(URogueAttributeSet::GetHealthAttribute()),Before-3,.001f);
+    TestFalse(TEXT("Interior cover does not destroy the cross-map fireball"),Orb->IsActorBeingDestroyed());
+    F.Step(.5f); // UWorld 会限制长帧 Delta；继续小步走到完整横穿距离。
+    TestTrue(TEXT("The fireball ends at its planned map edge"),Orb->IsActorBeingDestroyed());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossCrossfireVolleyTest,"Rogue.Gameplay.BossSkills.ArenaAdditions.ThreeParallelLanesAndRepeatedVolleys",RogueBossSkillTests::Flags)
+bool FBossCrossfireVolleyTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;
+    FFixture F;
+    if(!F.Init(FRogueBossSkillRow()))return false;
+    auto* Boundary=F.World->SpawnActor<ARogueArenaBoundary>();
+    FRogueBoundaryLoop Outer;Outer.Points={{-5000,-5000,0},{5000,-5000,0},{5000,5000,0},{-5000,5000,0}};
+    Boundary->Loops={Outer};Boundary->RebuildWalls();
+    double Distance=0;
+    TestFalse(TEXT("Out-of-map lane centers are rejected"),Boundary->TryGetOuterRayDistance(FVector(6000,0,0),-FVector::ForwardVector,Distance,true));
+    const auto* Catalog=LoadObject<UDataTable>(nullptr,TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    const auto* Entry=Catalog?Catalog->FindRow<FRogueBossSkillRow>(TEXT("Crossfire"),TEXT("Crossfire volley")):nullptr;
+    if(!TestNotNull(TEXT("Crossfire is in the shipped catalog"),Entry))return false;
+    auto Row=*Entry;Row.ChargeSeconds=0;Row.DurationSeconds=1.6f;Row.PulseInterval=.5f;Row.InitialDelay=0;
+    Row.Attack.DamageScale=0;Row.Attack.Speed=1000;Row.Attack.WarningSeconds=.4f;
+    F.Skills->AddRow(TEXT("First"),Row);
+    auto* Boss=F.Enemy();
+    TestTrue(TEXT("Crossfire starts"),Boss->BossSkills->TryStartSkill(0));
+    TArray<ARogueBossAttackActor*> First;
+    for(TActorIterator<ARogueBossAttackActor> It(F.World);It;++It)if(It->GetOwner()==Boss&&!It->IsActorBeingDestroyed())First.Add(*It);
+    if(!TestEqual(TEXT("Each volley creates exactly three projectiles"),First.Num(),3))return false;
+    for(int32 I=1;I<3;++I)
+        TestTrue(TEXT("Three fireballs have parallel directions"),First[0]->GetAttackDirection().Equals(First[I]->GetAttackDirection(),.001));
+    TestTrue(TEXT("Lanes leave a gap between fireballs"),FVector::Distance(First[0]->GetActorLocation(),First[1]->GetActorLocation())>Row.Attack.Radius*2.f);
+    F.Step(.55f);
+    int32 Living=0;for(TActorIterator<ARogueBossAttackActor> It(F.World);It;++It)if(It->GetOwner()==Boss&&!It->IsActorBeingDestroyed())++Living;
+    TestEqual(TEXT("The next pulse adds another three fireballs"),Living,6);
+    Boss->DeactivateToPool();F.Step(.03f);
+    Living=0;for(TActorIterator<ARogueBossAttackActor> It(F.World);It;++It)if(It->GetOwner()==Boss&&!It->IsActorBeingDestroyed())++Living;
+    TestEqual(TEXT("Pooling the Boss removes all pending and released volleys"),Living,0);
+    return true;
+}
+
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossVoidPrisonCollisionTest,"Rogue.Gameplay.BossSkills.VoidPrison.WarningPullAndPlayerOnlyWalls",RogueBossSkillTests::Flags)
+bool FBossVoidPrisonCollisionTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;FFixture F;
+    if(!F.Init(FRogueBossSkillRow()))return false;
+    RogueTestWorld::StaticBox(F.World,FVector(0,0,-50),FVector(6500,6500,50),FRotator::ZeroRotator,ECollisionEnabled::QueryAndPhysics);
+    auto* Boundary=F.World->SpawnActor<ARogueArenaBoundary>();
+    FRogueBoundaryLoop Outer;Outer.Points={{-6000,-6000,0},{6000,-6000,0},{6000,6000,0},{-6000,6000,0}};
+    Boundary->Loops={Outer};Boundary->RebuildWalls();
+    auto* Boss=F.Enemy();
+    F.Player->SetActorEnableCollision(true);F.Player->SetActorLocation(FVector(3600,0,100));
+    auto* Movement=F.Player->GetCharacterMovement();Movement->SetComponentTickEnabled(true);Movement->SetMovementMode(MOVE_Walking);
+    auto* Prison=F.World->SpawnActor<ARogueBossVoidPrison>();
+    FRogueBossVoidPrisonSettings Settings;Settings.Radius=1200;
+    if(!TestTrue(TEXT("Three-wall prison finds a valid map layout"),Prison->InitializePrison(Boss,Settings,1.5f)))return false;
+    TestEqual(TEXT("Three full-map wall segments have six endpoints"),Prison->GetWallEnds().Num(),6);
+    TestTrue(TEXT("The Boss remains inside the central triangle"),Prison->ContainsPoint(Boss->GetActorLocation(),80));
+    const float StartDistance=FVector::Dist2D(F.Player->GetActorLocation(),Prison->GetPrisonCenter());
+    auto QueryWall=[&]()
+    {
+        const FVector Mid=(Prison->GetWallEnds()[0]+Prison->GetWallEnds()[1])*.5f;
+        const FVector Along=(Prison->GetWallEnds()[1]-Prison->GetWallEnds()[0]).GetSafeNormal2D();
+        FVector Across=FVector::CrossProduct(Along,FVector::UpVector);
+        const FVector Center(Mid.X,Mid.Y,100);
+        FHitResult Hit;FCollisionObjectQueryParams Objects;Objects.AddObjectTypesToQuery(ARogueBossVoidPrison::CollisionChannel);
+        return F.World->SweepSingleByObjectType(Hit,Center-Across*180,Center+Across*180,FQuat::Identity,Objects,FCollisionShape::MakeCapsule(42,96));
+    };
+    TestFalse(TEXT("Warning does not block players"),QueryWall());
+    F.Step(.7f);
+    TestFalse(TEXT("Wall is still only a warning before 1.5 seconds"),Prison->IsFormed());
+    TestTrue(TEXT("Player is pulled toward the center during the warning"),FVector::Dist2D(F.Player->GetActorLocation(),Prison->GetPrisonCenter())<StartDistance-100);
+    F.Step(.85f);
+    TestTrue(TEXT("Walls activate after the warning deadline"),Prison->IsFormed());
+    TestTrue(TEXT("Player ends safely inside the center region"),Prison->ContainsPoint(F.Player->GetActorLocation(),120));
+    TestTrue(TEXT("Activated wall is queryable and blocking"),QueryWall());
+    TestEqual(TEXT("Player capsule blocks the private wall channel"),F.Player->GetCapsuleComponent()->GetCollisionResponseToChannel(ARogueBossVoidPrison::CollisionChannel),ECR_Block);
+    TestEqual(TEXT("Enemies can reach players through the wall"),Boss->GetCapsuleComponent()->GetCollisionResponseToChannel(ARogueBossVoidPrison::CollisionChannel),ECR_Ignore);
+    const FVector Mid=(Prison->GetWallEnds()[0]+Prison->GetWallEnds()[1])*.5f;
+    const FVector Across=FVector::CrossProduct((Prison->GetWallEnds()[1]-Prison->GetWallEnds()[0]).GetSafeNormal2D(),FVector::UpVector);
+    FHitResult CameraHit;FCollisionQueryParams Query;Query.AddIgnoredActor(Boss);Query.AddIgnoredActor(F.Player);
+    TestFalse(TEXT("Camera probe can cross the wall without spring-arm retraction"),F.World->SweepSingleByChannel(CameraHit,FVector(Mid.X,Mid.Y,300)-Across*150,FVector(Mid.X,Mid.Y,300)+Across*150,FQuat::Identity,ECC_Camera,FCollisionShape::MakeSphere(12),Query));
+    F.Step(11.f);TestFalse(TEXT("Wall has no ten-second skill timeout"),Prison->IsActorBeingDestroyed());
+    F.Player->SetActorLocation(FVector(3600,0,100));F.Step(.4f);
+    TestTrue(TEXT("A player returning outside after revival is recalled inside"),Prison->ContainsPoint(F.Player->GetActorLocation(),100));
+    Boss->DeactivateToPool();F.Step(.03f);
+    TestTrue(TEXT("Boss pooling removes its prison"),Prison->IsActorBeingDestroyed());
+    TestFalse(TEXT("Collision is gone with the Boss"),QueryWall());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossVoidPrisonInstantTest,"Rogue.Gameplay.BossSkills.VoidPrison.InstantCastPersistsAndCannotStack",RogueBossSkillTests::Flags)
+bool FBossVoidPrisonInstantTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;FFixture F;
+    if(!F.Init(FRogueBossSkillRow()))return false;
+    RogueTestWorld::StaticBox(F.World,FVector(0,0,-50),FVector(6500,6500,50),FRotator::ZeroRotator,ECollisionEnabled::QueryAndPhysics);
+    auto* Boundary=F.World->SpawnActor<ARogueArenaBoundary>();
+    FRogueBoundaryLoop Outer;Outer.Points={{-6000,-6000,0},{6000,-6000,0},{6000,6000,0},{-6000,6000,0}};
+    Boundary->Loops={Outer};Boundary->RebuildWalls();
+    const auto* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    const auto* Entry=Table?Table->FindRow<FRogueBossSkillRow>(TEXT("VoidPrison"),TEXT("Instant prison")):nullptr;
+    if(!TestNotNull(TEXT("Prison is available in the live catalog"),Entry))return false;
+    TestEqual(TEXT("Cast is instant"),Entry->DurationSeconds,0.f);
+    TestNearlyEqual(TEXT("Wall warning and pull last 1.5 seconds"),Entry->Attack.WarningSeconds,1.5f,.001f);
+    auto Row=*Entry;Row.InitialDelay=0;Row.RecoverySeconds=0;
+    F.Skills->AddRow(TEXT("First"),Row);F.Skills->AddRow(TEXT("Second"),Row);
+    auto* Boss=F.Enemy();TestTrue(TEXT("Instant skill starts"),Boss->BossSkills->TryStartSkill(0));
+    TestFalse(TEXT("Boss is free to cast other skills immediately"),Boss->BossSkills->IsCasting());
+    TestTrue(TEXT("A second configured slot can execute"),Boss->BossSkills->TryStartSkill(1));
+    int32 Count=0;ARogueBossVoidPrison* Prison=nullptr;
+    for(TActorIterator<ARogueBossVoidPrison> It(F.World);It;++It)
+        if(!It->IsActorBeingDestroyed()){++Count;Prison=*It;}
+    if(!TestEqual(TEXT("Repeated activation does not stack walls"),Count,1))return false;
+    TestTrue(TEXT("Pull installs its own network movement source"),F.Player->GetCharacterMovement()->HasRootMotionSources());
+    Boss->GetAbilitySystemComponent()->SetNumericAttributeBase(URogueAttributeSet::GetHealthAttribute(),0);
+    F.Player->GetCharacterMovement()->SetComponentTickEnabled(true);
+    F.Step(.03f);
+    TestTrue(TEXT("Death during warning removes the prison"),Prison->IsActorBeingDestroyed());
+    TestFalse(TEXT("Death during warning clears only the prison pull"),F.Player->GetCharacterMovement()->HasRootMotionSources());
+    return true;
+}
+
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossFrozenRevivalTest,"Rogue.Gameplay.BossSkills.FrozenRevival.FreezeReviveOnceWithoutDeathReward",RogueBossSkillTests::Flags)
+bool FBossFrozenRevivalTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;FFixture F;if(!F.Init(FRogueBossSkillRow()))return false;
+    const auto* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    const auto* Entry=Table?Table->FindRow<FRogueBossSkillRow>(TEXT("FrozenRevival"),TEXT("Frozen revival")):nullptr;
+    if(!TestNotNull(TEXT("Frozen revival is in the live catalog"),Entry))return false;
+    auto Row=*Entry;Row.InitialDelay=0;Row.DurationSeconds=.4f;Row.RecoverySeconds=0;
+    F.Skills->AddRow(TEXT("First"),Row);F.Skills->AddRow(TEXT("Second"),FRogueBossSkillRow());
+    RogueTestWorld::StaticBox(F.World,FVector(0,0,-50),FVector(6500,6500,50),FRotator::ZeroRotator,ECollisionEnabled::QueryAndPhysics);
+    auto* Boundary=F.World->SpawnActor<ARogueArenaBoundary>();
+    FRogueBoundaryLoop Outer;Outer.Points={{-6000,-6000,0},{6000,-6000,0},{6000,6000,0},{-6000,6000,0}};
+    Boundary->Loops={Outer};Boundary->RebuildWalls();
+    auto* Boss=F.Enemy();const float Max=Boss->GetMaxHealth();auto* ASC=Boss->GetAbilitySystemComponent();
+    auto* Prison=F.World->SpawnActor<ARogueBossVoidPrison>();
+    TestTrue(TEXT("An existing prison is created for this Boss"),Prison->InitializePrison(Boss,FRogueBossVoidPrisonSettings(),.1f));
+    F.Step(.15f);
+    TestFalse(TEXT("A fatal reaction cannot fire from the ordinary AI scheduler"),Boss->BossSkills->TryStartSkill(0));
+    float ActualDamage=0;
+    RogueAbilitySystem::ApplyDamageToTarget(F.Player,Boss,Max*3,RogueGameplayTags::Damage_Source_Projectile,&ActualDamage);
+    TestNearlyEqual(TEXT("Refilling frozen health does not erase first-life damage accounting"),ActualDamage,Max,.01f);
+    TestNearlyEqual(TEXT("First fatal hit gives a full frozen health bar with the same maximum"),Boss->GetCurrentHealth(),Max,.01f);
+    TestNearlyEqual(TEXT("Frozen maximum health is unchanged"),Boss->GetMaxHealth(),Max,.01f);
+    TestFalse(TEXT("First fatal hit does not apply a death tag"),ASC->HasMatchingGameplayTag(RogueGameplayTags::State_Dead));
+    TestFalse(TEXT("First fatal hit does not pool or reward the Boss"),Boss->IsAvailableInPool());
+    TestFalse(TEXT("The first life ending does not remove the Boss prison"),Prison->IsActorBeingDestroyed());
+    TestTrue(TEXT("Frozen Boss cannot move or use ordinary attacks"),Boss->BossSkills->SuppressesMovement()&&Boss->BossSkills->SuppressesNormalAttacks());
+    RogueAbilitySystem::ApplyDamageToTarget(F.Player,Boss,100,RogueGameplayTags::Damage_Source_Projectile);
+    TestNearlyEqual(TEXT("Frozen Boss is still vulnerable"),Boss->GetCurrentHealth(),Max-100,.01f);
+    F.Step(.5f);
+    TestNearlyEqual(TEXT("Essence landing preserves the remaining frozen health"),Boss->GetCurrentHealth(),Max-100,.01f);
+    TestNearlyEqual(TEXT("Revival leaves maximum health unchanged"),Boss->GetMaxHealth(),Max,.01f);
+    TestFalse(TEXT("Revival releases movement suppression"),Boss->BossSkills->SuppressesMovement());
+    RogueAbilitySystem::ApplyDamageToTarget(F.Player,Boss,Max*3,RogueGameplayTags::Damage_Source_Projectile);F.Step(.05f);
+    TestTrue(TEXT("After one revival the next fatal hit really kills the Boss"),Boss->IsAvailableInPool());
+    TestTrue(TEXT("Real death also removes the persistent prison"),Prison->IsActorBeingDestroyed());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossFrozenExecutionTest,"Rogue.Gameplay.BossSkills.FrozenRevival.KillBeforeEssenceCannotResurrectPooledBoss",RogueBossSkillTests::Flags)
+bool FBossFrozenExecutionTest::RunTest(const FString&)
+{
+    using namespace RogueBossSkillTests;FFixture F;if(!F.Init(FRogueBossSkillRow()))return false;
+    const auto* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    const auto* Entry=Table?Table->FindRow<FRogueBossSkillRow>(TEXT("FrozenRevival"),TEXT("Frozen execution")):nullptr;
+    if(!TestNotNull(TEXT("Frozen definition"),Entry))return false;
+    auto Row=*Entry;Row.InitialDelay=0;Row.DurationSeconds=.4f;Row.RecoverySeconds=0;
+    F.Skills->AddRow(TEXT("First"),Row);F.Skills->AddRow(TEXT("Second"),FRogueBossSkillRow());
+    auto* Boss=F.Enemy();const float Max=Boss->GetMaxHealth();
+    RogueAbilitySystem::ApplyDamageToTarget(F.Player,Boss,Max*3,RogueGameplayTags::Damage_Source_Projectile);F.Step(.3f);
+    RogueAbilitySystem::ApplyDamageToTarget(F.Player,Boss,Max*3,RogueGameplayTags::Damage_Source_Projectile);F.Step(.05f);
+    TestTrue(TEXT("Destroying the frozen bar before impact kills immediately"),Boss->IsAvailableInPool());
+    int32 Effects=0;for(TActorIterator<ARogueBossAttackActor> It(F.World);It;++It)if(It->GetOwner()==Boss&&!It->IsActorBeingDestroyed())++Effects;
+    TestEqual(TEXT("Execution removes the falling essence and ice shell"),Effects,0);
+    F.Step(.5f);TestTrue(TEXT("The old landing deadline never revives a killed Boss"),Boss->IsAvailableInPool());
+    Boss->ActivatePooledEnemy(nullptr,FVector(0,0,200),FRotator::ZeroRotator);F.InitEnemy(Boss,true);
+    F.Step(.5f);TestNearlyEqual(TEXT("Old callbacks do not modify a reused Boss"),Boss->GetCurrentHealth(),Boss->GetMaxHealth(),.01f);
+    return true;
+}
+
 #endif

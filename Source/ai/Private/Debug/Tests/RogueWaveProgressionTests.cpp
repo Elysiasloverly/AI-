@@ -351,7 +351,15 @@ bool FRogueBossCatalogCompositionTest::RunTest(const FString&)
     RogueWaveProgressionTests::FFixture F; if (!F.Initialize()) return false;
     FRogueWaveProgressionTestAccess::CompositionBlueprints(F.Mode,F.Spawn);
     auto& Run=FRogueWaveProgressionTestAccess::Run(F.Mode);
-    for (const FIntPoint Sample : { FIntPoint(10,3), FIntPoint(30,4), FIntPoint(100,9) })
+    const auto* Catalog=LoadObject<UDataTable>(nullptr,TEXT("/Game/Data/Enemies/DT_BossSkills.DT_BossSkills"));
+    if (!TestNotNull(TEXT("Live boss catalog"),Catalog)) return false;
+    int32 EnabledSkills=0;
+    for (const auto& Pair:Catalog->GetRowMap())
+    {
+        const auto* Row=reinterpret_cast<const FRogueBossSkillRow*>(Pair.Value);
+        if (Row->bEnabled && Row->AbilityClass) ++EnabledSkills;
+    }
+    for (const FIntPoint Sample : { FIntPoint(10,3), FIntPoint(30,4), FIntPoint(100,EnabledSkills) })
     {
         Run.CurrentWave=Sample.X;
         FRogueWaveProgressionTestAccess::Composition(F.Mode,Sample.Y==4,1.f);

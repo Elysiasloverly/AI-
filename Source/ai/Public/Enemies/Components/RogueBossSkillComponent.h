@@ -43,6 +43,8 @@ public:
     bool SuppressesNormalAttacks() const;
     bool SuppressesMovement() const;
     bool IsOwnerReady() const;
+    bool TryStartFatalReaction();
+    bool HasConsumedFatalReaction() const;
     bool IsActivationAllowed(FGameplayAbilitySpecHandle Handle) const;
     bool AttachExecution(URogueBossSkillAbility* Ability,FGameplayAbilitySpecHandle Handle);
     const FRogueBossSkillRow& GetActiveSettings() const { return ActiveSettings; }
@@ -64,6 +66,7 @@ private:
     FRogueBossSkillState LastPresented;
     bool bHadPresentation=false;
     bool bResetting=false;
+    bool bActivatingFatalReaction=false;
     uint32 LastPulseGeneration=0;
     int32 LastPulseCast=0,LastPulseIndex=0;
     UPROPERTY(Transient) TObjectPtr<ARogueBossCastSeal> CastSeal;

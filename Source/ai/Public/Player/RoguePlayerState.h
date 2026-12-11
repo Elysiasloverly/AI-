@@ -32,6 +32,20 @@ class AI_API ARoguePlayerState : public APlayerState, public IAbilitySystemInter
 
 public:
 	ARoguePlayerState();
+    virtual void Tick(float DeltaSeconds) override;
+    /** 仅服务端登记实际扣除的敌方护甲/生命，最近一游戏秒内的总和。 */
+    void RecordOutgoingDamage(float ActualDamage);
+    void ResetDamageStatistics();
+    UFUNCTION(BlueprintPure,Category="战斗统计") float GetCurrentDamagePerSecond() const { return CurrentDamagePerSecond; }
+private:
+    UPROPERTY(Replicated) float CurrentDamagePerSecond=0;
+    struct FDamageSample { double Time=0,Damage=0; };
+    TArray<FDamageSample> DamageSamples;
+    int32 FirstDamageSample=0;
+    double DamageInWindow=0;
+    void RefreshDamageStatistics();
+public:
+
     /** 每玩家的菜单免伤状态由所属连接提交，伤害仍在服务端统一拦截。 */
     UFUNCTION(Server, Reliable) void Server_SetPauseMenuOpen(bool bOpen);
     bool IsPauseMenuOpen() const { return bPauseMenuOpen; }

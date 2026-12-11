@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "Player/RogueFloatingComponent.h"
 #include "Player/RoguePlayerMotionComponent.h"
+#include "Player/RoguePerfectDodgeComponent.h"
 
 #include "Player/RogueTurnSmoothingComponent.h"
 #include "Player/RogueShieldOrbitComponent.h"
@@ -14,6 +15,7 @@
 #include "Player/RoguePlayerState.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Combat/Projectiles/RogueBossVoidPrison.h"
 #include "Components/InputComponent.h"
 // Enhanced Input：绑定与必需资产校验见 RogueCharacter.Input.cpp；缺失时不绑定本角色动作。
 #include "GameFramework/CharacterMovementComponent.h"
@@ -62,6 +64,7 @@ ARogueCharacter::ARogueCharacter()
     TurnSmoothing=CreateDefaultSubobject<URogueTurnSmoothingComponent>(TEXT("TurnSmoothing"));
     TurnSmoothing->SetTargetComponent(Visuals);
     PlayerVisualMotion = CreateDefaultSubobject<URoguePlayerMotionComponent>(TEXT("PlayerVisualMotion"));
+    PerfectDodgeFeedback = CreateDefaultSubobject<URoguePerfectDodgeComponent>(TEXT("PerfectDodgeFeedback"));
 	ShieldOrbit = CreateDefaultSubobject<URogueShieldOrbitComponent>(TEXT("ShieldOrbit"));
 
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -83,6 +86,8 @@ bool ARogueCharacter::CanJumpInternal_Implementation() const
 void ARogueCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+    // 独立物体通道只挡玩家：敌人、弹体与摄像机保持忽略。
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ARogueBossVoidPrison::CollisionChannel,ECR_Block);
 	
 	
 	ApplyBalanceAsset();
@@ -207,4 +212,9 @@ bool ARogueCharacter::IsAuthoritySide() const
 {
 	const UWorld* World = GetWorld();
 	return World != nullptr && World->GetNetMode() != NM_Client;
+}
+
+void ARogueCharacter::Multicast_PerfectDodgePresentation_Implementation()
+{
+    if(PerfectDodgeFeedback)PerfectDodgeFeedback->PlayPerfectDodgePresentation();
 }

@@ -146,6 +146,7 @@ void ARogueEnemy::ConfigureGroundedCollision()
 	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
 	{
 		Capsule->SetCollisionResponseToChannel(RogueCombatCollision::EnemyProjectileChannel, ECR_Ignore);
+        Capsule->SetCollisionResponseToChannel(RogueCombatCollision::BossVoidWallChannel, ECR_Ignore);
 		// 镜头弹簧臂仍避开地形，敌人经过镜头和玩家之间时不收缩镜头距离。
 		Capsule->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	}

@@ -6,12 +6,15 @@
 #include "RogueBossAttackActor.generated.h"
 class ARogueEnemy;
 class UStaticMeshComponent;
+class UMaterialInterface;
 class ARogueCharacter;
 class ARogueCombatAccentEffect;
 class ARogueArenaBoundary;
+class ARogueFrozenRevivalBurst;
+class UStaticMesh;
 
 UENUM(BlueprintType)
-enum class ERogueBossAttackShape:uint8 { RollingBall, Beam, Meteor, FlameWave, IceSpike, HealAura, GoldenWard };
+enum class ERogueBossAttackShape:uint8 { RollingBall, Beam, Meteor, FlameWave, IceSpike, HealAura, GoldenWard, SkyfirePillar, CrossfireOrb, FrozenRevival };
 
 USTRUCT()
 struct FRogueBossAttackPayload
@@ -27,6 +30,7 @@ struct FRogueBossAttackPayload
     UPROPERTY() float ActiveSeconds=5;
     UPROPERTY() float WarmupSeconds=1;
     UPROPERTY() float ReleasedBeamLength=0;
+    UPROPERTY() float TravelDistance=0;
     UPROPERTY() uint32 Generation=0;
     UPROPERTY() bool bReleased=false;
 };
@@ -39,7 +43,7 @@ class AI_API ARogueBossAttackActor:public AActor
 public:
     ARogueBossAttackActor();
     void InitializeAttack(ARogueEnemy* Source,ERogueBossAttackShape Shape,const FRogueBossAttackSettings& Settings,
-        const FVector& Origin,const FVector& Direction,float Damage,float ActiveSeconds,bool bReleased,ARogueCharacter* AimTarget=nullptr,float WarmupSeconds=1.f);
+        const FVector& Origin,const FVector& Direction,float Damage,float ActiveSeconds,bool bReleased,ARogueCharacter* AimTarget=nullptr,float WarmupSeconds=1.f,float TravelDistance=0);
     void Release(const FVector& Direction);
     FVector GetAttackDirection() const { return Payload.Direction; }
     static bool FindGround(UWorld* World,const FVector& Near,AActor* Ignore,FVector& Ground);
@@ -51,6 +55,9 @@ public:
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="组件") TObjectPtr<UStaticMeshComponent> Trail;
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="组件") TObjectPtr<UStaticMeshComponent> Accent;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="表现") TSubclassOf<ARogueCombatAccentEffect> WallImpactClass;
+    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="冰封表现") TObjectPtr<UStaticMesh> FrozenShardMesh;
+    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="冰封表现") TObjectPtr<UMaterialInterface> FrozenShardMaterial;
+    UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="冰封表现") TSubclassOf<ARogueFrozenRevivalBurst> FrozenEndingClass;
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -79,4 +86,10 @@ private:
     void ApplyCircleDamage(const FVector& Center,float Radius,float Damage,float Interval,bool bOnce=false);
     void ApplySweptDamage(const FVector& From,const FVector& To,float HalfWidth,float Damage,bool bOnce);
     void AdvanceMovingAttack(float Delta,float Age);
+    void AdvanceCrossfire(float Age);
+    void UpdateSkyfireVisuals(float Age);
+    void UpdateFrozenRevivalVisuals(float Age);
+    void RetireFrozenRevivalVisuals();
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FrozenShards;
+    void UpdateCrossfireVisuals(float Age);
 };

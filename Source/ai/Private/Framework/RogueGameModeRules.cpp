@@ -1,4 +1,5 @@
 #include "Framework/RogueGameModeRules.h"
+#include "Framework/RogueGameMode.h"
 #include "Enemies/Data/RogueEnemyArchetypes.h"
 
 #include "Framework/RogueGameBalanceAsset.h"
@@ -374,6 +375,14 @@ FRogueEnemyProfile RogueGameModeRules::BuildBossProfile(int32 Wave, ERogueEnemyT
 		Profile.Speed *= BalanceRow->BossSpeedMultiplier;
 		Profile.Damage *= BalanceRow->BossDamageMultiplier;
 	}
+
+    if (Wave == ARogueGameMode::VictoryWave)
+    {
+        // 终局生命是绝对值，最后覆盖，避免不同怪物原型、阶段或曲线把它再次缩放。
+        const float DefaultFinalHealth = FRogueBossStatSettings{}.FinalBossHealth;
+        const float FinalHealth = BalanceAsset ? BalanceAsset->BossStats.FinalBossHealth : DefaultFinalHealth;
+        Profile.Health = FMath::IsFinite(FinalHealth) ? FMath::Max(1.f, FinalHealth) : DefaultFinalHealth;
+    }
 
 	return Profile;
 }

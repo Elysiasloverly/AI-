@@ -1,8 +1,11 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "AbilitySystem/Abilities/RogueBossSkillAbility.h"
 #include "AbilitySystem/RogueAttributeSet.h"
+#include "AbilitySystem/RogueAbilitySystemLibrary.h"
+#include "AbilitySystem/RogueGameplayTags.h"
 #include "AbilitySystemComponent.h"
 #include "Combat/Projectiles/RogueBossAttackActor.h"
+#include "Combat/Projectiles/RogueBossVoidPrison.h"
 #include "Combat/Projectiles/RogueEnemyProjectile.h"
 #include "Combat/Targeting/RogueEnemyTrackerSubsystem.h"
 #include "Combat/Weapons/RogueWeaponBase.h"
@@ -35,7 +38,8 @@ const FName PreviewTag(TEXT("Rogue.BossSkillPreview"));
 const FName SkillNames[] = {
     TEXT("Octagram"), TEXT("RollingSuns"), TEXT("JudgmentRay"),
     TEXT("LastBloom"), TEXT("ScarletRain"), TEXT("FlameCrescents"),
-    TEXT("EndlessRing"), TEXT("DiamondReversal"), TEXT("FrostPursuit")
+    TEXT("EndlessRing"), TEXT("DiamondReversal"), TEXT("FrostPursuit"),
+    TEXT("SkyfirePillar"), TEXT("Crossfire"), TEXT("VoidPrison"), TEXT("FrozenRevival")
 };
 
 void Message(const FString& Text)
@@ -88,7 +92,7 @@ void Run(const TArray<FString>& Args, UWorld* World)
             const auto* Row = Catalog->FindRow<FRogueBossSkillRow>(SkillNames[Index], TEXT("Boss skill preview list"));
             if (Row) UE_LOG(LogTemp, Display, TEXT("[BossSkillPreview] %d  %s  %s"), Index + 1, *SkillNames[Index].ToString(), *Row->DisplayName.ToString());
         }
-        Message(TEXT("输入 Rogue.Test.BossSkill 1 到 9，或直接填写表中的行名。"));
+        Message(TEXT("输入 Rogue.Test.BossSkill 1 到 13，或直接填写表中的行名。"));
         return;
     }
     if (Args[0].Equals(TEXT("stop"), ESearchCase::IgnoreCase))
@@ -123,6 +127,7 @@ void Run(const TArray<FString>& Args, UWorld* World)
     for (TActorIterator<ARogueEnemy> It(World); It; ++It) It->DeactivateToPool();
     for (TActorIterator<ARogueEnemyProjectile> It(World); It; ++It) It->DeactivateToPool();
     for (TActorIterator<ARogueBossAttackActor> It(World); It; ++It) It->Destroy();
+    for (TActorIterator<ARogueBossVoidPrison> It(World); It; ++It) It->Destroy();
     for (TActorIterator<ARogueWeaponBase> It(World); It; ++It) It->Destroy();
 
     FActorSpawnParameters Params;
@@ -153,7 +158,13 @@ void Run(const TArray<FString>& Args, UWorld* World)
     if (Name == TEXT("LastBloom") || Name == TEXT("DiamondReversal"))
         Boss->GetAbilitySystemComponent()->SetNumericAttributeBase(URogueAttributeSet::GetHealthAttribute(), Profile.Health * .2f);
     FRogueBossSkillPreviewAccess::MakeReady(Skills);
-    const bool Started = Skills->TryStartSkill(0);
+    bool Started=false;
+    if (Name==TEXT("FrozenRevival"))
+    {
+        RogueAbilitySystem::ApplyDamageToTarget(Player,Boss,Profile.Health*2.f,RogueGameplayTags::Damage_Source_Projectile);
+        Started=Skills->IsCasting();
+    }
+    else Started=Skills->TryStartSkill(0);
     Message(FString::Printf(TEXT("%s %s。再次输入命令可换招或重测，stop 可停止。"),
         *Row.DisplayName.ToString(), Started ? TEXT("开始预览") : TEXT("启动失败")));
 }
@@ -161,6 +172,6 @@ void Run(const TArray<FString>& Args, UWorld* World)
 
 static FAutoConsoleCommandWithWorldAndArgs BossSkillPreviewCommand(
     TEXT("Rogue.Test.BossSkill"),
-    TEXT("Preview one real Boss skill in a battle map: <1..9|RowName|list|stop> [baseDamage=0]. Restart PIE to resume normal play."),
+    TEXT("Preview one real Boss skill in a battle map: <1..13|RowName|list|stop> [baseDamage=0]. Restart PIE to resume normal play."),
     FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RogueBossSkillPreview::Run));
 #endif

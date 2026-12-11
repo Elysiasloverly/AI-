@@ -1,8 +1,10 @@
 #include "Enemies/Components/RogueBossSkillComponent.h"
+#include "Combat/Visuals/RogueCombatFocusSubsystem.h"
 #include "Combat/Visuals/RogueBossCastSeal.h"
 #include "AbilitySystem/Abilities/RogueBossSkillAbility.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/RogueAttributeSet.h"
+#include "AbilitySystem/RogueGameplayTags.h"
 #include "Enemies/RogueEnemy.h"
 #include "Player/RogueCharacter.h"
 #include "Player/RoguePlayerQuery.h"
@@ -103,6 +105,7 @@ void URogueBossSkillComponent::InitializeRuntime()
 
 void URogueBossSkillComponent::ResetForPool()
 {
+    if(GetWorld())GetWorld()->GetSubsystem<URogueCombatFocusSubsystem>()->SetShakeSource(this,false,0);
     if (bResetting) return;
     TGuardValue<bool> Guard(bResetting,true);
     SetComponentTickEnabled(false);
@@ -142,6 +145,10 @@ bool URogueBossSkillComponent::MeetsSlotConditions(int32 I) const
 {
     if (!IsOwnerReady() || bResetting || !RuntimeSlots.IsValidIndex(I)) return false;
     const auto& Slot=RuntimeSlots[I]; const auto* E=CastChecked<ARogueEnemy>(GetOwner());
+    const auto* Ability=Slot.Settings.AbilityClass?Slot.Settings.AbilityClass->GetDefaultObject<URogueBossSkillAbility>():nullptr;
+    if (Ability && Ability->IsFatalDamageReaction())
+        return bActivatingFatalReaction && Slot.Uses==0 && Slot.Handle.IsValid();
+    if (bActivatingFatalReaction) return false;
     const float Health=E->GetHealthPercent();
     return Slot.Handle.IsValid() && Slot.ReadyAt<=ServerTime() && Slot.Settings.Weight>0
         && (Slot.Settings.MaxUses==0 || Slot.Uses<Slot.Settings.MaxUses)
@@ -213,6 +220,8 @@ bool URogueBossSkillComponent::IsExecutionCurrent(const URogueBossSkillAbility* 
 void URogueBossSkillComponent::PublishPhase(ERogueBossSkillPhase Phase,float Duration,int32 PulseIndex)
 {
     State.Phase=Phase; State.PulseIndex=PulseIndex;
+    State.bEnableCameraShake=ActiveSettings.bEnableCameraShake;
+    State.CameraShakeStrength=ActiveSettings.CameraShakeStrength;
     State.PhaseStartServerTime=ServerTime(); State.PhaseEndServerTime=State.PhaseStartServerTime+Duration;
     GetOwner()->ForceNetUpdate(); RefreshPresentation();
     if (PulseIndex>0 && (Phase==ERogueBossSkillPhase::Firing || Phase==ERogueBossSkillPhase::Charging) && ActiveAbility.IsValid()) Multicast_Pulse(State);
@@ -278,6 +287,9 @@ void URogueBossSkillComponent::RefreshPresentation()
     auto Visible=State;
     if (!E || !E->IsBoss() || E->IsDead() || E->IsAvailableInPool() || State.Generation!=E->GetPresentationGeneration())
         Visible.Phase=ERogueBossSkillPhase::Idle;
+    GetWorld()->GetSubsystem<URogueCombatFocusSubsystem>()->SetShakeSource(this,
+        Visible.bEnableCameraShake && !Visible.bCancelled &&
+        (Visible.Phase==ERogueBossSkillPhase::Charging || Visible.Phase==ERogueBossSkillPhase::Firing),Visible.CameraShakeStrength);
     if (!bHadPresentation || LastPresented.CastId!=Visible.CastId || LastPresented.Generation!=Visible.Generation
         || LastPresented.Phase!=Visible.Phase || LastPresented.PulseIndex!=Visible.PulseIndex || LastPresented.bCancelled!=Visible.bCancelled)
     {
@@ -315,9 +327,42 @@ void URogueBossSkillComponent::Multicast_Pulse_Implementation(const FRogueBossSk
 
 void URogueBossSkillComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    GetWorld()->GetSubsystem<URogueCombatFocusSubsystem>()->SetShakeSource(this,false,0);
     ResetForPool();
     if (IsValid(CastSeal)) CastSeal->Destroy();
     Super::EndPlay(Reason);
 }
 void URogueBossSkillComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 { Super::GetLifetimeReplicatedProps(OutLifetimeProps); DOREPLIFETIME(URogueBossSkillComponent,State); }
+
+
+bool URogueBossSkillComponent::TryStartFatalReaction()
+{
+    auto* Enemy=Cast<ARogueEnemy>(GetOwner());
+    if (!Enemy || !Enemy->HasAuthority() || !Enemy->IsBoss() || Enemy->IsDead() || Enemy->IsAvailableInPool() || bResetting || bActivatingFatalReaction) return false;
+    if (HasConsumedFatalReaction()) return false;
+    auto* ASC=Enemy->GetAbilitySystemComponent();
+    if (!ASC || Enemy->GetCurrentHealth()>0 || ASC->HasMatchingGameplayTag(RogueGameplayTags::State_Dead)) return false;
+    for (int32 Index=0;Index<RuntimeSlots.Num();++Index)
+    {
+        const auto& Slot=RuntimeSlots[Index];
+        const auto* Ability=Slot.Settings.AbilityClass?Slot.Settings.AbilityClass->GetDefaultObject<URogueBossSkillAbility>():nullptr;
+        if (!Ability || !Ability->IsFatalDamageReaction() || Slot.Uses>0 || !Slot.Handle.IsValid()) continue;
+        // 不覆盖旧状态：先停止上一招，恢复同样上限的一整条冰封血，再走正常 GAS 时间线。
+        CancelCurrentSkill();
+        ASC->SetNumericAttributeBase(URogueAttributeSet::GetHealthAttribute(),Enemy->GetMaxHealth());
+        TGuardValue<bool> Guard(bActivatingFatalReaction,true);
+        if (TryStartSkill(Index)) return true;
+        ASC->SetNumericAttributeBase(URogueAttributeSet::GetHealthAttribute(),0.f);
+        return false;
+    }
+    return false;
+}
+
+
+bool URogueBossSkillComponent::HasConsumedFatalReaction() const
+{
+    for (const auto& Slot:RuntimeSlots)
+        if (Slot.Uses>0 && Slot.Settings.AbilityClass && Slot.Settings.AbilityClass->GetDefaultObject<URogueBossSkillAbility>()->IsFatalDamageReaction()) return true;
+    return false;
+}

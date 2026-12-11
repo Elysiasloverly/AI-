@@ -1,4 +1,4 @@
-﻿#include "Player/RoguePlayerState.h"
+#include "Player/RoguePlayerState.h"
 #include "Player/RogueCharacter.h"
 #include "AbilitySystem/RogueAbilitySystemComponent.h"
 #include "AbilitySystem/RogueAttributeSet.h"
@@ -8,6 +8,7 @@
 void ARoguePlayerState::PrepareStageTravel()
 {
     if (!HasAuthority()) return;
+    ResetDamageStatistics();
     Server_SetPauseMenuOpen(false);
     SuspendUpgradeSelection();
     if (!IsBaseAttributesInitialized()) return;

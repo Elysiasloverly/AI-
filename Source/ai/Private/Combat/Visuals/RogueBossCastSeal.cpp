@@ -22,11 +22,11 @@ int32 ResolveSealStyle(const FRogueBossSkillRow* Skill)
     if (Ability->IsChildOf<URogueBossOctagramAbility>()) return 1;
     if (Ability->IsChildOf<URogueBossEndlessRingAbility>()) return 2;
     if (Ability->IsChildOf<URogueBossFlameCrescentsAbility>()) return 3;
-    if (Ability->IsChildOf<URogueBossFrostPursuitAbility>()) return 4;
+    if (Ability->IsChildOf<URogueBossFrostPursuitAbility>() || Ability->IsChildOf<URogueBossFrozenRevivalAbility>()) return 4;
     if (Ability->IsChildOf<URogueBossLastBloomAbility>()) return 5;
     if (Ability->IsChildOf<URogueBossDiamondReversalAbility>()) return 6;
     if (Ability->IsChildOf<URogueBossScarletRainAbility>()) return 7;
-    if (Ability->IsChildOf<URogueBossJudgmentRayAbility>()) return 8;
+    if (Ability->IsChildOf<URogueBossJudgmentRayAbility>() || Ability->IsChildOf<URogueBossSkyfirePillarAbility>()) return 8;
     return 0;
 }
 }
@@ -72,6 +72,10 @@ void ARogueBossCastSeal::ApplyState(const FRogueBossSkillState& State, UMaterial
         return;
     }
 
+    const auto* SkillRow=State.Skill.GetRow<FRogueBossSkillRow>(TEXT("Boss frozen presentation"));
+    // 冰封自身带冰晶和倒计时符阵，避免再叠一面通用立体圆盘遮住冰棺。
+    if (SkillRow && SkillRow->AbilityClass && SkillRow->AbilityClass->IsChildOf<URogueBossFrozenRevivalAbility>())
+    { HideSeal();return; }
     auto* Enemy = Cast<ARogueEnemy>(GetOwner());
     if (!Enemy) return;
     if (!SealMaterial)

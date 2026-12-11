@@ -1,4 +1,4 @@
-﻿#include "Player/RoguePlayerState.h"
+#include "Player/RoguePlayerState.h"
 #include "UI/RogueHUD.h"
 #include "UI/Widgets/RogueOwnedItemsWidget.h"
 #include "Combat/Weapons/RogueWeaponBase.h"
@@ -36,6 +36,7 @@ void ARoguePlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 
 	// 只复制给拥有者：别的玩家不需要看到你的待选卡牌。
 	// COND_OwnerOnly 既省带宽又避免"看到别人的选项"这种逻辑污染。
+	DOREPLIFETIME_CONDITION(ARoguePlayerState, CurrentDamagePerSecond, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(ARoguePlayerState, ProgressionSnapshot, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(ARoguePlayerState, bProgressionReady, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(ARoguePlayerState, bProgressionFailed, COND_OwnerOnly);
@@ -337,6 +338,9 @@ void ARoguePlayerState::Server_RequestUpgradeSelection_Implementation(int32 Upgr
 
 ARoguePlayerState::ARoguePlayerState()
 {
+    PrimaryActorTick.bCanEverTick=true;
+    PrimaryActorTick.bStartWithTickEnabled=true;
+    PrimaryActorTick.TickInterval=.1f;
 	// UE5.5 的 APlayerState 默认 NetUpdateFrequency 为 1Hz；本类提高调度频率，
 	// 服务于 ASC 属性及商店/升级镜像。金币、经验和等级当前在 Character 上复制。
 	// 频率为调度参数，不保证固定送达间隔，关键状态另调用 ForceNetUpdate 请求更新。

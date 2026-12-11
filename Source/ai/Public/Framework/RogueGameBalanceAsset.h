@@ -182,6 +182,11 @@ struct AI_API FRogueBossStatSettings
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (DisplayName = "生命", ToolTip = "基础值 + 当前波次 × 每波增加，然后乘阶段和类型倍率；首波也计算一次成长。"))
 	FRogueStatGrowth Health = {420.0f, 140.0f};
 
+    /** 终局走独立最终值，不受曲线、阶段或敌人类型的生命倍率影响。 */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="终局首领固定生命", ClampMin="1", ToolTip="第100波终局 Boss 的最终生命值；在成长曲线和类型倍率之后覆盖，所有怪物原型一致。"))
+    float FinalBossHealth = 4999999.f;
+
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (DisplayName = "移动速度", ToolTip = "单位为厘米/秒；基础值 + 当前波次 × 每波增加，再乘首领通用速度倍率和类型倍率。"))
 	FRogueStatGrowth Speed = {250.0f, 10.0f};
 

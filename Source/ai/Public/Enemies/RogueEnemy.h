@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CoreMinimal.h"
 #include "Enemies/Data/RogueEnemyArchetypes.h"
@@ -13,6 +13,7 @@
 #include "Shared/RogueTypes.h"
 #include "Audio/RogueAttackAudioSettings.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
+#include "AbilitySystem/RogueFatalDamageReceiver.h"
 #include "RogueEnemy.generated.h"
 
 class URogueBossSkillComponent;
@@ -37,12 +38,13 @@ class ARogueEnemyDefeatEffect;
  * 子蓝图负责模型和表现，也可覆写 BlueprintNativeEvent 钩子。
  */
 UCLASS(Blueprintable, BlueprintType)
-class AI_API ARogueEnemy : public ACharacter, public IAbilitySystemInterface
+class AI_API ARogueEnemy : public ACharacter, public IAbilitySystemInterface, public IRogueFatalDamageReceiver
 {
 	GENERATED_BODY()
 
 public:
 	ARogueEnemy();
+    virtual bool TryPreventFatalDamage() override;
     /** Boss 插槽独立于普通攻击；普通个体不授予、不调度这些技能。 */
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="敌人|组件",meta=(DisplayName="Boss技能插槽"))
     TObjectPtr<URogueBossSkillComponent> BossSkills;

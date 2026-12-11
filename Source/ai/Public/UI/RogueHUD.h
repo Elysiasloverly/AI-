@@ -142,6 +142,7 @@ private:
     void UnregisterPauseInput();
     bool HasBattleInputFocus() const;
     void DrawRemainingEnemyLocations();
+    void UpdateDamageStatistics();
     UPROPERTY(Transient) TObjectPtr<URogueKillFeedbackWidgetBase> KillFeedbackWidget;
     UPROPERTY(EditDefaultsOnly,Config,Category="UI|击杀反馈") FString KillFeedbackWidgetClassPath=TEXT("/Game/UMG/HUD/WBP_KillFeedback.WBP_KillFeedback_C");
     friend struct FRogueEnemyHealingTestAccess;

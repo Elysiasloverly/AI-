@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>Baka — Shrine Pass</title>
+<defs>
+  <pattern id="paper" width="83" height="59" patternUnits="userSpaceOnUse">
+    <path d="M12 14h4m41 5 6-1m12 20h3M32 48l5 1M3 36h2" fill="none" stroke="#554d47" stroke-width="1.1" opacity=".17"/>
+  </pattern>
+  <pattern id="cut" width="15" height="15" patternUnits="userSpaceOnUse">
+    <path d="M-5 15 15-5M10 20 20 10" fill="none" stroke="#f2e8d6" stroke-width="1.3" opacity=".26"/>
+  </pattern>
+  <g id="pine">
+    <path d="M-4 0 2-107l5 106zM2-96-35-54l22-5-43 37 36-6-49 28 68-13L61 1 25-24l26 5-37-35 17 3z"/>
+    <path d="M-28-26-8-30m20-21 12 13m-38 25 15-3" fill="none" stroke="#f2e8d6" stroke-width="1.3" opacity=".33"/>
+  </g>
+</defs>
+<path d="M0 0h1920v1080H0z" fill="#f4eddf"/>
+<circle cx="1450" cy="325" r="257" fill="#e9c6aa"/>
+<path d="M1198 352c96 9 136 3 254-3s182-16 251-8m-471 43c118-5 199-6 324-12l148-8m-457 59c141 3 247-22 411-19" fill="none" stroke="#f4eddf" stroke-width="5" stroke-linecap="round"/>
+<path d="M435 1080 547 894 602 778 650 660 794 582l94 13 166-129 75-14 119-140 57 60 94 30 46 68 86 40 85-33 94-87 98 72 112-18v626z" fill="#b9c9cb"/>
+<path d="m1019 488 110-36 119-140 57 60 94 30 46 68-89-40-125-16-53 21 23-39-68 68zm515 24 83-35 93-87 98 72-98-24-43 38-28-1z" fill="#e6e6dc"/>
+<path d="M995 514l88-22m55-5 84-52 48-6m441-17 59 21m-400 23 59 40" fill="none" stroke="#66879a" stroke-width="2" opacity=".7"/>
+<path d="M521 1080 600 905 648 832 771 760l66-32 121-14 128-100 94 29 120-19 100-38 95 43 129-10 136-114 160-35v610z" fill="#7d9caf"/>
+<path d="M1157 693c160 29 250-61 408-40m-115 41c89-37 198 11 320-80" fill="none" stroke="#d9ddd3" stroke-width="4" stroke-linecap="round"/>
+<path d="M631 1080 724 949 867 881l106-8 160-76 103 15 133-19 115-54 146 14 152-107 138-21v455z" fill="#45657e"/>
+<path d="M959 1080l115-36 144 2 156-92 141-32 128-77 108-6 100-111 69-35v387z" fill="#263e55"/>
+<path d="M1260 1080l114-126 141-32 128-77 108-6 100-111 69-35v387z" fill="url(#cut)" opacity=".5"/>
+<g fill="#263e55">
+  <use href="#pine" transform="translate(1862 746) scale(1.04)"/>
+  <use href="#pine" transform="translate(1906 783) scale(1.58)"/>
+  <use href="#pine" transform="translate(1832 796) scale(.68)"/>
+  <use href="#pine" transform="translate(1068 822) scale(.33)"/>
+  <use href="#pine" transform="translate(1112 810) scale(.48)"/>
+  <use href="#pine" transform="translate(1147 826) scale(.31)"/>
+</g>
+<g transform="translate(1637 683) scale(.61)" fill="#a44d46">
+  <path d="M-78-72q78 11 156-2l-5 10q-72 15-146 3zM-60-47h120v10H-60zM-38-65h10l-4 90h-12zm65 0h10l8 90H34zM-8-58h16v16H-8z"/>
+  <path d="M-51 25h22m45 0h36" stroke="#263e55" stroke-width="3"/>
+</g>
+<path d="M0 0h1920v1080H0z" fill="url(#paper)" opacity=".7"/>
+</svg>

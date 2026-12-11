@@ -118,7 +118,8 @@ bool FRogueGrowthCurveAssetTest::RunTest(const FString& Parameters)
         Asset->TryEvaluateGrowthCurve(TEXT("BossHealth"), static_cast<float>(Wave), BossHealth);
         const auto Boss = RogueGameModeRules::BuildBossProfile(Wave, ERogueEnemyType::Rifleman, Asset.Get());
         const auto* Type = Asset->FindEnemyBalanceRow(ERogueEnemyType::Rifleman);
-        TestTrue(TEXT("Boss uses curve once"), FMath::IsNearlyEqual(Boss.Health, BossHealth * (Type ? Type->BossHealthMultiplier : 1.0f), 0.02f));
+        const float ExpectedBossHealth = Wave == 100 ? Asset->BossStats.FinalBossHealth : BossHealth * (Type ? Type->BossHealthMultiplier : 1.0f);
+        TestTrue(TEXT("Boss uses curve once, with an absolute final-wave override"), FMath::IsNearlyEqual(Boss.Health, ExpectedBossHealth, 0.02f));
     }
     return true;
 }

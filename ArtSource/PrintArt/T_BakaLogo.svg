@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1774" height="887" viewBox="0 0 1200 600">
+<title>Baka!</title>
+<desc>Custom angular lettering with one frost emblem and a vermilion punctuation mark.</desc>
+<path fill="#d5e5e9" d="M36 421 1147 399l-9 12L41 457zM120 477l875-24-101 13z"/>
+<g fill="#18344b" stroke="#f4eddf" stroke-width="9" stroke-linejoin="round" paint-order="stroke fill" fill-rule="evenodd">
+  <path d="M179 184h156c61 0 87 22 84 59-3 30-23 47-52 58 37 10 56 30 52 62-6 49-53 77-125 77H127l12-31 21-6 51-179-34-12zm99 42-18 64h28c38 0 57-14 58-39 1-16-13-25-36-25zm-28 102-20 69h41c37 0 59-13 62-36 3-22-14-33-48-33z"/>
+  <path d="M548 281l6-17h58l-37 128 28 10-11 28-81 8 2-15c-17 13-37 20-64 20-39 0-59-24-55-63 6-64 47-113 98-113 22 0 41 6 56 14zm-33 37c-24 0-46 31-50 65-2 14 4 21 16 21 14 0 29-8 39-20l17-61c-7-4-14-5-22-5z"/>
+  <path d="M638 187l106-16-44 155 63-62h76l-8 25-22 5-53 45 27 55 25 10-10 26-80 7-31-65-15 13-13 46-70 6 62-215-23-12z"/>
+  <path d="M952 274l6-16h57l-34 124 24 9-10 29-78 9 1-13c-16 13-38 20-59 20-40 0-58-25-55-60 7-67 46-118 100-118 22 0 38 7 48 16zm-29 27c-23 0-46 32-49 65-2 14 4 22 16 22 13 0 28-8 39-20l16-60c-7-5-14-7-22-7z"/>
+</g>
+<path d="m1085 175 78 16-58 142-45-9zm-29 176 49 11-16 48-49-11z" fill="#a94b45" stroke="#f4eddf" stroke-width="9" stroke-linejoin="round" paint-order="stroke fill"/>
+<g transform="translate(110 235) rotate(15)">
+  <path d="M0-70 10-27 56-39 31-6 69 12 24 19 27 63 0 32-31 59-25 16-66 5-25-8-38-49-9-28z" fill="#6b9cad" stroke="#18344b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M0-33 7-9 30-5 14 8 17 29 0 17-18 28-14 7-29-5-6-10z" fill="#f4eddf"/>
+</g>
+<path d="M788 173h16m-8-8v16m228 40h18m-9-9v18" fill="none" stroke="#82a8b4" stroke-linecap="round" stroke-width="3"/>
+</svg>

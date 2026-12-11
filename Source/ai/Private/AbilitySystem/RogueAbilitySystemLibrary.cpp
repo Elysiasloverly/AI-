@@ -1,4 +1,5 @@
-﻿#include "AbilitySystem/RogueAbilitySystemLibrary.h"
+#include "Enemies/Components/RogueBossSkillComponent.h"
+#include "AbilitySystem/RogueAbilitySystemLibrary.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
@@ -9,10 +10,28 @@
 #include "GameFramework/Pawn.h"
 #include "GameplayEffect.h"
 #include "Player/RogueCharacter.h"
+#include "Player/RoguePerfectDodgeComponent.h"
 #include "Player/RoguePlayerState.h"
 #include "Enemies/RogueEnemy.h"
 #include "Framework/RogueGameMode.h"
 #include "Engine/World.h"
+
+namespace
+{
+ARoguePlayerState* ResolveDamagePlayer(AActor* Source)
+{
+    // 只认实际来源的所有权/Instigator，不按敌人的位置给附近玩家凭空记伤害。
+    for(int32 Depth=0;IsValid(Source) && Depth<8;++Depth)
+    {
+        if(auto* Player=Cast<ARogueCharacter>(Source))return Player->GetPlayerState<ARoguePlayerState>();
+        if(auto* State=Cast<ARoguePlayerState>(Source))return State;
+        if(Cast<ARogueEnemy>(Source))return nullptr;
+        if(auto* Player=Cast<ARogueCharacter>(Source->GetInstigator()))return Player->GetPlayerState<ARoguePlayerState>();
+        AActor* Parent=Source->GetOwner();if(Parent==Source)break;Source=Parent;
+    }
+    return nullptr;
+}
+}
 
 bool RogueAbilitySystem::ApplyDamageToTarget(AActor* SourceActor, AActor* TargetActor, float DamageAmount, FGameplayTag SourceTag, float* OutDamageDealt, uint8 HitVisualStyle)
 {
@@ -77,11 +96,16 @@ bool RogueAbilitySystem::ApplyDamageToTarget(AActor* SourceActor, AActor* Target
 	// GE 标签要求在 UE 5.5 可用 TargetTagRequirements 组件配置；这里保留显式业务检查。
 	if (TargetASC->HasMatchingGameplayTag(RogueGameplayTags::State_Dead)
 		|| TargetASC->HasMatchingGameplayTag(RogueGameplayTags::State_Downed)
-		|| TargetASC->HasMatchingGameplayTag(RogueGameplayTags::State_Invulnerable)
-		|| (TargetCharacter && TargetASC->HasMatchingGameplayTag(RogueGameplayTags::State_Dashing)))
+		|| TargetASC->HasMatchingGameplayTag(RogueGameplayTags::State_Invulnerable))
 	{
 		return false;
 	}
+
+    if (TargetCharacter && TargetASC->HasMatchingGameplayTag(RogueGameplayTags::State_Dashing))
+    {
+        if (TargetCharacter->PerfectDodgeFeedback) TargetCharacter->PerfectDodgeFeedback->TryPerfectDodge(SourceActor);
+        return false;
+    }
 
 	FGameplayEffectContextHandle Context = TargetASC->MakeEffectContext();
 	Context.AddSourceObject(SourceActor);
@@ -114,6 +138,8 @@ bool RogueAbilitySystem::ApplyDamageToTarget(AActor* SourceActor, AActor* Target
 		? TargetAttributes->GetHealth() + TargetAttributes->GetArmor()
 		: 0.0f;
 
+    auto* BossSkills=TargetEnemy && TargetEnemy->IsBoss()?TargetEnemy->BossSkills.Get():nullptr;
+    const bool HadFatalReaction=BossSkills && BossSkills->HasConsumedFatalReaction();
 	const bool bApplied = TargetASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get()).WasSuccessfullyApplied();
 	if (bApplied && TargetEnemy != nullptr && TargetEnemy->IsBoss() && TargetAttributes != nullptr && TargetAttributes->GetHealth() <= 0.0f)
 	{
@@ -122,11 +148,13 @@ bool RogueAbilitySystem::ApplyDamageToTarget(AActor* SourceActor, AActor* Target
 			*GetNameSafe(SourceActor), *SourceTag.ToString());
 	}
 
-	if (OutDamageDealt != nullptr && TargetAttributes != nullptr)
-	{
-		const float AfterTotal = TargetAttributes->GetHealth() + TargetAttributes->GetArmor();
-		*OutDamageDealt = bApplied ? FMath::Max(0.0f, BeforeTotal - AfterTotal) : 0.0f;
-	}
+    const float AfterTotal = TargetAttributes ? TargetAttributes->GetHealth()+TargetAttributes->GetArmor() : BeforeTotal;
+    // 冰封换血不是本次伤害的抵消：第一条血被打空时仍按原剩余血/甲记录秒伤与吸血。
+    const bool TriggeredFatalReaction=!HadFatalReaction && BossSkills && BossSkills->HasConsumedFatalReaction();
+    const float ActualDamage = bApplied ? (TriggeredFatalReaction?BeforeTotal:FMath::Max(0.f,BeforeTotal-AfterTotal)) : 0.f;
+    if(OutDamageDealt)*OutDamageDealt=ActualDamage;
+    if(TargetEnemy && ActualDamage>0)
+        if(auto* Player=ResolveDamagePlayer(SourceActor))Player->RecordOutgoingDamage(ActualDamage);
 
 	return bApplied;
 }
