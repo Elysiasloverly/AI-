@@ -1,0 +1,1109 @@
+{
+ "rate": 48000,
+ "clips": [
+  {
+   "key": "Projectile",
+   "label": "冰符 · 寒弹",
+   "name": "SFX_Ofuda_IceSpike_01",
+   "group": "Player",
+   "take": 1,
+   "duration": 0.31,
+   "peak": -6.86,
+   "rms": -24.44,
+   "sha256": "fac42252a3a0a709f5b5c8cffea7b750c4db4c3ad65e38aeb09a3effb334b0b6"
+  },
+  {
+   "key": "Projectile",
+   "label": "冰符 · 寒弹",
+   "name": "SFX_Ofuda_IceSpike_02",
+   "group": "Player",
+   "take": 2,
+   "duration": 0.31,
+   "peak": -6.78,
+   "rms": -24.27,
+   "sha256": "59fc4682ebb4aeca48a1ef65dff7ca523ac3cdb357cee672988ad504eedcdd73"
+  },
+  {
+   "key": "Projectile",
+   "label": "冰符 · 寒弹",
+   "name": "SFX_Ofuda_IceSpike_03",
+   "group": "Player",
+   "take": 3,
+   "duration": 0.31,
+   "peak": -7.72,
+   "rms": -24.43,
+   "sha256": "7fd66d705cf338d1b3cc79e99d1414d2121b0aa1ee57ed3bc54d07fe66653eca"
+  },
+  {
+   "key": "Talisman",
+   "label": "灵符 · 归心",
+   "name": "SFX_OfudaReturn_01",
+   "group": "Player",
+   "take": 1,
+   "duration": 0.49,
+   "peak": -8.77,
+   "rms": -27.11,
+   "sha256": "85915e86613827e5bea90c5d44ee52f743848e4b716b2944e5dd6d062301cda9"
+  },
+  {
+   "key": "Talisman",
+   "label": "灵符 · 归心",
+   "name": "SFX_OfudaReturn_02",
+   "group": "Player",
+   "take": 2,
+   "duration": 0.49,
+   "peak": -8.84,
+   "rms": -27.25,
+   "sha256": "56998d8036a952bead14c96d99b91ddd779b89fded5513f3e7524022d4467638"
+  },
+  {
+   "key": "Talisman",
+   "label": "灵符 · 归心",
+   "name": "SFX_OfudaReturn_03",
+   "group": "Player",
+   "take": 3,
+   "duration": 0.49,
+   "peak": -10.57,
+   "rms": -27.6,
+   "sha256": "9824a8972bbd8fa0d6a54566ecfc3f6051ee3a690cd8540396ed468af52447d0"
+  },
+  {
+   "key": "FrostBlade",
+   "label": "冰刀 · 霜月",
+   "name": "S_FrostMoonSlash_01",
+   "group": "Player",
+   "take": 1,
+   "duration": 0.68,
+   "peak": -6.86,
+   "rms": -22.79,
+   "sha256": "bc3ea45bc14a3126d33e7df751cdec4b19ab80c70b97cc0e7a4b5459457fd75b"
+  },
+  {
+   "key": "FrostBlade",
+   "label": "冰刀 · 霜月",
+   "name": "S_FrostMoonSlash_02",
+   "group": "Player",
+   "take": 2,
+   "duration": 0.68,
+   "peak": -7.66,
+   "rms": -23.07,
+   "sha256": "26f17dd94deedb614ae611fccf497fa2972444187a768c7a839d2ed5554b5e62"
+  },
+  {
+   "key": "FrostBlade",
+   "label": "冰刀 · 霜月",
+   "name": "S_FrostMoonSlash_03",
+   "group": "Player",
+   "take": 3,
+   "duration": 0.68,
+   "peak": -6.77,
+   "rms": -23.44,
+   "sha256": "fe2680aa3aaa9cf0795134e27a944f72100961e5cc6388e8096fc6015efcd97e"
+  },
+  {
+   "key": "Rocket",
+   "label": "冰焰 · 陨星",
+   "name": "SFX_Hakkero_Fireball_01",
+   "group": "Player",
+   "take": 1,
+   "duration": 0.55,
+   "peak": -8.19,
+   "rms": -24.5,
+   "sha256": "f15995ff25912a72fde1a22dd34a35fba824c8ecd2624ed577c8eed88b136da7"
+  },
+  {
+   "key": "Rocket",
+   "label": "冰焰 · 陨星",
+   "name": "SFX_Hakkero_Fireball_02",
+   "group": "Player",
+   "take": 2,
+   "duration": 0.55,
+   "peak": -8.31,
+   "rms": -24.46,
+   "sha256": "c7fcb7c01bf55702dcfc94ec688a99f7725d7cb0cc281f69b60242db776b7084"
+  },
+  {
+   "key": "Rocket",
+   "label": "冰焰 · 陨星",
+   "name": "SFX_Hakkero_Fireball_03",
+   "group": "Player",
+   "take": 3,
+   "duration": 0.55,
+   "peak": -9.41,
+   "rms": -24.56,
+   "sha256": "32cfe5416398c1b8876f7f89911d3eb75b6969c9e7adcbed5f1bb2a4a26ab4cb"
+  },
+  {
+   "key": "Mortar",
+   "label": "冰符 · 霜玉",
+   "name": "SFX_YinYang_IceMortar_01",
+   "group": "Player",
+   "take": 1,
+   "duration": 0.45,
+   "peak": -10.64,
+   "rms": -26.05,
+   "sha256": "98f3279642197bc78e9985258174c210beedbe2531739c68166c2de43026f683"
+  },
+  {
+   "key": "Mortar",
+   "label": "冰符 · 霜玉",
+   "name": "SFX_YinYang_IceMortar_02",
+   "group": "Player",
+   "take": 2,
+   "duration": 0.45,
+   "peak": -11.84,
+   "rms": -25.96,
+   "sha256": "91d0a96939e5ad5121a1cc65b28185679fdeda5566dfbda2d767872851d5abc8"
+  },
+  {
+   "key": "Mortar",
+   "label": "冰符 · 霜玉",
+   "name": "SFX_YinYang_IceMortar_03",
+   "group": "Player",
+   "take": 3,
+   "duration": 0.45,
+   "peak": -10.48,
+   "rms": -26.26,
+   "sha256": "25fd7755fd5e27dd86328ab0173e2caf9ed3b775f68c688c2dd371e102312141"
+  },
+  {
+   "key": "Laser",
+   "label": "星符 · 流光",
+   "name": "SFX_MasterSpark_Laser_01",
+   "group": "Player",
+   "take": 1,
+   "duration": 0.46,
+   "peak": -10.41,
+   "rms": -26.15,
+   "sha256": "006300f2e16c2115de6ae4644657efe6244d26e537b7b71a1dc886e08258bb60"
+  },
+  {
+   "key": "Laser",
+   "label": "星符 · 流光",
+   "name": "SFX_MasterSpark_Laser_02",
+   "group": "Player",
+   "take": 2,
+   "duration": 0.46,
+   "peak": -11.26,
+   "rms": -26.13,
+   "sha256": "388265ddeff81926bc351ca8e228e21a4e8a8e6c7dcfda41d3fb0d64b506238f"
+  },
+  {
+   "key": "Laser",
+   "label": "星符 · 流光",
+   "name": "SFX_MasterSpark_Laser_03",
+   "group": "Player",
+   "take": 3,
+   "duration": 0.46,
+   "peak": -8.4,
+   "rms": -26.43,
+   "sha256": "272f1248a4998b8209c8e566a3a35016424f90e486c86387fb17cec313124af1"
+  },
+  {
+   "key": "HellTower",
+   "label": "焰符 · 灼光",
+   "name": "SFX_Onbashira_FlameBeam_01",
+   "group": "Player",
+   "take": 1,
+   "duration": 0.39,
+   "peak": -12.21,
+   "rms": -27.51,
+   "sha256": "18a861e0d3d0f0f2e2f9c23bd5bfcf24ca447bcbe0142043fb7e88bdf0753127"
+  },
+  {
+   "key": "HellTower",
+   "label": "焰符 · 灼光",
+   "name": "SFX_Onbashira_FlameBeam_02",
+   "group": "Player",
+   "take": 2,
+   "duration": 0.39,
+   "peak": -11.63,
+   "rms": -26.67,
+   "sha256": "bcdd20a63bbf15373c20139749122e8d5c2629b9933bcb7e110509eceb386a39"
+  },
+  {
+   "key": "HellTower",
+   "label": "焰符 · 灼光",
+   "name": "SFX_Onbashira_FlameBeam_03",
+   "group": "Player",
+   "take": 3,
+   "duration": 0.39,
+   "peak": -11.01,
+   "rms": -26.65,
+   "sha256": "19a759af55e5a7bc6878c2e9552680361a42ef7286e2d6a275f2903ea951fdcb"
+  },
+  {
+   "key": "Enemy_Danmaku",
+   "label": "敌方 · 通用弹幕",
+   "name": "SFX_Enemy_Danmaku",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.225,
+   "peak": -11.36,
+   "rms": -28.26,
+   "sha256": "e40bb3ec24500b697513f6bdf1c19f601ba201000e621e6993499c0dc192019a"
+  },
+  {
+   "key": "Enemy_Assault",
+   "label": "敌方 · 突进",
+   "name": "SFX_Enemy_Assault_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.225,
+   "peak": -11.05,
+   "rms": -28.77,
+   "sha256": "404a166f67f78c395f177c8854229ae6a91c8e3ec5d0e5b090247e7d31a40341"
+  },
+  {
+   "key": "Enemy_Assault",
+   "label": "敌方 · 突进",
+   "name": "SFX_Enemy_Assault_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.225,
+   "peak": -10.7,
+   "rms": -28.45,
+   "sha256": "b2785dc6fb56ad3c4dfdd954ad0f6e792fc2a0fc5e59846e33a68387c3c1fb8c"
+  },
+  {
+   "key": "Enemy_Cannoneer",
+   "label": "敌方 · 重炮",
+   "name": "SFX_Enemy_Cannoneer_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.35,
+   "peak": -11.9,
+   "rms": -27.66,
+   "sha256": "74db26d6dbef4de5bf696e755e37e6ea890c8928d274c20673c9f43ea1b07e09"
+  },
+  {
+   "key": "Enemy_Cannoneer",
+   "label": "敌方 · 重炮",
+   "name": "SFX_Enemy_Cannoneer_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.35,
+   "peak": -13.94,
+   "rms": -28.04,
+   "sha256": "f25e7e54139582c585de2e63cdb73bcb1db68c0c41208b7f73db7e39302738a3"
+  },
+  {
+   "key": "Enemy_Juggernaut",
+   "label": "敌方 · 重装",
+   "name": "SFX_Enemy_Juggernaut_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.338,
+   "peak": -10.6,
+   "rms": -28.11,
+   "sha256": "ba69196c3147612768e15e2e84e004190d552a1e404e8ed4fe8315c86857bfdf"
+  },
+  {
+   "key": "Enemy_Juggernaut",
+   "label": "敌方 · 重装",
+   "name": "SFX_Enemy_Juggernaut_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.338,
+   "peak": -12.22,
+   "rms": -28.13,
+   "sha256": "2650a0a025679683049d0fe076e1a5289b54d79011e382080f3b100b8616ada0"
+  },
+  {
+   "key": "Enemy_Marksman",
+   "label": "敌方 · 精准射击",
+   "name": "SFX_Enemy_Marksman_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.273,
+   "peak": -13.1,
+   "rms": -28.84,
+   "sha256": "9a1c8ca221dcca8eeca45ba0a28a1345334a0f4baf7dead7400122fadcc3633d"
+  },
+  {
+   "key": "Enemy_Marksman",
+   "label": "敌方 · 精准射击",
+   "name": "SFX_Enemy_Marksman_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.273,
+   "peak": -12.74,
+   "rms": -28.67,
+   "sha256": "4b068efae89d17bf0ae1504790b559c752c07fdd14d2f6e4f9dae50348046fa9"
+  },
+  {
+   "key": "Enemy_Orbiter",
+   "label": "敌方 · 环绕",
+   "name": "SFX_Enemy_Orbiter_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.315,
+   "peak": -13.59,
+   "rms": -29.53,
+   "sha256": "d358f3ed538f91d34ba9d41b6a6388bff1ea448e8410fd4079139307bd47abfa"
+  },
+  {
+   "key": "Enemy_Orbiter",
+   "label": "敌方 · 环绕",
+   "name": "SFX_Enemy_Orbiter_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.315,
+   "peak": -13.11,
+   "rms": -29.47,
+   "sha256": "cc5c95791223450c312e29e5a744a708b5df5bf24f93d2707ce0d016baf2e239"
+  },
+  {
+   "key": "Enemy_Repeater",
+   "label": "敌方 · 连射",
+   "name": "SFX_Enemy_Repeater_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.153,
+   "peak": -12.69,
+   "rms": -27.28,
+   "sha256": "ccd416f226085e6f8c56c8cfde1c9ef47559797438fddbc699c8db399ce66070"
+  },
+  {
+   "key": "Enemy_Repeater",
+   "label": "敌方 · 连射",
+   "name": "SFX_Enemy_Repeater_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.153,
+   "peak": -12.82,
+   "rms": -27.28,
+   "sha256": "d3d6b39f5837860d2786af7f936b3c9fccaa90cf18b9c208be73eaf8bb88a257"
+  },
+  {
+   "key": "Enemy_Rifleman",
+   "label": "敌方 · 直射",
+   "name": "SFX_Enemy_Rifleman_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.21,
+   "peak": -13.22,
+   "rms": -28.37,
+   "sha256": "ce17988121eb21ea6dc9fd86e8055d8cb90f7019e5c90e36c8962c917f2a1a2e"
+  },
+  {
+   "key": "Enemy_Rifleman",
+   "label": "敌方 · 直射",
+   "name": "SFX_Enemy_Rifleman_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.21,
+   "peak": -13.09,
+   "rms": -28.14,
+   "sha256": "a3aedcc138db86943cd2aa411ef4dcfe7ed0f37745e00f15fe7b71ea844272fe"
+  },
+  {
+   "key": "Enemy_Ringcaster",
+   "label": "敌方 · 环形弹幕",
+   "name": "SFX_Enemy_Ringcaster_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.405,
+   "peak": -12.21,
+   "rms": -28.02,
+   "sha256": "767c79a54944f7e38ff5d675b07d92257ef93ab230d5e44efa7753b5d271cb3f"
+  },
+  {
+   "key": "Enemy_Ringcaster",
+   "label": "敌方 · 环形弹幕",
+   "name": "SFX_Enemy_Ringcaster_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.405,
+   "peak": -11.38,
+   "rms": -27.73,
+   "sha256": "a153468ec225eb6013c7dacb538123c6a42d3bee248b96ddc724e7fb73ea334b"
+  },
+  {
+   "key": "Enemy_Scatterer",
+   "label": "敌方 · 散射",
+   "name": "SFX_Enemy_Scatterer_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.26,
+   "peak": -13.86,
+   "rms": -29.03,
+   "sha256": "90679eb05a3210a120d8e26af6c1b67fd0dde8eab450c0a946d0f625d4176f16"
+  },
+  {
+   "key": "Enemy_Scatterer",
+   "label": "敌方 · 散射",
+   "name": "SFX_Enemy_Scatterer_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.26,
+   "peak": -12.19,
+   "rms": -28.63,
+   "sha256": "8deb9b8ba517fa706013abeffe16ba045ad9489c4b57cc118214a128c03a2a32"
+  },
+  {
+   "key": "Enemy_ShockPillar",
+   "label": "敌方 · 震荡柱",
+   "name": "SFX_Enemy_ShockPillar_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.385,
+   "peak": -11.86,
+   "rms": -28.33,
+   "sha256": "93bcdea3e9c3b64ab4296677dbf8b930ac3dbe0a61bb0c880885e19ad409ad07"
+  },
+  {
+   "key": "Enemy_ShockPillar",
+   "label": "敌方 · 震荡柱",
+   "name": "SFX_Enemy_ShockPillar_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.385,
+   "peak": -12.98,
+   "rms": -28.51,
+   "sha256": "5dc662f299de9d3c6ed11bb4673fb9b0634afc3810465db1131b71c89e184dda"
+  },
+  {
+   "key": "Enemy_Shotgunner",
+   "label": "敌方 · 近距散射",
+   "name": "SFX_Enemy_Shotgunner_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.267,
+   "peak": -11.33,
+   "rms": -29.5,
+   "sha256": "f3f5819a8c391ecdf1e25938e59ac5b09ec8dbfe1d60173856ebcb4b74ad663d"
+  },
+  {
+   "key": "Enemy_Shotgunner",
+   "label": "敌方 · 近距散射",
+   "name": "SFX_Enemy_Shotgunner_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.267,
+   "peak": -11.93,
+   "rms": -29.21,
+   "sha256": "0579cd164f1bee0dea91963aadd8d8c2d8a33e1685101df2ce09a73bf53d249d"
+  },
+  {
+   "key": "Enemy_Skirmisher",
+   "label": "敌方 · 游击",
+   "name": "SFX_Enemy_Skirmisher_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.21,
+   "peak": -11.22,
+   "rms": -27.95,
+   "sha256": "f21ba143bdc7a452fe2943fbb4e5d90c03a0a0b03269976177dc4b4b06b7c558"
+  },
+  {
+   "key": "Enemy_Skirmisher",
+   "label": "敌方 · 游击",
+   "name": "SFX_Enemy_Skirmisher_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.21,
+   "peak": -11.5,
+   "rms": -28.32,
+   "sha256": "e4a6efa631825825f676109082ab3d1bc5bd35a0cba7e7af9170f31c97624c97"
+  },
+  {
+   "key": "Enemy_Sniper",
+   "label": "敌方 · 狙击",
+   "name": "SFX_Enemy_Sniper_01",
+   "group": "Enemies",
+   "take": 1,
+   "duration": 0.31,
+   "peak": -11.69,
+   "rms": -27.91,
+   "sha256": "8e774233212fd3dc4baac18f34bad66ec45401a9a463d680dbb6ba2fda2a343e"
+  },
+  {
+   "key": "Enemy_Sniper",
+   "label": "敌方 · 狙击",
+   "name": "SFX_Enemy_Sniper_02",
+   "group": "Enemies",
+   "take": 2,
+   "duration": 0.31,
+   "peak": -12.39,
+   "rms": -27.85,
+   "sha256": "57c94bb5a6afc21401dd9e61cbc3099afb72385412acc8387f3f38c66416bce4"
+  },
+  {
+   "key": "UIHover",
+   "label": "界面 · 悬停",
+   "name": "SFX_UIHover",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.089,
+   "peak": -11.0,
+   "rms": -26.79,
+   "sha256": "796ee84ad1d6fa24e362d6b17186aa524c76f598e3ed3546d4b8b3246d7e880f"
+  },
+  {
+   "key": "UIConfirm",
+   "label": "界面 · 确认",
+   "name": "SFX_UIConfirm",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.193,
+   "peak": -11.69,
+   "rms": -26.2,
+   "sha256": "7e17c2bc559f7fdafb5dcc6cd43d144d79f25112b3335abd36222767db5f69b2"
+  },
+  {
+   "key": "Dash",
+   "label": "冲刺",
+   "name": "SFX_Dash",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.37,
+   "peak": -7.59,
+   "rms": -22.91,
+   "sha256": "fc830d8dd26c30aaae360208ff52bcf2357ca3aaf33407f4b82bbc0cc6cc0484"
+  },
+  {
+   "key": "Experience",
+   "label": "经验结晶",
+   "name": "SFX_Experience",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.157,
+   "peak": -12.66,
+   "rms": -26.74,
+   "sha256": "16dcf2e50b1fe93f42bf9a32e9c5d155074877776c502ddbd88fe25e231384a9"
+  },
+  {
+   "key": "Coin",
+   "label": "金币",
+   "name": "SFX_Coin",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.202,
+   "peak": -11.61,
+   "rms": -26.08,
+   "sha256": "7751de93a66855efe334f548cba840faa31c340a97877a4e8908904a03ef0ca0"
+  },
+  {
+   "key": "ShieldBreak",
+   "label": "护甲破裂",
+   "name": "SFX_ShieldBreak",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.509,
+   "peak": -7.75,
+   "rms": -24.54,
+   "sha256": "77f04d2e13a1d669c37c7b41caf97ebbb07baeb818881a98a7a03cc087d1c18c"
+  },
+  {
+   "key": "LevelUp",
+   "label": "升级",
+   "name": "SFX_LevelUp",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.988,
+   "peak": -9.34,
+   "rms": -23.07,
+   "sha256": "0c87dd7bf11b49dcf4e27ade3d012965592050de4208352254d0dade51e4cb5d"
+  },
+  {
+   "key": "Revive",
+   "label": "复活",
+   "name": "SFX_Revive",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 1.32,
+   "peak": -8.69,
+   "rms": -23.11,
+   "sha256": "a3edde60402ce60f2869958497924f5940a18f5b0de4467ffc5a7960ae1873d0"
+  },
+  {
+   "key": "Hurt",
+   "label": "生命受损",
+   "name": "SFX_Hurt",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.262,
+   "peak": -7.27,
+   "rms": -24.4,
+   "sha256": "5b2dc90012f70e515e7422acd8af8102f9c55cbbb2b7a15fc8e4d58beb61726f"
+  },
+  {
+   "key": "SpiritDefeat",
+   "label": "退治 · 普通",
+   "name": "SFX_SpiritDefeat",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 0.222,
+   "peak": -8.41,
+   "rms": -26.58,
+   "sha256": "4d4269d756d8d2dca2f21593d9c4b49b36c86ce24ed917725f037e8a659581c5"
+  },
+  {
+   "key": "BossSealResolve",
+   "label": "退治 · 首领",
+   "name": "SFX_BossSealResolve",
+   "group": "Feedback",
+   "take": 1,
+   "duration": 1.84,
+   "peak": -8.08,
+   "rms": -24.95,
+   "sha256": "35c893a8bd688e138d88b3ebacc2948079b6d1b6018aa58529382b7fb85eaa3a"
+  },
+  {
+   "key": "BossWarning",
+   "label": "术式预警",
+   "name": "SFX_Boss_BossWarning",
+   "group": "Boss",
+   "take": 1,
+   "duration": 0.694,
+   "peak": -11.42,
+   "rms": -26.02,
+   "sha256": "08a407db8dac830e5c87c1d97b7ce0246372e981968bbab2e6e8c6bfdc9cf4ae"
+  },
+  {
+   "key": "RollingBall",
+   "label": "滚动冰球",
+   "name": "SFX_Boss_RollingBall",
+   "group": "Boss",
+   "take": 1,
+   "duration": 0.783,
+   "peak": -9.58,
+   "rms": -24.11,
+   "sha256": "3640cbc8174235f85ae092fb897dd46e35209613a366ca2c03b8ed87aba36010"
+  },
+  {
+   "key": "Beam",
+   "label": "追踪光束",
+   "name": "SFX_Boss_Beam",
+   "group": "Boss",
+   "take": 1,
+   "duration": 0.88,
+   "peak": -7.18,
+   "rms": -23.99,
+   "sha256": "0f6ceb3d917c82f818f6b0e118cd4faab13ff99c8b736678a11dece7aa8d672d"
+  },
+  {
+   "key": "Meteor",
+   "label": "陨星落地",
+   "name": "SFX_Boss_Meteor",
+   "group": "Boss",
+   "take": 1,
+   "duration": 0.94,
+   "peak": -8.58,
+   "rms": -25.29,
+   "sha256": "50d39cf06c7f9ee60770118cf9e6cb913f6d31f555493ca50909fc64fead87df"
+  },
+  {
+   "key": "FlameWave",
+   "label": "烈焰波",
+   "name": "SFX_Boss_FlameWave",
+   "group": "Boss",
+   "take": 1,
+   "duration": 0.761,
+   "peak": -8.93,
+   "rms": -23.51,
+   "sha256": "1de3d6fb3b1c756c69c275f55536f5f9d7826b859577480867148222f965ccf8"
+  },
+  {
+   "key": "IceSpike",
+   "label": "追足冰棘",
+   "name": "SFX_Boss_IceSpike",
+   "group": "Boss",
+   "take": 1,
+   "duration": 0.606,
+   "peak": -10.15,
+   "rms": -26.52,
+   "sha256": "070e5f3e66d186a869a360bd00e2045eba773841eb6f51d445667edc5870f191"
+  },
+  {
+   "key": "HealAura",
+   "label": "治愈光环",
+   "name": "SFX_Boss_HealAura",
+   "group": "Boss",
+   "take": 1,
+   "duration": 1.15,
+   "peak": -5.97,
+   "rms": -22.01,
+   "sha256": "68a67839bce86c8abfcef8355081e1bbd492cd0994502be3c7e6199170066fa0"
+  },
+  {
+   "key": "GoldenWard",
+   "label": "金色结界",
+   "name": "SFX_Boss_GoldenWard",
+   "group": "Boss",
+   "take": 1,
+   "duration": 1.238,
+   "peak": -8.19,
+   "rms": -25.66,
+   "sha256": "00cb17dbfa2961df5c1754578165f07626bfe24df6259701200b1f8ea6d5923c"
+  },
+  {
+   "key": "SkyfirePillar",
+   "label": "天火降柱",
+   "name": "SFX_Boss_SkyfirePillar",
+   "group": "Boss",
+   "take": 1,
+   "duration": 1.053,
+   "peak": -7.37,
+   "rms": -23.47,
+   "sha256": "2f97239aca0bc6c4185a5945b0610672d59eecaf331800d5e53471852624f2d7"
+  },
+  {
+   "key": "CrossfireOrb",
+   "label": "交叉光球",
+   "name": "SFX_Boss_CrossfireOrb",
+   "group": "Boss",
+   "take": 1,
+   "duration": 0.584,
+   "peak": -8.55,
+   "rms": -26.1,
+   "sha256": "88c62bbcd3c0f014b316dcec2f9178a36d0dc96cc745c8d07c07644fbe029b65"
+  },
+  {
+   "key": "FrozenRevival",
+   "label": "冰封复苏",
+   "name": "SFX_Boss_FrozenRevival",
+   "group": "Boss",
+   "take": 1,
+   "duration": 1.347,
+   "peak": -7.18,
+   "rms": -23.92,
+   "sha256": "9d9cb5111a33a1df0aa1c4005fb477b9d8d6daf471293eef6787e02114002f65"
+  },
+  {
+   "key": "AstralCrown",
+   "label": "十六星坠 · 星仪蓄力",
+   "name": "SFX_Boss_AstralCrown",
+   "group": "Boss",
+   "take": 1,
+   "duration": 1.582,
+   "peak": -7.8,
+   "rms": -22.29,
+   "sha256": "b3896f5d917e161e07409adf0ea976df730dd6328685986cbbdd175d707a0afd"
+  },
+  {
+   "key": "AstralFall",
+   "label": "十六星坠 · 单星坠落",
+   "name": "SFX_Boss_AstralFall",
+   "group": "Boss",
+   "take": 1,
+   "duration": 0.437,
+   "peak": -11.5,
+   "rms": -26.65,
+   "sha256": "eab63fe0511fa9f6372d96e427bab916c76d3bc2cd44d7568b2d8616a1ef5f30"
+  },
+  {
+   "key": "VoidPrison",
+   "label": "虚空牢笼",
+   "name": "SFX_Boss_VoidPrison",
+   "group": "Boss",
+   "take": 1,
+   "duration": 1.103,
+   "peak": -8.39,
+   "rms": -26.12,
+   "sha256": "16301e9866d593e4d246227bee5df2337db978b5da8c4a8e24531fe68f447b88"
+  }
+ ],
+ "mixes": {
+  "Showcase": [
+   [
+    0.1,
+    "FrostBlade",
+    1
+   ],
+   [
+    0.96,
+    "FrostBlade",
+    2
+   ],
+   [
+    1.65,
+    "Talisman",
+    1
+   ],
+   [
+    2.33,
+    "Projectile",
+    1
+   ],
+   [
+    2.57,
+    "Projectile",
+    2
+   ],
+   [
+    2.81,
+    "Projectile",
+    3
+   ],
+   [
+    3.37,
+    "Laser",
+    1
+   ],
+   [
+    4.0,
+    "HellTower",
+    2
+   ],
+   [
+    4.57,
+    "Rocket",
+    1
+   ],
+   [
+    5.29,
+    "Mortar",
+    1
+   ],
+   [
+    6.06,
+    "Dash",
+    1
+   ],
+   [
+    6.6,
+    "Enemy_Assault",
+    1
+   ],
+   [
+    7.0,
+    "Enemy_Ringcaster",
+    2
+   ],
+   [
+    7.56,
+    "ShieldBreak",
+    1
+   ],
+   [
+    8.29,
+    "BossWarning",
+    1
+   ],
+   [
+    9.11,
+    "IceSpike",
+    1
+   ],
+   [
+    10.0,
+    "AstralCrown",
+    1
+   ],
+   [
+    11.46,
+    "AstralFall",
+    1
+   ],
+   [
+    11.76,
+    "AstralFall",
+    1
+   ],
+   [
+    12.06,
+    "AstralFall",
+    1
+   ],
+   [
+    12.49,
+    "SkyfirePillar",
+    1
+   ],
+   [
+    13.87,
+    "BossSealResolve",
+    1
+   ],
+   [
+    15.81,
+    "UIHover",
+    1
+   ],
+   [
+    16.01,
+    "UIConfirm",
+    1
+   ],
+   [
+    16.45,
+    "Experience",
+    1
+   ],
+   [
+    16.72,
+    "Coin",
+    1
+   ],
+   [
+    17.05,
+    "LevelUp",
+    1
+   ],
+   [
+    18.12,
+    "Revive",
+    1
+   ]
+  ],
+  "Battle": [
+   [
+    0.01,
+    "UIConfirm",
+    1
+   ],
+   [
+    0.18,
+    "Dash",
+    1
+   ],
+   [
+    0.38,
+    "Enemy_Cannoneer",
+    1
+   ],
+   [
+    0.51,
+    "Talisman",
+    3
+   ],
+   [
+    0.57,
+    "Projectile",
+    1
+   ],
+   [
+    0.72,
+    "Projectile",
+    2
+   ],
+   [
+    0.87,
+    "Projectile",
+    3
+   ],
+   [
+    1.04,
+    "Enemy_Ringcaster",
+    2
+   ],
+   [
+    1.09,
+    "FrostBlade",
+    1
+   ],
+   [
+    1.27,
+    "SpiritDefeat",
+    1
+   ],
+   [
+    1.52,
+    "Coin",
+    1
+   ],
+   [
+    1.59,
+    "Experience",
+    1
+   ],
+   [
+    1.84,
+    "Laser",
+    2
+   ],
+   [
+    2.05,
+    "Enemy_Orbiter",
+    1
+   ],
+   [
+    2.24,
+    "Rocket",
+    1
+   ],
+   [
+    2.42,
+    "BossWarning",
+    1
+   ],
+   [
+    2.47,
+    "Enemy_Scatterer",
+    2
+   ],
+   [
+    2.59,
+    "Dash",
+    1
+   ],
+   [
+    2.81,
+    "Mortar",
+    3
+   ],
+   [
+    3.04,
+    "IceSpike",
+    1
+   ],
+   [
+    3.29,
+    "FrostBlade",
+    3
+   ],
+   [
+    3.43,
+    "SpiritDefeat",
+    1
+   ],
+   [
+    3.7,
+    "AstralCrown",
+    1
+   ],
+   [
+    4.3,
+    "HellTower",
+    1
+   ],
+   [
+    4.6,
+    "Talisman",
+    1
+   ],
+   [
+    4.75,
+    "AstralFall",
+    1
+   ],
+   [
+    4.99,
+    "AstralFall",
+    1
+   ],
+   [
+    5.15,
+    "Dash",
+    1
+   ],
+   [
+    5.23,
+    "AstralFall",
+    1
+   ],
+   [
+    5.54,
+    "FrostBlade",
+    2
+   ],
+   [
+    5.77,
+    "BossSealResolve",
+    1
+   ]
+  ]
+ }
+}

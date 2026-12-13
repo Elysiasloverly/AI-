@@ -1,0 +1,74 @@
+﻿分类,音效,事件,变体,文件,时长（秒）,峰值 dBFS,均方根 dBFS
+Player,冰符 · 寒弹,Projectile,1,WAV/Player/SFX_Ofuda_IceSpike_01.wav,0.31,-6.86,-24.44
+Player,冰符 · 寒弹,Projectile,2,WAV/Player/SFX_Ofuda_IceSpike_02.wav,0.31,-6.78,-24.27
+Player,冰符 · 寒弹,Projectile,3,WAV/Player/SFX_Ofuda_IceSpike_03.wav,0.31,-7.72,-24.43
+Player,灵符 · 归心,Talisman,1,WAV/Player/SFX_OfudaReturn_01.wav,0.49,-8.77,-27.11
+Player,灵符 · 归心,Talisman,2,WAV/Player/SFX_OfudaReturn_02.wav,0.49,-8.84,-27.25
+Player,灵符 · 归心,Talisman,3,WAV/Player/SFX_OfudaReturn_03.wav,0.49,-10.57,-27.6
+Player,冰刀 · 霜月,FrostBlade,1,WAV/Player/S_FrostMoonSlash_01.wav,0.68,-6.86,-22.79
+Player,冰刀 · 霜月,FrostBlade,2,WAV/Player/S_FrostMoonSlash_02.wav,0.68,-7.66,-23.07
+Player,冰刀 · 霜月,FrostBlade,3,WAV/Player/S_FrostMoonSlash_03.wav,0.68,-6.77,-23.44
+Player,冰焰 · 陨星,Rocket,1,WAV/Player/SFX_Hakkero_Fireball_01.wav,0.55,-8.19,-24.5
+Player,冰焰 · 陨星,Rocket,2,WAV/Player/SFX_Hakkero_Fireball_02.wav,0.55,-8.31,-24.46
+Player,冰焰 · 陨星,Rocket,3,WAV/Player/SFX_Hakkero_Fireball_03.wav,0.55,-9.41,-24.56
+Player,冰符 · 霜玉,Mortar,1,WAV/Player/SFX_YinYang_IceMortar_01.wav,0.45,-10.64,-26.05
+Player,冰符 · 霜玉,Mortar,2,WAV/Player/SFX_YinYang_IceMortar_02.wav,0.45,-11.84,-25.96
+Player,冰符 · 霜玉,Mortar,3,WAV/Player/SFX_YinYang_IceMortar_03.wav,0.45,-10.48,-26.26
+Player,星符 · 流光,Laser,1,WAV/Player/SFX_MasterSpark_Laser_01.wav,0.46,-10.41,-26.15
+Player,星符 · 流光,Laser,2,WAV/Player/SFX_MasterSpark_Laser_02.wav,0.46,-11.26,-26.13
+Player,星符 · 流光,Laser,3,WAV/Player/SFX_MasterSpark_Laser_03.wav,0.46,-8.4,-26.43
+Player,焰符 · 灼光,HellTower,1,WAV/Player/SFX_Onbashira_FlameBeam_01.wav,0.39,-12.21,-27.51
+Player,焰符 · 灼光,HellTower,2,WAV/Player/SFX_Onbashira_FlameBeam_02.wav,0.39,-11.63,-26.67
+Player,焰符 · 灼光,HellTower,3,WAV/Player/SFX_Onbashira_FlameBeam_03.wav,0.39,-11.01,-26.65
+Enemies,敌方 · 通用弹幕,Enemy_Danmaku,1,WAV/Enemies/SFX_Enemy_Danmaku.wav,0.225,-11.36,-28.26
+Enemies,敌方 · 突进,Enemy_Assault,1,WAV/Enemies/SFX_Enemy_Assault_01.wav,0.225,-11.05,-28.77
+Enemies,敌方 · 突进,Enemy_Assault,2,WAV/Enemies/SFX_Enemy_Assault_02.wav,0.225,-10.7,-28.45
+Enemies,敌方 · 重炮,Enemy_Cannoneer,1,WAV/Enemies/SFX_Enemy_Cannoneer_01.wav,0.35,-11.9,-27.66
+Enemies,敌方 · 重炮,Enemy_Cannoneer,2,WAV/Enemies/SFX_Enemy_Cannoneer_02.wav,0.35,-13.94,-28.04
+Enemies,敌方 · 重装,Enemy_Juggernaut,1,WAV/Enemies/SFX_Enemy_Juggernaut_01.wav,0.338,-10.6,-28.11
+Enemies,敌方 · 重装,Enemy_Juggernaut,2,WAV/Enemies/SFX_Enemy_Juggernaut_02.wav,0.338,-12.22,-28.13
+Enemies,敌方 · 精准射击,Enemy_Marksman,1,WAV/Enemies/SFX_Enemy_Marksman_01.wav,0.273,-13.1,-28.84
+Enemies,敌方 · 精准射击,Enemy_Marksman,2,WAV/Enemies/SFX_Enemy_Marksman_02.wav,0.273,-12.74,-28.67
+Enemies,敌方 · 环绕,Enemy_Orbiter,1,WAV/Enemies/SFX_Enemy_Orbiter_01.wav,0.315,-13.59,-29.53
+Enemies,敌方 · 环绕,Enemy_Orbiter,2,WAV/Enemies/SFX_Enemy_Orbiter_02.wav,0.315,-13.11,-29.47
+Enemies,敌方 · 连射,Enemy_Repeater,1,WAV/Enemies/SFX_Enemy_Repeater_01.wav,0.153,-12.69,-27.28
+Enemies,敌方 · 连射,Enemy_Repeater,2,WAV/Enemies/SFX_Enemy_Repeater_02.wav,0.153,-12.82,-27.28
+Enemies,敌方 · 直射,Enemy_Rifleman,1,WAV/Enemies/SFX_Enemy_Rifleman_01.wav,0.21,-13.22,-28.37
+Enemies,敌方 · 直射,Enemy_Rifleman,2,WAV/Enemies/SFX_Enemy_Rifleman_02.wav,0.21,-13.09,-28.14
+Enemies,敌方 · 环形弹幕,Enemy_Ringcaster,1,WAV/Enemies/SFX_Enemy_Ringcaster_01.wav,0.405,-12.21,-28.02
+Enemies,敌方 · 环形弹幕,Enemy_Ringcaster,2,WAV/Enemies/SFX_Enemy_Ringcaster_02.wav,0.405,-11.38,-27.73
+Enemies,敌方 · 散射,Enemy_Scatterer,1,WAV/Enemies/SFX_Enemy_Scatterer_01.wav,0.26,-13.86,-29.03
+Enemies,敌方 · 散射,Enemy_Scatterer,2,WAV/Enemies/SFX_Enemy_Scatterer_02.wav,0.26,-12.19,-28.63
+Enemies,敌方 · 震荡柱,Enemy_ShockPillar,1,WAV/Enemies/SFX_Enemy_ShockPillar_01.wav,0.385,-11.86,-28.33
+Enemies,敌方 · 震荡柱,Enemy_ShockPillar,2,WAV/Enemies/SFX_Enemy_ShockPillar_02.wav,0.385,-12.98,-28.51
+Enemies,敌方 · 近距散射,Enemy_Shotgunner,1,WAV/Enemies/SFX_Enemy_Shotgunner_01.wav,0.267,-11.33,-29.5
+Enemies,敌方 · 近距散射,Enemy_Shotgunner,2,WAV/Enemies/SFX_Enemy_Shotgunner_02.wav,0.267,-11.93,-29.21
+Enemies,敌方 · 游击,Enemy_Skirmisher,1,WAV/Enemies/SFX_Enemy_Skirmisher_01.wav,0.21,-11.22,-27.95
+Enemies,敌方 · 游击,Enemy_Skirmisher,2,WAV/Enemies/SFX_Enemy_Skirmisher_02.wav,0.21,-11.5,-28.32
+Enemies,敌方 · 狙击,Enemy_Sniper,1,WAV/Enemies/SFX_Enemy_Sniper_01.wav,0.31,-11.69,-27.91
+Enemies,敌方 · 狙击,Enemy_Sniper,2,WAV/Enemies/SFX_Enemy_Sniper_02.wav,0.31,-12.39,-27.85
+Feedback,界面 · 悬停,UIHover,1,WAV/Feedback/SFX_UIHover.wav,0.089,-11.0,-26.79
+Feedback,界面 · 确认,UIConfirm,1,WAV/Feedback/SFX_UIConfirm.wav,0.193,-11.69,-26.2
+Feedback,冲刺,Dash,1,WAV/Feedback/SFX_Dash.wav,0.37,-7.59,-22.91
+Feedback,经验结晶,Experience,1,WAV/Feedback/SFX_Experience.wav,0.157,-12.66,-26.74
+Feedback,金币,Coin,1,WAV/Feedback/SFX_Coin.wav,0.202,-11.61,-26.08
+Feedback,护甲破裂,ShieldBreak,1,WAV/Feedback/SFX_ShieldBreak.wav,0.509,-7.75,-24.54
+Feedback,升级,LevelUp,1,WAV/Feedback/SFX_LevelUp.wav,0.988,-9.34,-23.07
+Feedback,复活,Revive,1,WAV/Feedback/SFX_Revive.wav,1.32,-8.69,-23.11
+Feedback,生命受损,Hurt,1,WAV/Feedback/SFX_Hurt.wav,0.262,-7.27,-24.4
+Feedback,退治 · 普通,SpiritDefeat,1,WAV/Feedback/SFX_SpiritDefeat.wav,0.222,-8.41,-26.58
+Feedback,退治 · 首领,BossSealResolve,1,WAV/Feedback/SFX_BossSealResolve.wav,1.84,-8.08,-24.95
+Boss,术式预警,BossWarning,1,WAV/Boss/SFX_Boss_BossWarning.wav,0.694,-11.42,-26.02
+Boss,滚动冰球,RollingBall,1,WAV/Boss/SFX_Boss_RollingBall.wav,0.783,-9.58,-24.11
+Boss,追踪光束,Beam,1,WAV/Boss/SFX_Boss_Beam.wav,0.88,-7.18,-23.99
+Boss,陨星落地,Meteor,1,WAV/Boss/SFX_Boss_Meteor.wav,0.94,-8.58,-25.29
+Boss,烈焰波,FlameWave,1,WAV/Boss/SFX_Boss_FlameWave.wav,0.761,-8.93,-23.51
+Boss,追足冰棘,IceSpike,1,WAV/Boss/SFX_Boss_IceSpike.wav,0.606,-10.15,-26.52
+Boss,治愈光环,HealAura,1,WAV/Boss/SFX_Boss_HealAura.wav,1.15,-5.97,-22.01
+Boss,金色结界,GoldenWard,1,WAV/Boss/SFX_Boss_GoldenWard.wav,1.238,-8.19,-25.66
+Boss,天火降柱,SkyfirePillar,1,WAV/Boss/SFX_Boss_SkyfirePillar.wav,1.053,-7.37,-23.47
+Boss,交叉光球,CrossfireOrb,1,WAV/Boss/SFX_Boss_CrossfireOrb.wav,0.584,-8.55,-26.1
+Boss,冰封复苏,FrozenRevival,1,WAV/Boss/SFX_Boss_FrozenRevival.wav,1.347,-7.18,-23.92
+Boss,十六星坠 · 星仪蓄力,AstralCrown,1,WAV/Boss/SFX_Boss_AstralCrown.wav,1.582,-7.8,-22.29
+Boss,十六星坠 · 单星坠落,AstralFall,1,WAV/Boss/SFX_Boss_AstralFall.wav,0.437,-11.5,-26.65
+Boss,虚空牢笼,VoidPrison,1,WAV/Boss/SFX_Boss_VoidPrison.wav,1.103,-8.39,-26.12
