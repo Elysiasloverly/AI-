@@ -112,6 +112,22 @@ void ARogueMortarProjectile::ActivatePooledMortar(
 	const float IndicatorScaleXY = FMath::Max(0.45f, InExplosionRadius / LandingIndicatorScaleDivisor);
 	IndicatorBaseScale = FVector(IndicatorScaleXY, IndicatorScaleXY, 0.10f);
 
+    if (LandingStroke.IsConfigured() && GetNetMode() != NM_DedicatedServer)
+    {
+        FHitResult Ground;
+        const FVector Lift = FVector::UpVector * 60.;
+        const FCollisionQueryParams Query(SCENE_QUERY_STAT(SpellLanding), false, this);
+        if (GetWorld()->LineTraceSingleByObjectType(Ground, InTargetLocation + Lift, InTargetLocation - Lift * 30.,
+            FCollisionObjectQueryParams(ECC_WorldStatic), Query))
+        {
+            const FVector Normal = Ground.ImpactNormal;
+            LandingStroke.Draw(*GetRootComponent(), Ground.ImpactPoint + Normal * 5.,
+                FRotationMatrix::MakeFromZ(Normal).Rotator(), FVector2D(InExplosionRadius * 2.),
+                FLinearColor(FlightTime, InExplosionRadius, 0.f, 0.f), true, true);
+            if (LandingIndicatorMesh) LandingIndicatorMesh->SetHiddenInGame(true);
+            return;
+        }
+    }
 	if (LandingIndicatorMesh != nullptr)
 	{
 		LandingIndicatorMesh->SetWorldLocation(TargetLocation);
@@ -123,6 +139,7 @@ void ARogueMortarProjectile::ActivatePooledMortar(
 
 void ARogueMortarProjectile::DeactivateToPool()
 {
+    LandingStroke.Hide();
 	bMortarProjectileActive = false;
 	IndicatorPulseTime = 0.0f;
 

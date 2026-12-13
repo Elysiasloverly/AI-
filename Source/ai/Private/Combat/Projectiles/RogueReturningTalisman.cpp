@@ -258,6 +258,17 @@ void ARogueReturningTalisman::UpdatePresentation(float DeltaSeconds)
         VisualRoot->SetWorldRotation(Direction.Rotation().Quaternion()*FlightRotationOffset.Quaternion());
     }
     VisualRoot->SetRelativeScale3D(FVector(Phase==ERogueTalismanPhase::Orbiting?FMath::Max(.05f,OrbitSizeMultiplier):1.f));
+    if (SpellStroke.IsConfigured() && bEnableTrail && Phase != ERogueTalismanPhase::Orbiting)
+    {
+        const FVector Axis = DisplayMovement.IsNearlyZero() ? GetActorForwardVector() : DisplayMovement.GetSafeNormal();
+        const bool bHome = Phase == ERogueTalismanPhase::Returning;
+        SpellStroke.Draw(*VisualRoot, DisplayLocation - Axis * (.33 * SpellStroke.Size.X),
+            FRogueNiagaraStroke::AlongView(*VisualRoot, Axis), SpellStroke.Size,
+            FLinearColor(bHome ? ReturnSpeed : FlightSpeed, bHome ? 1.f : 0.f, SpellStroke.Size.X, SpellStroke.Size.Y),
+            false, LastVisualPhase != Phase);
+    }
+    else SpellStroke.Hide();
+    // A fine ribbon records the real turn while the two silk strands follow the leading charm.
     if (LastVisualPhase != Phase && TrailVisual->GetAsset())
     {
         if (Phase == ERogueTalismanPhase::Orbiting)
@@ -266,7 +277,7 @@ void ARogueReturningTalisman::UpdatePresentation(float DeltaSeconds)
         }
         else if (LastVisualPhase == ERogueTalismanPhase::Orbiting && bEnableTrail)
         {
-            TrailVisual->SetVariableFloat(TEXT("User.Width"), FMath::Max(.2f, TrailWidth));
+            TrailVisual->SetVariableFloat(TEXT("User.Width"), FMath::Max(.2f, TrailWidth * (SpellStroke.IsConfigured() ? .34f : 1.f)));
             TrailVisual->SetVariableFloat(TEXT("User.Duration"), FMath::Clamp(TrailLifetime, .03f, 1.f));
             TrailVisual->Activate(true);
         }

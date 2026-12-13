@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Combat/Visuals/RogueNiagaraStroke.h"
 #include "RogueCombatAccentEffect.generated.h"
 
 class ARogueCombatAccentEffect;
@@ -54,6 +55,8 @@ public:
     void Activate(const FRogueCombatAccentSettings& Settings,const FVector& Location,const FVector& Direction,bool bImpact);
     void Deactivate();
     bool IsAvailableInPool() const { return bAvailable; }
+    UPROPERTY(EditDefaultsOnly, Category="特效", meta=(DisplayName="笔触特效"))
+    FRogueNiagaraStroke AccentStroke;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效") TObjectPtr<UNiagaraSystem> NiagaraOverride;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效|节奏",meta=(DisplayName="运动节奏")) ERogueAccentMotionProfile MotionProfile=ERogueAccentMotionProfile::Legacy;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="特效|节奏",meta=(DisplayName="亮核尺寸",ClampMin=".2",ClampMax="3")) float CoreSizeMultiplier=1;

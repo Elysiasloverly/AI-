@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "Combat/Weapons/RogueWeaponCombatSettings.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
+#include "Combat/Visuals/RogueNiagaraStroke.h"
 #include "RogueFrostBlade.generated.h"
 class ARogueCharacter;
 class ARogueEnemy;
@@ -53,6 +54,9 @@ public:
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="外观|待命",meta=(DisplayName="漂浮频率",Units="Hz")) float HoverFrequency=1.2f;
     UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="外观|开火",meta=(DisplayName="出刀特效")) FRogueCombatAccentSettings FireAccent;
 private:
+    UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="攻击笔触"))
+    FRogueNiagaraStroke SpellStroke;
+
     UPROPERTY(Replicated) FRogueFrostBladeCombatSettings Combat;
     UPROPERTY(Replicated) float BladeScale=1;
     UPROPERTY(ReplicatedUsing=OnRep_State) FRogueFrostBladeState State;

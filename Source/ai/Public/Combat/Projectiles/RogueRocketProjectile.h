@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Combat/Weapons/RogueWeaponCombatSettings.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
+#include "Combat/Visuals/RogueNiagaraStroke.h"
 #include "RogueRocketProjectile.generated.h"
 
 class UProjectileMovementComponent;
@@ -51,6 +52,10 @@ protected:
 	TObjectPtr<UProjectileMovementComponent> ProjectileMovement;
 
 private:
+    UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="攻击笔触"))
+    FRogueNiagaraStroke SpellStroke;
+    void RefreshFlightArt();
+
 	UFUNCTION()
 	void HandleOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 

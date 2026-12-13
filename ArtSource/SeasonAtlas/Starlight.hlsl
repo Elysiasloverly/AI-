@@ -1,0 +1,28 @@
+// Instant constellation. Fixed centimetre margins keep both stars centred on real endpoints.
+float L=EffectState.x,W=EffectState.z;
+float2 v=p*float2(L+W,W)*.5;
+float h=clamp(max(fwidth(v.x),fwidth(v.y))*.72,.55,4.5);
+float k=saturate(t/max(.01,EffectState.y));
+float on=1.-smoothstep(.52,1.,k);
+float s=saturate(v.x/max(L,1.)+.5);
+float y=v.y, span=sin(s*3.14159), wave=span*sin(13.*s-4.*k+EffectState.w);
+float rail=B.pen(abs(y)-abs(wave)*33.,2.15,h)+B.pen(y-wave*43.,1.52,h);
+float core=B.pen(y,2.2+5.*on,h);
+float dust=exp2(-abs(y)*.092);
+float2 ends=float2(abs(v.x)-L*.5,y);
+float rad=length(ends);
+float2 b=B.turn(ends,.35+k*.6);
+float star=B.star(b*float2(.82,1.1),62.-19.*k,h);
+float diamond=B.pen(abs(b.x)+abs(b.y)-35.-k*24.,1.8,h);
+float ring=B.pen(rad-21.-43.*k,1.34,h)*smoothstep(-.5,.2,sin(atan2(b.y,b.x+.01)*4.));
+float facets=B.star(float2((frac(s*4.+.5)-.5)*L*.25,y-wave*22.),10.,h)*span;
+float gate=1.-smoothstep(-1.,2.,ends.x);
+float train=frac(s*3.+.5-.68*k)-.5;
+float2 crystal=float2(train*L*.33,y-wave*22.);
+float gem=B.pen(abs(crystal.x)*.56+abs(crystal.y)-14.,1.9,h)*span;
+float gleam=B.star(crystal,15.,h)*span;
+float mist=B.pen(y+wave*12.,13.*span,h);
+C=ink+float3(.53,.26,2.97)*dust+float3(.94,.235,2.14)*mist+float3(.045,2.46,4.3)*rail+snow*(star+gleam+core*.69)+gilt*(diamond+gem+ring);
+A=saturate((rail+core+gem+gleam+mist*.51+dust*.71)*gate+star+diamond+ring+exp2(-rad*.051));
+OutColor=C;
+return A*(.2+.8*on)*(1.-person*.78);

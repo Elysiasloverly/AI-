@@ -4,10 +4,12 @@
 #include "GameFramework/Actor.h"
 #include "Combat/Weapons/RogueWeaponCombatSettings.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
+#include "Combat/Visuals/RogueNiagaraStroke.h"
 #include "RogueOrbitingBlade.generated.h"
 
 class USphereComponent;
 class UStaticMeshComponent;
+class UStaticMesh;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 
@@ -86,6 +88,13 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+    UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="攻击笔触"))
+    FRogueNiagaraStroke SpellStroke;
+
+	/** 复用蓝图的外观组件作为 Niagara 网格源，独立于下层的轨迹画布。 */
+	UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="银月立体外观"))
+	TObjectPtr<UStaticMesh> MoonRelic;
+
 	/** 贴身持续伤害：遍历当前重叠的敌人，按 HitCooldown 节流结算。
 	 *  取代原来的 OnComponentBeginOverlap 方案（那个只在"进入"那一帧触发一次）。 */
 	void ApplyContactDamage();

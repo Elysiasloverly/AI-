@@ -58,12 +58,15 @@ void ARogueProjectile::BeginPlay()
 
 	// 只允许命中球参与查询；蓝图追加的网格/特效组件不参与物理和碰撞。
 	RogueCombatCollision::DisableNonHitCollision(this, Collision);
-	if (FlightTrail->GetAsset())
+	if (FlightTrail->GetAsset() || FlightStroke.IsConfigured())
 	{
 		for (UStaticMeshComponent* Mesh : TInlineComponentArray<UStaticMeshComponent*>(this))
 		{
-			// The asset still owns its projectile body and lights.
-			if (Mesh->GetFName() == TEXT("TrailMesh")) Mesh->SetHiddenInGame(true);
+			// Only the authored stroke includes a new body. Preserve the blueprint's lights and scales.
+			if (Mesh->GetFName() == TEXT("TrailMesh") || (FlightStroke.IsConfigured() && Mesh->GetFName() == TEXT("Mesh")))
+			{
+				Mesh->SetHiddenInGame(true);
+			}
 		}
 	}
 	DeactivateToPool();
@@ -89,11 +92,20 @@ void ARogueProjectile::ActivatePooledProjectile(AActor* InOwner, APawn* InInstig
 	// 贴脸发射可能在开启碰撞时已经命中并回池，不能再启动移动组件。
 	if (bPoolAvailable) { return; }
 	Collision->ClearMoveIgnoreActors();
-	if (GetNetMode() != NM_DedicatedServer && FlightTrail->GetAsset())
+	if (GetNetMode() != NM_DedicatedServer && (FlightStroke.IsConfigured() || FlightTrail->GetAsset()))
 	{
-		FlightTrail->SetRelativeLocation(VisualConfig.TrailOffset);
-		FlightTrail->SetVariableFloat(TEXT("User.Width"), 7.f);
-		FlightTrail->SetVariableFloat(TEXT("User.Duration"), .14f);
+		if (FlightStroke.IsConfigured())
+		{
+			// The head sits at 84% of the canvas. Keep its centre on the real collision sphere.
+			FlightTrail->SetWorldLocation(SpawnLocation - TravelDirection * (.34 * FlightStroke.Size.X));
+			FlightStroke.Bind(*FlightTrail, TravelDirection, Speed, RemainingLifetime);
+		}
+		else
+		{
+			FlightTrail->SetRelativeLocation(VisualConfig.TrailOffset);
+			FlightTrail->SetVariableFloat(TEXT("User.Width"), 7.f);
+			FlightTrail->SetVariableFloat(TEXT("User.Duration"), .14f);
+		}
 		FlightTrail->Activate(true);
 	}
 

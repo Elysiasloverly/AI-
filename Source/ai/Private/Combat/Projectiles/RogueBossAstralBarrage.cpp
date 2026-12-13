@@ -201,7 +201,7 @@ void ARogueBossAstralBarrage::PlayImpact(const FRogueAstralStrike& Strike, int32
     Burst->SetVariableVec2(TEXT("User.CoreSize"), FVector2D(Radius * .7f));
     Burst->SetVariableVec2(TEXT("User.RingSize"), FVector2D(Radius * 2.f));
     Burst->SetVariableVec2(TEXT("User.ShardSize"), FVector2D(12.f, 37.f));
-    Burst->SetVariableInt(TEXT("User.ShardCount"), bFinal ? 35 : 17);
+    Burst->SetVariableInt(TEXT("User.ShardCount"), bFinal ? 48 : 21);
     Burst->SetVariableFloat(TEXT("User.Duration"), .57f);
     Burst->Activate(true);
     URogueCombatCameraModifier::PlayLocal(GetWorld(), Strike.Ground, bFinal ? .58f : .17f);
@@ -218,15 +218,17 @@ void ARogueBossAstralBarrage::UpdatePresentation(float Now)
         Crown = AddVisual(CrownSystem);
         if (Crown)
         {
-            Crown->SetVariableVec2(TEXT("User.PlaneSize"), FVector2D(OrbitRadius * 2.5f));
+            Crown->SetVariableVec2(TEXT("User.PlaneSize"), FVector2D(OrbitRadius * (State.OrbCount > 16 ? 5.24f : 3.76f)));
             Crown->SetWorldLocation(CrownOrigin());
             Crown->Activate(true);
         }
     }
     const float Age = Now - State.StartedAt;
+    const int32 Tiers = FMath::DivideAndRoundUp(int32(State.OrbCount), 16);
+    const FVector OrbitCenter = CrownOrigin();
     if (Crown)
     {
-        Crown->SetWorldLocationAndRotation(CrownOrigin(), FRotator(0, -Age * 29.f, 0));
+        Crown->SetWorldLocationAndRotation(OrbitCenter + FVector(0, 0, 128.f), FRotator(0, -Age * 29.f, 0));
         if (State.Strikes.Num() == State.OrbCount && Now >= State.Strikes.Last().LaunchAt && Crown->IsActive()) Crown->DeactivateImmediate();
     }
 
@@ -250,16 +252,29 @@ void ARogueBossAstralBarrage::UpdatePresentation(float Now)
 
         const bool bInFlight = Strike && Now >= Strike->LaunchAt;
         FVector Location = OrbitLocation(Index, Now);
+        // Keep the authoritative launch point and ground strike unchanged.
+        // Split dense casts across elevated orbits and blend back during flight.
+        const float Tier = Tiers > 1 ? float(Index % Tiers) / (Tiers - 1) : 0.f;
+        const float Form = FMath::SmoothStep(OrbBirthAge(Index), OrbBirthAge(Index) + State.FormationSeconds * .20f, Age);
+        const float Clock = bInFlight ? Strike->LaunchAt : Now;
+        const float Azimuth = FMath::DegreesToRadians(Index * (360.f / State.OrbCount)
+            + (Clock - State.StartedAt) * OrbitDegreesPerSecond);
+        const FVector Offset = FVector(FMath::Cos(Azimuth), FMath::Sin(Azimuth), 0) * (96.f + 335.f * Tier)
+            + FVector(0, 0, 102.f + 265.f * Tier + 60.f * FMath::Sin(3.f * Azimuth));
+        Location += Offset * Form;
         if (bInFlight)
         {
             const float T = FMath::Clamp((Now - Strike->LaunchAt) / (Strike->ImpactAt - Strike->LaunchAt), 0.f, 1.f);
             Location = FMath::Lerp(FVector(Strike->Departure), FVector(Strike->Ground), T);
             Location.Z += 285.f * FMath::Sin(T * UE_PI);
+            Location += Offset * (1.f - FMath::SmoothStep(0.f, .84f, T));
         }
         if (!Orbs[Index]) Orbs[Index] = AddVisual(OrbSystem);
         if (Orbs[Index])
         {
             Orbs[Index]->SetWorldLocation(Location);
+            const float OrbSize = bInFlight ? 1.85f : 1.38f + .13f * FMath::Cos(Age * 4.f + Index);
+            Orbs[Index]->SetWorldScale3D(FVector(OrbSize));
             if (!Orbs[Index]->IsActive()) Orbs[Index]->Activate(true);
         }
         if (bInFlight && !Trails[Index]) Trails[Index] = AddVisual(TrailSystem);
@@ -268,7 +283,7 @@ void ARogueBossAstralBarrage::UpdatePresentation(float Now)
             Trails[Index]->SetWorldLocation(Location);
             if (!Trails[Index]->IsActive())
             {
-                Trails[Index]->SetVariableFloat(TEXT("User.Width"), 138.f);
+                Trails[Index]->SetVariableFloat(TEXT("User.Width"), 177.f);
                 Trails[Index]->SetVariableFloat(TEXT("User.Duration"), .27f);
                 Trails[Index]->Activate(true);
             }

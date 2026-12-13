@@ -50,6 +50,8 @@ void ARogueCombatAccentEffect::Activate(const FRogueCombatAccentSettings& Settin
     {
         System = NiagaraOverride;
     }
+    const bool bStroke = !NiagaraOverride && AccentStroke.IsConfigured();
+    if (bStroke) System = AccentStroke.System;
     if (!System)
     {
         return;
@@ -63,7 +65,15 @@ void ARogueCombatAccentEffect::Activate(const FRogueCombatAccentSettings& Settin
     SetActorHiddenInGame(false);
     bAvailable = false;
 
-    AccentVisual->SetAsset(System);
+    if (bStroke)
+    {
+        AccentStroke.Bind(*AccentVisual, FVector::ZeroVector, 0.f, Duration, Scale, Settings.Tint);
+    }
+    else
+    {
+        AccentVisual->SetAsset(System);
+    }
+    // Keep the pool's Niagara user parameters in sync with the material on every checkout.
     if (!NiagaraOverride)
     {
         const float Core = (bHeavy ? 132.f : bStrike ? 45.f : 68.f) * Scale * CoreSizeMultiplier;

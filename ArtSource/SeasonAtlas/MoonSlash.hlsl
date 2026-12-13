@@ -1,0 +1,20 @@
+// The opening crescent sweeps with the replicated blade. As it closes, the engraving breaks into chips.
+float age=t+EffectState.w;
+float travel=saturate(age/max(.01,EffectState.x));
+float f=saturate((age-EffectState.x)/max(.025,EffectState.y));
+float span=EffectState.z;
+float u=(a+span*.5)/max(.01,span);
+float endAt=travel*travel*(3.-2.*travel);
+float body=smoothstep(-.035,.025,u)*(1.-smoothstep(endAt,endAt+.029,u));
+float peak=sin(saturate(u)*3.14159);
+float d=r-.77+.13*peak;
+float blade=B.pen(d,.014+peak*.09,px);
+float tip=B.pen(r-.79,.018,px);
+float inner=B.pen(r-.62+.18*peak,.007,px);
+float rip=B.pen(d+.036*sin(u*16.+f*7.),.009,px);
+float2 axis=float2(cos((endAt-.5)*span),sin((endAt-.5)*span));
+float flash=B.star(B.turn(p-axis*.76,.4),.17*(1.-f),px);
+float chip=K.chips(p,a,22.,.76+f*.24,.017,px);
+C=ink+violet*blade+azure*blade*peak+frost*(rip+tip)+snow*(flash+tip*.31)+gilt*(inner+chip);
+OutColor=C;
+return saturate((blade+tip+inner+rip+chip)*body+flash)*(1.-smoothstep(.11,1.,f))*(1.-.87*person);

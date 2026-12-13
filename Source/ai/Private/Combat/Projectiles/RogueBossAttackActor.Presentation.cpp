@@ -1,5 +1,7 @@
 #include "Combat/Projectiles/RogueBossAttackActor.h"
 #include "Combat/Visuals/RogueNiagaraMeshVisual.h"
+#include "Combat/Visuals/RogueBossMonumentLayer.h"
+#include "Engine/StaticMesh.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
 
 #include "Combat/Pooling/RogueCombatPoolSubsystem.h"
@@ -108,7 +110,6 @@ void ARogueBossAttackActor::UpdateVisuals(float Age)
     const float Radius = FMath::Max(10.f, Settings.Radius);
     const float Warmup = FMath::Clamp(Age / FMath::Max(.08f, Payload.WarmupSeconds), 0.f, 1.f);
     const float Release = Payload.bReleased ? FMath::Exp(-Age * 9.f) : 0.f;
-    const FVector Origin = FVector::ZeroVector;
     const FRotator Level = FRotator::ZeroRotator;
 
     if (Payload.Shape==ERogueBossAttackShape::FrozenRevival) { UpdateFrozenRevivalVisuals(Age); return; }
@@ -120,28 +121,12 @@ void ARogueBossAttackActor::UpdateVisuals(float Age)
     {
         const FVector Aim = Payload.Direction.GetSafeNormal2D();
         const FRotator Heading = Aim.Rotation();
-        const FVector Axis = FVector::CrossProduct(FVector::UpVector, Aim).GetSafeNormal();
-        const FRotator Roll = FQuat(Axis, Age * Settings.Speed / Radius).Rotator();
-        const float Form = Payload.bReleased ? 1.f : FMath::Lerp(.32f, 1.f, FMath::SmoothStep(0.f, 1.f, Warmup));
-        const FVector CoreScale(Radius / 50.f * Form * 1.10f);
-        const FVector Lift(0, 0, Payload.bReleased ? 0.f : FMath::Sin(Age * 7.f) * 8.f);
-        Layer(Body, Lift, BaseBodyScale * CoreScale, Payload.bReleased ? Roll : FRotator(0, Age * 75.f, 0),
-            {Age, Warmup, 1.f, Release});
-        const FVector FlameAxis = Payload.bReleased ? -Aim : FVector::UpVector;
-        const FRotator FlameHeading = FQuat::FindBetweenNormals(FVector::UpVector, FlameAxis).Rotator();
-        const float FlameLength = Radius * (Payload.bReleased ? 5.1f : 2.5f);
-        Layer(Glow, Lift + FlameAxis * FlameLength * .47f,
-            BaseGlowScale * FVector(Radius / 50.f * Form, Radius / 50.f * Form, FlameLength / 100.f * Form), FlameHeading,
-            {Age, Warmup, .88f, Release});
+        // SunWheel and SunTail replace the old wire cage and the cone.
+        for (auto* Mesh : {Body.Get(), Glow.Get(), Trail.Get(), Accent.Get()}) Mesh->SetVisibility(false);
         if (Payload.bReleased && Warning->IsVisible())
             ARogueGroundEffectFade::CaptureComponents(GetWorld(),{Warning.Get()},.4f);
         DrawHazardWarning(FVector(0, 0, 8.f - Radius), CircleScale(Radius * 1.18f), Heading,
             Age, Payload.bReleased ? 0.f : 1.f, Warmup);
-        Layer(Trail, -Aim * (Radius * 2.25f) + FVector(0, 0, 12.f - Radius),
-            FVector(Radius / 50.f * 3.6f, Radius / 50.f * .86f, 1.f), Heading,
-            {Age, Warmup, Payload.bReleased ? .94f : 0.f, Release});
-        Layer(Accent, Lift, CoreScale * (1.19f + Release * .18f), FRotator(Age * 17.f, Age * -33.f, 0),
-            {Age, Warmup, .39f, Release});
         break;
     }
     case ERogueBossAttackShape::Beam:
@@ -168,14 +153,8 @@ void ARogueBossAttackActor::UpdateVisuals(float Age)
     }
     case ERogueBossAttackShape::FlameWave:
     {
-        const FVector Aim = Payload.Direction.GetSafeNormal2D();
-        const FRotator Heading = Aim.Rotation();
-        const float Growth=GetFlameWaveScale(GetActorLocation());
-        const float Width=Settings.WaveHalfWidth / 50.f * Growth;
-        Layer(Body, Origin, BaseBodyScale * FVector(1.75f*Growth, Width, Settings.WaveHalfHeight/50.f*Growth), Heading, {Age, 0.f, .86f, Release});
-        Layer(Glow, FVector(0, 0, 10.f-GetMovingAttackHeight(GetActorLocation())), BaseGlowScale * FVector(1.9f*Growth, Width, 1), Heading,
-            {Age, 0.f, .12f, Release});
-        // 刀波保留单一弯月轮廓，移除地面交叉光网，避免连续释放时叠满画面。
+        Body->SetVisibility(false);
+        Glow->SetVisibility(false);
         Trail->SetVisibility(false);
         HideHazardWarning();
         Accent->SetVisibility(false);
@@ -195,8 +174,9 @@ void ARogueBossAttackActor::UpdateVisuals(float Age)
         const float Flash = bBefore ? 0.f : FMath::Exp(-Impact * 9.f);
         const FVector TailAxis = Payload.Direction.Z < -.2f ? -Payload.Direction : FVector::UpVector;
         const FVector BallOffset = TailAxis * (Height / FMath::Max(.2f, float(TailAxis.Z))) + FVector(0, 0, Radius * .43f);
-        Layer(Body, BallOffset, BaseBodyScale * FVector(Radius / 61.f),
-            FRotator(Age * 73.f, Age * 93.f, 0), {Age, Progress, bBefore ? 1.f : 0.f});
+        // RedStar uses this world-space anchor for the falling core.
+        Body->SetRelativeLocation(BallOffset);
+        Body->SetVisibility(false);
         const float TailLength = Radius * (4.6f + 6.9f * Fall);
         const FRotator TailRotation = FQuat::FindBetweenNormals(FVector::UpVector, TailAxis).Rotator();
         Layer(Glow, bBefore ? BallOffset + TailAxis * (TailLength * .44f) : FVector(0, 0, Radius * .35f),
@@ -227,6 +207,39 @@ void ARogueBossAttackActor::UpdateVisuals(float Age)
         const float Warn = FMath::Max(.4f, Settings.WarningSeconds);
         const float Impact = FMath::Max(0.f, Age - Warn);
         const bool bBefore = Age < Warn;
+        const auto* Presentation = GetDefault<URogueBossMonumentLayer>();
+        if (Presentation->HasFrostArt())
+        {
+            // Stop drawing the three old needle meshes. The mesh renderer gets
+            // a single cluster with stable, per-crystal motion in its material.
+            HideHazardWarning();
+            for (auto* Mesh : {Glow.Get(), Trail.Get(), Accent.Get()}) Mesh->SetVisibility(false);
+            if (bBefore || Impact >= .60f)
+            {
+                Body->SetVisibility(false);
+                break;
+            }
+            UStaticMesh* Cluster = Presentation->GetFrostBloom();
+            if (Body->GetStaticMesh() != Cluster)
+            {
+                // Drive both the mesh transform and its vertex offsets from the same
+                // fixed orientation. The server timestamp makes each pulse distinct.
+                const float Scale = Radius / 150.f;
+                const float Yaw = FMath::Fmod(Payload.StartServerTime * 94.f, 360.f);
+                Body->SetStaticMesh(Cluster);
+                Body->SetRelativeTransform(FTransform(FRotator(0, Yaw, 0), FVector(0, 0, 3), FVector(Scale)));
+                if (auto* Ice = Body->CreateDynamicMaterialInstance(0, Cluster->GetMaterial(0)))
+                {
+                    float Sin, Cos;
+                    FMath::SinCos(&Sin, &Cos, FMath::DegreesToRadians(Yaw));
+                    Ice->SetVectorParameterValue(TEXT("EffectState"), FLinearColor(Cos * Scale, Sin * Scale, Scale));
+                }
+            }
+            if (auto* Ice = Cast<UMaterialInstanceDynamic>(Body->GetMaterial(0)))
+                Ice->SetScalarParameterValue(TEXT("EffectTime"), Impact);
+            Body->SetVisibility(true);
+            break;
+        }
         const float Rise = FMath::SmoothStep(0.f, .075f, Impact)
             * (1.f + .12f * FMath::Exp(-Impact * 8.f) * FMath::Sin(Impact * 26.f));
         const float Fade = 1.f - FMath::SmoothStep(.37f, .79f, Impact);

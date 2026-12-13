@@ -193,14 +193,23 @@ void ARogueLaserBeam::ActivatePooledBeam(AActor* InOwner, const FVector& StartLo
 		{
 			Mesh->SetCustomPrimitiveDataVector3(8, FVector(World->GetTimeSeconds(), SafeLifetime, Phase));
 		}
+        if (SpellStroke.IsConfigured())
+        {
+            const double Width = SpellStroke.Size.Y;
+            SpellStroke.Draw(*SceneRoot, MidPoint, FRogueNiagaraStroke::AlongView(*SceneRoot, Direction),
+                FVector2D(Length + Width, Width), FLinearColor(Length, SafeLifetime, Width, Phase), false, true);
+        }
 		World->GetTimerManager().ClearTimer(ReturnToPoolTimerHandle);
 		World->GetTimerManager().SetTimer(ReturnToPoolTimerHandle, this, &ARogueLaserBeam::DeactivateToPool, SafeLifetime, false);
 	}
 
     for (UStaticMeshComponent* Mesh : {BeamMesh.Get(), GlowMesh.Get(), StartRingMesh.Get(), EndRingMesh.Get()})
-        URogueNiagaraMeshVisual::Sync(Mesh);
+    {
+        if (SpellStroke.IsConfigured()) Mesh->SetRenderInMainPass(false);
+        else URogueNiagaraMeshVisual::Sync(Mesh);
+    }
 
-	if (bSpawnImpactEffect)
+	if (bSpawnImpactEffect && !SpellStroke.IsConfigured())
 	{
 		ARogueImpactEffect::SpawnImpactEffect(GetWorld(), EndLocation, Direction.Rotation(), ERogueImpactVisualStyle::Laser, VisualStyle.ImpactEffectScale, VisualStyle.ImpactEffectLifetime, this);
 	}
@@ -208,6 +217,7 @@ void ARogueLaserBeam::ActivatePooledBeam(AActor* InOwner, const FVector& StartLo
 
 void ARogueLaserBeam::DeactivateToPool()
 {
+    SpellStroke.Hide();
 	if (UWorld* World = GetWorld())
 	{
 		World->GetTimerManager().ClearTimer(ReturnToPoolTimerHandle);
@@ -223,5 +233,8 @@ void ARogueLaserBeam::DeactivateToPool()
 	StartRingMesh->SetVisibility(false);
 	EndRingMesh->SetVisibility(false);
     for (UStaticMeshComponent* Mesh : {BeamMesh.Get(), GlowMesh.Get(), StartRingMesh.Get(), EndRingMesh.Get()})
-        URogueNiagaraMeshVisual::Sync(Mesh);
+    {
+        if (SpellStroke.IsConfigured()) Mesh->SetRenderInMainPass(false);
+        else URogueNiagaraMeshVisual::Sync(Mesh);
+    }
 }

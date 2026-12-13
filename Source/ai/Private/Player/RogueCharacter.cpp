@@ -1,4 +1,5 @@
 #include "Player/RogueCharacter.h"
+#include "World/RogueSceneSubsystem.h"
 #include "GameFramework/GameStateBase.h"
 #include "Engine/DataTable.h"
 #include "Kismet/GameplayStatics.h"
@@ -86,6 +87,7 @@ bool ARogueCharacter::CanJumpInternal_Implementation() const
 void ARogueCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	URogueSceneSubsystem::MarkBattleMeshes(*this, true);
     // 独立物体通道只挡玩家：敌人、弹体与摄像机保持忽略。
     GetCapsuleComponent()->SetCollisionResponseToChannel(ARogueBossVoidPrison::CollisionChannel,ECR_Block);
 	

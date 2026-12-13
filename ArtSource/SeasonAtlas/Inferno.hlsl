@@ -1,0 +1,28 @@
+// Sustained solar thread. The wave phase comes from game time, not beam refresh cadence.
+float clockT=Tint.w+t;
+float L=EffectState.x,W=EffectState.z;
+float2 v=p*float2(L+W,W)*.5;
+float h=clamp(max(fwidth(v.x),fwidth(v.y))*.73,.65,5.);
+float y=v.y, s=saturate(v.x/max(L,1.)+.5);
+float off=abs(v.x)-L*.5;
+float u=sin(s*3.14159);
+float phase=s*16.-clockT*12.;
+float flame=sin(phase)+.41*sin(phase*2.3+clockT*5.);
+float d=y-15.*flame*u;
+float core=B.pen(y,2.8,h);
+float curl=B.pen(d,5.+sin(phase)*2.,h);
+float lick=B.pen(y+flame*26.*u,1.2,h);
+float knots=B.star(float2((frac(s*3.-clockT*1.5)-.5)*L*.33,d),12.,h)*u;
+float2 endPt=float2(off,y);
+float R=length(endPt),ang=atan2(y,off+.01);
+float radius=25.+sin(ang*5.-clockT*8.)*6.;
+float flower=B.pen(R-radius,2.,h);
+float ember=B.star(B.turn(endPt,clockT*1.4),32.,h);
+float dash=K.chips(endPt,ang,9.,44.+12.*sin(clockT*12.),2.7,h);
+float soot=exp2(-abs(y)*.061);
+float heat=B.pen(d-4.,2.3,h);
+float emberArc=B.pen(R-47.,1.3,h)*smoothstep(-.3,.64,sin(ang*3.-clockT*6.));
+C=ink+float3(2.8,.16,.024)*(curl+flower+soot*.7)+ruby*lick+gilt*(core+knots+dash+heat*.51+emberArc)+snow*ember;
+A=saturate((core+curl+lick+knots+.51*soot)*(1.-smoothstep(0.,2.,off))+flower+ember+dash+emberArc);
+OutColor=C;
+return A*(1.-person*.81);

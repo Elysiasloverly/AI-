@@ -1,5 +1,6 @@
 #include "Combat/Projectiles/RogueBossAttackActor.h"
 #include "Components/StaticMeshComponent.h"
+#include "Combat/Visuals/RogueBossMonumentLayer.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace
@@ -32,25 +33,31 @@ void ARogueBossAttackActor::UpdateSkyfireVisuals(float Age)
     const float Fade = Active ? 1.f - FMath::SmoothStep(FMath::Max(0.f, Payload.ActiveSeconds - .45f), Payload.ActiveSeconds, Age) : 1.f;
     const float Intro = Active ? FMath::SmoothStep(0.f, .16f, Age) : 0.f;
     const float Flash = Active ? FMath::Exp(-Age * 7.f) : 0.f;
-    // 下端在极短的落束阶段从天空推进到地面，避免光柱硬切出现。
-    const float Bottom = Height * (1.f - Intro);
-    const float Length = FMath::Max(1.f, Height - Bottom);
-    const FVector Mid(0, 0, (Height + Bottom) * .5f);
-    ArenaLayer(Body, Mid, BaseBodyScale * FVector(Radius / 50.f * .57f, Radius / 50.f * .57f, Length / 100.f),
-        FRotator(0, Age * 17.f, 0), Age, Active ? Fade * Intro : 0.f, Warmup, Flash);
-    ArenaLayer(Glow, Mid, BaseGlowScale * FVector(Radius / 50.f, Radius / 50.f, Length / 100.f),
-        FRotator(0, -Age * 32.f, 0), Age, Active ? Fade * Intro : 0.f, Warmup, Flash);
+    // Retain the exact hazard footprint. A slim central ray supports the Niagara
+    // stream, while the new solar wheels and embers replace the opaque shell.
+    const float Length = FMath::Max(1.f, Height * Intro);
+    const FVector Mid(0, 0, Height - Length * .5f);
+    ArenaLayer(Body, Mid, BaseBodyScale * FVector(Radius / 50.f * .043f, Radius / 50.f * .043f, Length / 100.f),
+        FRotator(0, Age * 17.f, 0), Age, Fade * Intro * .45f, Warmup, Flash);
+    Glow->SetVisibility(false);
+    Trail->SetVisibility(false);
+    Accent->SetVisibility(false);
     DrawHazardWarning(FVector(0, 0, 10.f), FVector(Radius / 50.f, Radius / 50.f, 1), FRotator::ZeroRotator,
-        Age, Fade * (Active ? .7f : 1.f), Active ? 1.f : Warmup, Flash, Active ? 1.f : 0.f);
-    ArenaLayer(Trail, FVector(0, 0, 14.f), FVector(Radius / 50.f * 1.12f, Radius / 50.f * 1.12f, 1),
-        FRotator(0, -Age * 25.f, 0), Age, Active ? Intro * Fade * .85f : 0.f, Intro, Flash, 1);
-    const float Aperture = Radius / 50.f * (Active ? 1.3f + .22f * Flash : .4f + .7f * Warmup);
-    ArenaLayer(Accent, FVector(0, 0, Height), FVector(Aperture, Aperture, 1), FRotator(0, Age * 31.f, 0),
-        Age, Fade * (Active ? 1.f : FMath::SmoothStep(0.f, .25f, Warmup)), Warmup, Flash);
+        Age, Fade * (Active ? .45f : .86f), Active ? 1.f : Warmup, Flash, Active ? 1.f : 0.f);
 }
 
 void ARogueBossAttackActor::UpdateCrossfireVisuals(float Age)
 {
+    // UpdateMonumentLayers draws both the telegraph and the moving projectile.
+    // Keep the previous presentation available if the renderer is missing.
+    if (GetDefault<URogueBossMonumentLayer>()->HasCrossfireArt())
+    {
+        HideHazardWarning();
+        for (UStaticMeshComponent* Part : {Body.Get(), Glow.Get(), Accent.Get(), Trail.Get()})
+            Part->SetVisibility(false);
+        return;
+    }
+
     const auto& Settings = Payload.Settings;
     const float Radius = FMath::Max(10.f, Settings.Radius);
     const FVector Aim = Payload.Direction.GetSafeNormal2D();

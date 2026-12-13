@@ -1,0 +1,24 @@
+// Frost pearl: nested glass orb with a rotating lattice and curling tails.
+float2 v=float2((.56-p.x)*.5*EffectState.z,p.y*.5*EffectState.w);
+float h=clamp(max(fwidth(v.x),fwidth(v.y)),.6,6.);
+float x=v.x,y=v.y,u=saturate(x/(EffectState.z*.72));
+float amp=sin(u*3.14159);
+float curl=amp*sin(11.*u-t*12.);
+float d=abs(y+curl*9.)-abs(curl*(36.-16.*u));
+float thread=B.pen(d,.8+6.*(1.-u),h);
+float fine=B.pen(d-8.,1.,h);
+float wash=B.pen(y-curl*12.,(1.-u)*19.,h);
+float gate=K.gate(x,0.,EffectState.z*.74,62.)*(1.-smoothstep(-8.,26.,x-t*EffectState.x));
+C=(frost*thread+violet*wash*.72+gilt*fine)*gate;
+A=gate*saturate(thread+fine+wash*.56);
+float radius=55., rr=length(v),ang=atan2(y,x+.001);
+float orb=1.-smoothstep(radius,radius+h,rr);
+float2 b=B.sector(rr,ang+t*2.,6.);
+float petal=B.pen(abs(b.y)+abs(b.x-31.)*.51-10.,2.,h);
+float crown=B.pen(rr-radius+2.,3.,h);
+float spine=B.star(B.turn(v,.29)*float2(.78,1.),30.,h);
+float moon=B.pen(rr-radius-13.,2.,h)*smoothstep(-.4,.31,cos(ang*3.-7.*t));
+float flecks=K.chips(v,ang,8.,92.,3.,h);
+C=lerp(C,ink+azure*.35+violet*orb*.35+frost*(petal+crown)+snow*spine,orb)+gilt*(flecks+moon);
+OutColor=C;
+return saturate(A+orb+flecks+moon)*(1.-person*.91);

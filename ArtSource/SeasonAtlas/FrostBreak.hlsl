@@ -1,0 +1,42 @@
+// An asymmetric six-petal shatter. Dark facet shoulders remain readable over both sky blue and snow.
+float e=1.-pow(1.-life,2.7);
+float strength=1.-smoothstep(.49,1.,life);
+float angle=a-.24+.26*e;
+float id=floor(angle*.95492966+.5);
+float rnd=B.seed(fmod(id+6.,6.)+8.);
+float2 h=B.sector(r,angle,6.);
+float x=h.x, y=abs(h.y);
+float reach=(.46+.31*e)*(.73+.27*rnd);
+float root=.034+.45*life*life;
+float bevel=min((x-root)*.46,(reach-x)*.243);
+float d=y-bevel;
+float solid=1.-smoothstep(-.008,aa,d);
+float keyline=1.-smoothstep(.01,.027+aa,d);
+float edge=B.pen(d+.012,.006,aa);
+float cut=B.pen(x-root-(reach-root)*.32-y,.012,aa);
+float3 crystal=lerp(blue, aqua, step(0.,h.y));
+crystal=lerp(crystal,iris,smoothstep(root,reach,x)*.65);
+C=lerp(midnight, crystal+edge*float3(1.4,2.3,2.6)+cut*honey*.47,solid);
+A=keyline;
+
+// Secondary splinters between the long points split into pearls, with gaps for reading the target.
+float j=floor((a+.26)*1.9098593+.5);
+j=fmod(j+12.,12.);
+float s=frac((j+4.18)*(j+6.61)*.64);
+float2 q=B.sector(r,a+.26,12.);
+q.x-=(.30+e*(.47+.14*s))*(.67+.33*B.seed(j+7.));
+q=B.turn(q,.38*s-.3);
+float shard=1.-smoothstep(.03,.036+aa,abs(q.y)+abs(q.x)*(.2+.27*s));
+float star=B.star(q,.043+s*.049,aa);
+float3 spec=lerp(aqua,honey,step(.68,s))+pearl*.42*star;
+C=lerp(C,spec,max(shard,star));
+A=max(A,max(shard,star));
+float arc=B.pen(r-.15-e*.48,.014*(1.-life),aa)*smoothstep(-.18,.73,sin(a*3.+e*4.));
+float echo=B.pen(r-.28-e*.46,.003,aa)*smoothstep(.2,.89,cos(a*6.+e*2.));
+float crossFlash=B.star(B.turn(p,.54)*float2(.81,1.48),.76*(1.-e),aa);
+float hot=exp2(-8.*r)*(1.-life);
+C+=honey*(arc+echo*.67)+pearl*(crossFlash+hot*.89)+aqua*hot;
+A=saturate(A+arc+echo+crossFlash+hot*1.6);
+OutColor=C*baseHue;
+float behind=Parameters.ScreenPosition.w-SceneTextureLookup(GetDefaultSceneTextureUV(Parameters,PPI_SceneDepth),PPI_SceneDepth,false).r;
+return A*strength*(1.-person*lerp(.34,.92,e))*(1.-smoothstep(83.,164.,behind));

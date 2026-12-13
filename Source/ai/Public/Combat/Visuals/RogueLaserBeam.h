@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Combat/Weapons/RogueWeaponCombatSettings.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
+#include "Combat/Visuals/RogueNiagaraStroke.h"
 #include "RogueLaserBeam.generated.h"
 
 class ARogueInfernoLockRing;
@@ -79,6 +80,9 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+    UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="攻击笔触"))
+    FRogueNiagaraStroke SpellStroke;
+
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USceneComponent> SceneRoot;
 

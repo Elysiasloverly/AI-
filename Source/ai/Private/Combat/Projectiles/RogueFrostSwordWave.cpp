@@ -7,6 +7,9 @@
 #include "Components/SceneComponent.h"
 #include "Enemies/RogueEnemy.h"
 #include "Engine/World.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/App.h"
 #include "GameFramework/GameStateBase.h"
 #include "Net/UnrealNetwork.h"
 #include "Player/RogueCharacter.h"
@@ -40,18 +43,31 @@ ARogueFrostSwordWave::ARogueFrostSwordWave()
     Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetGenerateOverlapEvents(false);Mesh->SetCanEverAffectNavigation(false);Mesh->SetCastShadow(false);
     SetActorHiddenInGame(true);WallAccent.bEnabled=false;
 }
-void ARogueFrostSwordWave::PostInitializeComponents(){Super::PostInitializeComponents();AuthoredScale=Mesh->GetRelativeScale3D();}
+void ARogueFrostSwordWave::PostInitializeComponents()
+{
+    Super::PostInitializeComponents();
+    AuthoredScale=Mesh->GetRelativeScale3D();
+    if (IceCrest && GetNetMode()!=NM_DedicatedServer && FApp::CanEverRender())
+    {
+        Mesh->SetStaticMesh(IceCrest);
+        Mesh->SetRelativeTransform(FTransform::Identity);
+        Mesh->EmptyOverrideMaterials();
+        Mesh->SetOverlayMaterial(nullptr);
+        IceMaterial=Mesh->CreateDynamicMaterialInstance(0);
+    }
+}
 void ARogueFrostSwordWave::BeginPlay(){Super::BeginPlay();if(State.bActive)OnRep_State();}
 float ARogueFrostSwordWave::GetWaveAge()const
 {
     const auto* GS=GetWorld()?GetWorld()->GetGameState():nullptr;
     return GetWorld()?FMath::Max(0.f,(GS?GS->GetServerWorldTimeSeconds():GetWorld()->GetTimeSeconds())-State.Born):0;
 }
-void ARogueFrostSwordWave::Launch(ARogueCharacter* Player,const FVector& Start,const FVector& Direction,float Speed,float InDamage,float Size,float Lifetime,float HalfWidth,float Thickness,float HalfHeight)
+void ARogueFrostSwordWave::Launch(ARogueCharacter* Player,const FVector& Start,const FVector& Direction,float Speed,float InDamage,float Size,float Lifetime,float HalfWidth,float Thickness,float HalfHeight,
+    ERogueFrostWaveArt Art)
 {
     if(!HasAuthority()||!Player)return;
     SetOwner(Player);SetInstigator(Player);HitCycles.Reset();Damage=FMath::Max(0.f,InDamage);
-    const uint32 Serial=State.Serial+1;State=FRogueFrostWaveState();State.Serial=Serial;State.bActive=true;
+    const uint32 Serial=State.Serial+1;State=FRogueFrostWaveState();State.Serial=Serial;State.bActive=true;State.Art=Art;
     State.Origin=Start;State.Direction=Direction.GetSafeNormal2D();State.Born=GetWorld()->GetTimeSeconds();State.Speed=FMath::Max(1.f,Speed);
     State.Scale=FMath::Max(.1f,Size);State.Lifetime=FMath::Max(.01f,Lifetime);State.HalfWidth=FMath::Max(1.f,HalfWidth)*State.Scale;
     // The crescent grows in its horizontal plane; vertical tolerance stays fixed,
@@ -71,10 +87,48 @@ void ARogueFrostSwordWave::OnRep_State()
     if(State.bActive)
     {
         SetActorLocation(FVector(State.Origin)+FVector(State.Direction)*State.Speed*GetWaveAge());
-        SetActorRotation(FVector(State.Direction).Rotation());Mesh->SetRelativeScale3D(AuthoredScale*State.Scale);
-        Mesh->SetCustomPrimitiveDataVector4(0,FVector4(GetWaveAge(),State.Lifetime,State.Serial%31,1));
+        SetActorRotation(FVector(State.Direction).Rotation());
+        if (!IceMaterial)
+        {
+            Mesh->SetRelativeScale3D(AuthoredScale*State.Scale);
+            Mesh->SetCustomPrimitiveDataVector4(0,FVector4(GetWaveAge(),State.Lifetime,State.Serial%31,1));
+        }
     }
-    URogueNiagaraMeshVisual::Sync(Mesh);
+    RefreshWaveArt();
+}
+
+void ARogueFrostSwordWave::RefreshWaveArt()
+{
+    if (GetNetMode()==NM_DedicatedServer || !FApp::CanEverRender()) return;
+    if (!State.bActive || IsHidden())
+    {
+        SpellStroke.Hide();
+        URogueNiagaraMeshVisual::Sync(Mesh);
+        return;
+    }
+
+    // Re-anchor the material clock on each checkout, including late replicated launches.
+    const float Age=GetWaveAge();
+    if (IceMaterial)
+    {
+        // Only the centre(s) carry opaque ice. Reset on every checkout so a former wing
+        // is visible again when the pool gives it to a single-wave shot.
+        Mesh->SetHiddenInGame(SpellStroke.IsConfigured() && State.Art==ERogueFrostWaveArt::Wing);
+        // FrostTide spans 480 cm at its authored scale. State.HalfWidth already includes upgrades.
+        const float Scale=State.HalfWidth/240.f;
+        Mesh->SetRelativeScale3D(FVector(Scale));
+        IceMaterial->SetVectorParameterValue(TEXT("Drift"), FLinearColor(
+            State.Direction.X*Scale, State.Direction.Y*Scale, Scale, GetWorld()->GetTimeSeconds()-Age));
+    }
+    if (IceMaterial || !SpellStroke.IsConfigured()) URogueNiagaraMeshVisual::Sync(Mesh);
+    else Mesh->SetRenderInMainPass(false);
+    if (SpellStroke.IsConfigured())
+    {
+        const float Width=State.HalfWidth*2.24f;
+        SpellStroke.Draw(*GetRootComponent(), GetActorLocation()-GetActorForwardVector()*(Width*.20f),
+            GetActorRotation(), FVector2D(Width*.88f,Width),
+            FLinearColor(Age,State.Lifetime,State.Speed,static_cast<float>(State.Art)),false,true);
+    }
 }
 void ARogueFrostSwordWave::Deactivate()
 {
@@ -86,8 +140,8 @@ void ARogueFrostSwordWave::Tick(float Delta)
 {
     Super::Tick(Delta);if(!State.bActive)return;
     const float Age=GetWaveAge();
-    if(Age>=State.Lifetime){if(HasAuthority())Deactivate();else{SetActorHiddenInGame(true);SetActorTickEnabled(false);}return;}
-    if(GetNetMode()!=NM_DedicatedServer)
+    if(Age>=State.Lifetime){if(HasAuthority())Deactivate();else{SetActorHiddenInGame(true);SetActorTickEnabled(false);RefreshWaveArt();}return;}
+    if(!IceMaterial && !SpellStroke.IsConfigured() && GetNetMode()!=NM_DedicatedServer)
     {
         Mesh->SetCustomPrimitiveDataFloat(0,Age);
         URogueNiagaraMeshVisual::Sync(Mesh);

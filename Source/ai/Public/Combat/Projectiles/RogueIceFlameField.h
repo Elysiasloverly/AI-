@@ -46,7 +46,7 @@ private:
     void ReleaseSlows();
     UPROPERTY(ReplicatedUsing=OnRep_View) FRogueIceFlameView View;
     UPROPERTY() TObjectPtr<UNiagaraComponent> FieldVisual;
-    UPROPERTY() TObjectPtr<UMaterialInterface> FieldBoundaryMaterial;
+    UPROPERTY(EditDefaultsOnly, Category="Visual") TObjectPtr<UMaterialInterface> FieldBoundaryMaterial;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> GroundMID;
     FRogueIceFlameCombatSettings Combat;
     float DPS=0,LastDamageTime=0;

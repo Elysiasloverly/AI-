@@ -79,6 +79,19 @@ void ARogueFrostBlade::OnRep_State()
 {
     if(GetNetMode()!=NM_DedicatedServer)
     {
+        if (SpellStroke.IsConfigured())
+        {
+            if (State.Phase == ERogueFrostBladePhase::Slash)
+            {
+                const double Reach = Combat.BladeLength * BladeScale;
+                const float Age = FMath::Max(0.f, float(Now() - State.Born));
+                SpellStroke.Draw(*GetRootComponent(), State.Anchor, FRotator(0., State.AimYaw, 0.),
+                    FVector2D(Reach * 2.6), FLinearColor(Combat.SlashSeconds, AfterimageDuration,
+                        FMath::DegreesToRadians(Combat.SweepDegrees), Age), true, true);
+            }
+            else if (State.Phase != ERogueFrostBladePhase::Return) SpellStroke.Hide();
+            // The authored blade trail and released afterimage retain their own phase transitions.
+        }
         if(LastVisualPhase==ERogueFrostBladePhase::Slash&&State.Phase==ERogueFrostBladePhase::Return)
         {
             Afterimage->SetWorldTransform(SlashTrail->GetComponentTransform());AfterimageAge=0;
@@ -195,7 +208,11 @@ void ARogueFrostBlade::EmitWaves()
         auto* Wave=GetWorld()->GetSubsystem<URogueFrostWavePool>()->Acquire(WaveClass);if(!Wave)continue;
         const float Step=WaveCount>1?FMath::Min(Combat.WaveSpreadStepDegrees,Combat.MaxWaveSpreadDegrees/(WaveCount-1)):0;
         const FVector Direction=FRotator(0,State.AimYaw+(I-(WaveCount-1)*.5f)*Step,0).Vector();
-        Wave->Launch(Cast<ARogueCharacter>(GetOwner()),GetActorLocation()+Direction*Combat.WaveSpawnOffset,Direction,WaveSpeed,WaveDamage,WaveScale,Combat.WaveLifetime,Combat.WaveHalfWidth,Combat.WaveHalfThickness,Combat.WaveHalfHeight);
+        // Select the visual layer once per launch. Even fans have two central waves.
+        const int32 DistanceFromCentre=FMath::Abs(2*I-(WaveCount-1));
+        const auto Art=DistanceFromCentre==0 ? ERogueFrostWaveArt::Centre :
+            (DistanceFromCentre==1 ? ERogueFrostWaveArt::Pair : ERogueFrostWaveArt::Wing);
+        Wave->Launch(Cast<ARogueCharacter>(GetOwner()),GetActorLocation()+Direction*Combat.WaveSpawnOffset,Direction,WaveSpeed,WaveDamage,WaveScale,Combat.WaveLifetime,Combat.WaveHalfWidth,Combat.WaveHalfThickness,Combat.WaveHalfHeight,Art);
     }
 }
 void ARogueFrostBlade::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps)const

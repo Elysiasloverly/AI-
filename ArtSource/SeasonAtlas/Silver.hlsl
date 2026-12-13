@@ -1,0 +1,35 @@
+// Inward local X is the direction to the player. The plane's V increases along
+// -local Y (forward on a positive orbit). Measure the wake along the trailing arc.
+float R=max(.05,2.*EffectState.x/max(1.,EffectState.y));
+float2 v=float2(p.x+.46,-p.y*sign(EffectState.z));
+float phase=t*5.8+2.39*abs(EffectState.z);
+float y=R*atan2(v.y,R-v.x);
+float d=length(float2(R-v.x,v.y))-R;
+float span=min(.963+.073*sin(phase*.6),4.63*R/max(1.,EffectState.w));
+float u=saturate(y/max(.02,span)), w=1.-u;
+float cover=smoothstep(-.012,.11,y)*(1.-smoothstep(.67,1.,u))*K.gate(max(abs(p.x),abs(p.y)), -1.,.995,.075);
+float width=(.046*w*w+.024*w)*smoothstep(-.06,.19,u);
+float brush=d-.068*w-.038*sin(7.*u-1.5+sin(phase)*.44)*u;
+float taper=smoothstep(-.04,.18,u)*(1.-smoothstep(.28,1.,u));
+float streak=K.band(brush,width,px);
+float core=K.band(brush-.029*w*w,.010*taper,px);
+float halo=K.band(brush,.022*w,.118*w+.008);
+float stroke=K.band(brush-.128*w+.023*sin(u*10.+phase*.72),.006*w,px)*K.gate(u,.12,.97,.16);
+float curl=K.band(d+.105-.052*sin(u*8.+.84*cos(phase)),.006*w,px)*K.gate(u,.26,.89,.15);
+float3 vapor=lerp(float3(.011,.14,.38),float3(.014,.85,1.12),smoothstep(-.042,.055,brush));
+C=lerp(ink,vapor,.59*halo+.41*streak)+core*float3(1.03,2.34,2.75)+gilt*stroke*.82+jade*curl*.39;
+A=cover*saturate(.36*halo*w+.81*streak*sqrt(w)+core+stroke+curl);
+float cell=floor(u*7.);
+float seed=K.rand(cell+13.*abs(EffectState.z));
+float pulse=frac(t*(.78+.69*seed)+seed);
+float2 dust=float2(brush+(seed-.55)*(.24+.17*pulse), (frac(u*7.)-.2-.53*pulse)*span/7.);
+float blink=sin(3.14159*pulse);
+float shards=B.star(B.turn(dust,phase*.24+seed*9.),.034*blink,px)*blink*cover;
+float glint=B.star(B.turn(v+float2(.117,.047),.38+phase*.18),.05,px)*smoothstep(.26,.99,cos(phase));
+float wisp=K.band(brush+.038*w+.022*sin(u*11.-phase*.62),.005*w,px)*K.gate(u,.26,.84,.18)*cover;
+C+=wisp*float3(.12,.98,1.36);
+A+=wisp*.7;
+C+=lerp(gilt,snow,step(.45,seed))*shards+snow*glint;
+A=saturate(A+shards+glint);
+OutColor=C;
+return A*(1.-person*.95);

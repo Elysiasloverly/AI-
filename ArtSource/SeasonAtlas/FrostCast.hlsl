@@ -1,0 +1,21 @@
+// Momentary open snow seal at the release point. The expanding tips turn more slowly than the cut ring.
+float e=1.-(1.-life)*(1.-life);
+float endFade=1.-smoothstep(.52,1.,life);
+float R=.26+.39*e;
+float2 q=B.sector(r,a+.54-.38*e,6.);
+float2 v=float2(q.x,abs(q.y));
+float stem=B.pen(v.y,.013,aa)*smoothstep(.14,.21,v.x)*(1.-smoothstep(R-.02,R+.012,v.x));
+float sprig=B.pen(v.y-(v.x-.53*R),.012,aa)*step(.53*R,v.x)*(1.-smoothstep(.74*R,.78*R,v.x));
+float tip=1.-smoothstep(.045,.045+aa,abs(v.x-R)*.45+v.y);
+float two=cos(3.*a+2.9*e);
+float arc=B.pen(r-.78*R,.012,aa)*smoothstep(-.66,.28,two);
+float cut=B.pen(r-.90*R,.005,aa)*smoothstep(-.1,.41,-two);
+float2 chip=B.sector(r,a-.5+.42*e,6.)-float2(.34+.51*e,0.);
+float sparks=B.star(chip,.11-.06*life,aa);
+float flare=B.star(B.turn(p,.24)*float2(.82,1.1),.58*(1.-e),aa);
+float veil=exp2(-5.*r)*(1.-life);
+C=midnight+blue*exp2(-13.*abs(r-.8*R))+aqua*(stem+sprig+arc+tip);
+C+=pearl*(flare+stem*.41+veil*.44)+honey*(cut+sparks+tip*.53);
+A=saturate(stem+sprig+arc+cut+tip+sparks+flare+veil*1.3);
+OutColor=C*baseHue;
+return A*endFade*(1.-person*.93);

@@ -60,6 +60,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CurtainMaterial;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> LineMaterial;
     UPROPERTY(Transient) TArray<TObjectPtr<URogueBossMonumentLayer>> WallSigils;
+    UPROPERTY(Transient) TArray<TObjectPtr<URogueBossMonumentLayer>> CornerSpires;
+    UPROPERTY(Transient) TObjectPtr<URogueBossMonumentLayer> CenterSeal;
     UFUNCTION() void OnRep_Layout();
     FGuid SourceCycle;
     float NextContainmentCheck=0;

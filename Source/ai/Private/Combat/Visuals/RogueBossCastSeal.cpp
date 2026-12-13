@@ -224,8 +224,12 @@ void ARogueBossCastSeal::Tick(float DeltaSeconds)
     Seal->SetVariableVec2(TEXT("User.PlaneSize"), FVector2D(Size * 2.f));
 
     const bool bCharging = CastState.Phase == ERogueBossSkillPhase::Charging;
+    const bool bVolley = Style == 1 || Style == 2;
+    const bool bFrost = Style == 4 && Orbit && GetDefault<URogueBossMonumentLayer>()->HasFrostArt();
     const float DisplayWeight = bCharging ? 1.f : FMath::Lerp(.38f, 1.f, Pulse);
     SealFrame = FLinearColor(Progress, FMath::SmoothStep(0.f, .11f, Age) * (Style == 3 ? .55f : .78f) * DisplayWeight, Style, Pulse);
+    if (bVolley) SealFrame.G *= .15f;
+    if (bFrost) SealFrame.G = 0.f;
     SealMaterial->SetVectorParameterValue(TEXT("EffectState"), SealFrame);
 
     // 每端面向本地镜头放置开口符阵，中心留空，让 Boss 的身体和动作仍然清晰。
@@ -242,10 +246,40 @@ void ARogueBossCastSeal::Tick(float DeltaSeconds)
     Crown->SetWorldLocationAndRotation(CrownCenter - Facing * 85.f, FRotationMatrix::MakeFromZ(Facing).Rotator());
     Crown->SetVariableVec2(TEXT("User.PlaneSize"), FVector2D(CrownSize * 2.f));
     CrownFrame = FLinearColor(Progress, FMath::SmoothStep(.05f, .36f, Age) * (Style == 3 ? .34f : .62f) * DisplayWeight, Style, Pulse);
+    if (bVolley || bFrost) CrownFrame.G = 0.f;
     CrownMaterial->SetVectorParameterValue(TEXT("EffectState"), CrownFrame);
 
     if (!Orbit || !bUseMonument) return;
 
+    if (bFrost)
+    {
+        // A single floating crest behind the caster leaves the ground to the locks.
+        const FVector Center = CrownCenter - Facing * 124.f - FVector::UpVector * Size * .37f;
+        const FRotator Face = FRotationMatrix::MakeFromZY(Facing, FVector::UpVector).Rotator();
+        const float Bloom = FMath::SmoothStep(0.f, .24f, Age);
+        Orbit->Draw(Center, Face, FVector2D(Size * (1.58f + .063f * Pulse)),
+            ERogueMonumentShape::FrostCrest, FLinearColor::White, Age, Progress, .88f * Bloom, Pulse);
+        CounterOrbit->Hide();
+        ReleaseFront->Hide();
+        return;
+    }
+    if (bVolley)
+    {
+        // Follow the caster's replicated yaw for Octagram. The repeated ring has its own cadence.
+        const bool bSpin = Style == 1;
+        const auto Shape = bSpin ? ERogueMonumentShape::WindRose : ERogueMonumentShape::Beads;
+        const float Form = FMath::SmoothStep(.01f, .24f, Age);
+        const float Turn = bSpin ? Yaw : -Age * 24.f;
+        const float Travel = FMath::Frac(Age * (bSpin ? 1.25f : 2.f));
+        Orbit->Draw(Position + FVector(0, 0, 8), FRotator(0, Turn, 0), FVector2D(Size * 2.50f),
+            Shape, FLinearColor::White, Age, Progress, Form, Pulse);
+        CounterOrbit->Draw(CrownCenter + FVector(0, 0, Size * .21f), FRotator(0, Turn, bSpin ? 9.f : -11.f),
+            FVector2D(Size * 1.38f), Shape, FLinearColor::White, Age, Progress, Form * .57f, Pulse);
+        ReleaseFront->Draw(Position + FVector(0, 0, 19), FRotator(0, Turn, 0),
+            FVector2D(Size * (1.33f + Travel * 2.62f)), Shape, FLinearColor::White,
+            Age, Progress, Form * .61f * FMath::Sin(UE_PI * Travel), Pulse);
+        return;
+    }
     const FLinearColor Tint = ResolveMonumentColor(Style);
     const float Rise = FMath::SmoothStep(.04f, .42f, Age);
     const float RingSize = Size * (2.40f + .25f * Pulse);

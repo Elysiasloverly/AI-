@@ -1,4 +1,5 @@
 #include "Enemies/RogueEnemy.h"
+#include "World/RogueSceneSubsystem.h"
 #include "Enemies/Components/RogueBossSkillComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -209,6 +210,7 @@ void ARogueEnemy::PostInitializeComponents()
 void ARogueEnemy::BeginPlay()
 {
 	Super::BeginPlay();
+	URogueSceneSubsystem::MarkBattleMeshes(*this, false);
 	ConfigureGroundedCollision();
 
 	// GAS 初始化。敌人既是 OwnerActor 也是 AvatarActor（没有 PlayerState 那一层）。

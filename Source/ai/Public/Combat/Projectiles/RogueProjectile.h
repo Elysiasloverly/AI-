@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Combat/Weapons/RogueWeaponCombatSettings.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
+#include "Combat/Visuals/RogueNiagaraStroke.h"
 #include "RogueProjectile.generated.h"
 
 class USphereComponent;
@@ -131,6 +132,9 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	UPROPERTY(EditDefaultsOnly, Category = "Visual", meta=(DisplayName="弹体与拖尾笔触"))
+	FRogueNiagaraStroke FlightStroke;
+
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<class UNiagaraComponent> FlightTrail;
 

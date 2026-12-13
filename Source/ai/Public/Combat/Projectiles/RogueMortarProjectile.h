@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Combat/Projectiles/RogueRocketProjectile.h"
+#include "Combat/Visuals/RogueNiagaraStroke.h"
 #include "RogueMortarProjectile.generated.h"
 
 class UStaticMeshComponent;
@@ -33,6 +34,9 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+    UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="霜玉落点"))
+    FRogueNiagaraStroke LandingStroke;
+
 	void UpdateLandingIndicator(float DeltaSeconds);
 
 	UPROPERTY(Transient)

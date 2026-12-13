@@ -1,0 +1,9 @@
+float2 p=float2(1.-UV.x*2.,UV.y*2.-1.);
+float t=EffectTime,mode=EffectState.z,P=saturate(EffectState.x),flash=saturate(EffectState.w);
+float r=length(p),a=atan2(p.y,p.x+.00001);
+float aa=clamp(fwidth(r)*.8,.0016,.027);
+float fade=1.-smoothstep(.92,1.,r);
+float3 ink=float3(.025,.009,.088),gold=float3(3.42,1.48,.28),snow=float3(8.,6.1,3.65),ice=float3(.18,2.31,3.94);
+float3 plum=float3(.75,.078,2.15),pink=float3(3.54,.26,.87),fire=float3(3.7,.29,.026);
+float3 C=0.;
+float A=0.;

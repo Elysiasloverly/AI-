@@ -11,6 +11,7 @@
 #include "Components/SphereComponent.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 ARogueRocketProjectile::ARogueRocketProjectile()
@@ -86,11 +87,18 @@ void ARogueRocketProjectile::Tick(float DeltaSeconds)
 		DeactivateToPool();
 		return;
 	}
+    RefreshFlightArt();
+}
 
-
-
-
-
+void ARogueRocketProjectile::RefreshFlightArt()
+{
+    if (!SpellStroke.IsConfigured() || !ProjectileMovement || GetNetMode() == NM_DedicatedServer) return;
+    const FVector Velocity = ProjectileMovement->Velocity;
+    const FVector Axis = Velocity.IsNearlyZero() ? GetActorForwardVector() : Velocity.GetSafeNormal();
+    const FVector2D Dims = SpellStroke.Size * FMath::Clamp(ExplosionRadius / 320.f, .8f, 1.45f);
+    SpellStroke.Draw(*GetRootComponent(), GetActorLocation() - Axis * (.28 * Dims.X),
+        FRogueNiagaraStroke::AlongView(*GetRootComponent(), Axis), Dims,
+        FLinearColor(Velocity.Size(), 1.f, Dims.X, Dims.Y));
 }
 
 void ARogueRocketProjectile::InitializeRocket(const FVector& InDirection, float InSpeed, float InDamage, float InExplosionRadius)
@@ -153,6 +161,17 @@ void ARogueRocketProjectile::ActivatePooledRocket(AActor* InOwner, APawn* InInst
 
 
 	InitializeRocket(InDirection, InSpeed, InDamage, InExplosionRadius);
+    if (SpellStroke.IsConfigured() && !bPoolAvailable && GetNetMode() != NM_DedicatedServer)
+    {
+        for (UStaticMeshComponent* Part : TInlineComponentArray<UStaticMeshComponent*>(this))
+        {
+            if (!Part->GetName().StartsWith(TEXT("LandingIndicator")) && !Part->ComponentHasTag(TEXT("RogueVisual.LandingIndicator")))
+            {
+                Part->SetHiddenInGame(true);
+            }
+        }
+        RefreshFlightArt();
+    }
 }
 
 void ARogueRocketProjectile::SetExplosionVisualScale(float Scale)
@@ -162,7 +181,11 @@ void ARogueRocketProjectile::SetExplosionVisualScale(float Scale)
         // 只记录直接挂在命中球上的分支，子网格随父组件缩放，防止层级多乘一次。
         for (USceneComponent* Visual : Collision->GetAttachChildren())
         {
-            if (IsValid(Visual)) { AuthoredVisualScales.Add(Visual, Visual->GetRelativeScale3D()); }
+            // The Niagara stroke uses world centimetres derived from ExplosionRadius already.
+            if (IsValid(Visual) && !Visual->IsUsingAbsoluteScale())
+            {
+                AuthoredVisualScales.Add(Visual, Visual->GetRelativeScale3D());
+            }
         }
     }
     const float SafeScale = FMath::IsFinite(Scale) ? FMath::Max(0.f, Scale) : 1.f;
@@ -183,6 +206,7 @@ void ARogueRocketProjectile::RestoreVisualScale()
 
 void ARogueRocketProjectile::DeactivateToPool()
 {
+    SpellStroke.Hide();
     RestoreVisualScale();
     GroundFlame.bEnabled=false;
     if (auto* Tracker = GetWorld() ? GetWorld()->GetSubsystem<URogueEnemyTrackerSubsystem>() : nullptr)

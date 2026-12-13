@@ -135,13 +135,18 @@ void ARogueBossVoidPrison::BuildWalls()
         if (WallMaterial) CurtainMaterial=UMaterialInstanceDynamic::Create(WallMaterial,this);
         if (FloorMaterial) LineMaterial=UMaterialInstanceDynamic::Create(FloorMaterial,this);
         for (int32 Side = 0; Side < 3; ++Side)
+        {
             WallSigils.Add(URogueBossMonumentLayer::CreateLayer(*this, 1));
+            CornerSpires.Add(URogueBossMonumentLayer::CreateLayer(*this, 2));
+        }
+        CenterSeal = URogueBossMonumentLayer::CreateLayer(*this, 1);
     }
     for (int32 Wall=0;Wall<3;++Wall)
     {
         const FVector A=Layout.WallEnds[Wall*2], B=Layout.WallEnds[Wall*2+1];
         const float Length=float(FVector::Dist2D(A,B));
-        const FRotator Heading=(B-A).GetSafeNormal2D().Rotation();
+        const FVector Along = (B-A).GetSafeNormal2D();
+        const FRotator Heading=Along.Rotation();
         float MinGround=Layout.Center.Z, MaxGround=Layout.Center.Z;
         const int32 Pieces=FMath::Clamp(FMath::CeilToInt(Length/600.f),1,80);
         for (int32 Piece=0;Piece<Pieces;++Piece)
@@ -162,6 +167,10 @@ void ARogueBossVoidPrison::BuildWalls()
                 Mesh->SetRelativeRotation(FRotator(0,Heading.Yaw,Layer==0?90.f:0.f));
                 Mesh->SetRelativeScale3D(FVector((Length/Pieces+2.f)/100.f,(Layer==0?VisualHeight:FloorWidth)/100.f,1));
                 Mesh->SetCustomPrimitiveDataFloat(0,Point.Z);
+                Mesh->SetCustomPrimitiveDataFloat(1, float(Along.X));
+                Mesh->SetCustomPrimitiveDataFloat(2, float(Along.Y));
+                Mesh->SetCustomPrimitiveDataFloat(3, float(FVector::DotProduct(Layout.Center, Along)));
+                Mesh->SetCustomPrimitiveDataFloat(4, Layout.Radius);
                 Mesh->SetVisibility(false);
                 Mesh->RegisterComponent();Visuals.Add(Mesh);
             }
@@ -299,25 +308,48 @@ void ARogueBossVoidPrison::Tick(float DeltaSeconds)
     }
     UpdateVisibleWallSegments(Age);
     const float Progress=FMath::Clamp(Age/Layout.WarningSeconds,0.f,1.f);
-    for (int32 Side = 0; Side < WallSigils.Num(); ++Side)
-    {
-        if (auto* Sigil = WallSigils[Side].Get())
-        {
-            const FVector A = Layout.WallEnds[Side * 2];
-            const FVector Along = (Layout.WallEnds[Side * 2 + 1] - A).GetSafeNormal2D();
-            const FVector Center = A + Along * FVector::DotProduct(Layout.Center - A, Along);
-            const float Form = FMath::SmoothStep(.1f, .8f, Progress);
-            Sigil->Draw(Center + FVector(0, 0, VisualHeight * (.22f + .49f * Form)),
-                FRotationMatrix::MakeFromXY(Along, FVector::UpVector).Rotator(),
-                FVector2D(VisualHeight * .92f * Form), ERogueMonumentShape::Diadem, FLinearColor(.92f, .31f, 1.55f),
-                Age, Progress, .76f * Form, FMath::Exp(-FMath::Abs(Age - Layout.WarningSeconds) * 4.f));
-        }
-    }
     FVector Camera=FVector::ZeroVector,ViewTarget=Layout.Center;
     if (auto* PC=GetWorld()->GetFirstPlayerController();PC && PC->PlayerCameraManager)
     {
         Camera=PC->PlayerCameraManager->GetCameraLocation();
         if(const APawn* Pawn=PC->GetPawn())ViewTarget=Pawn->GetActorLocation()+FVector(0,0,30);
+    }
+    const float Shock = FMath::Exp(-FMath::Abs(Age - Layout.WarningSeconds) * 4.2f);
+    const float Open = FMath::SmoothStep(.02f, .82f, Progress);
+    const float Rise = FMath::SmoothStep(0.f, .50f, Age - Layout.WarningSeconds);
+    const FVector Up = FVector::UpVector;
+    if (CenterSeal)
+    {
+        const float Diameter = FMath::Min(Layout.Radius * 1.31f, 2600.f) * (1.15f - .15f * Progress);
+        CenterSeal->Draw(Layout.Center + Up * 20.f, FRotator::ZeroRotator, FVector2D(Diameter),
+            ERogueMonumentShape::PrisonSeal, FLinearColor::White, Age, Progress,
+            FMath::SmoothStep(0.f, .14f, Age) * (1.f - .67f * Rise), Shock);
+    }
+    for (int32 Side = 0; Side < WallSigils.Num(); ++Side)
+    {
+        const FVector A = Layout.WallEnds[Side * 2];
+        const FVector Along = (Layout.WallEnds[Side * 2 + 1] - A).GetSafeNormal2D();
+        const FVector Base = A + Along * FVector::DotProduct(Layout.Center - A, Along);
+        const FVector Outward = (Base - Layout.Center).GetSafeNormal2D();
+        const float Front = float(FVector::DotProduct(Camera - Base, Outward));
+        const bool bInFront = FVector::DotProduct(ViewTarget - Base, Outward) <= 0.;
+        const float Visibility = bInFront ? 1.f - .91f * FMath::SmoothStep(-255.f, 45.f, Front) : 1.f;
+        if (auto* Sigil = WallSigils[Side].Get())
+            Sigil->Draw(Base + Up * VisualHeight * (.40f + .32f * Rise),
+                FRotationMatrix::MakeFromXY(Up, Along).Rotator(),
+                FVector2D(VisualHeight * (1.07f + .54f * Rise) * (.51f + .49f * Open)),
+                ERogueMonumentShape::PrisonMoon, FLinearColor::White, Age, Progress, Visibility * Open, Shock);
+        const float Vertex = 1.73205081f * Layout.Radius;
+        const FVector Corner = Base + Along * Vertex;
+        if (auto* Spire = CornerSpires[Side].Get())
+        {
+            // If a wall ends early against the arena bounds, skip the missing vertex.
+            const bool bOnWall = FVector::DotProduct(Layout.WallEnds[Side * 2 + 1] - Corner, Along) >= -10.;
+            const float Height = VisualHeight * (1.1f + 1.27f * Rise);
+            Spire->Draw(Corner + Up * Height * .45f, FRotationMatrix::MakeFromXZ(Up, (Camera - Corner).GetSafeNormal2D()).Rotator(),
+                FVector2D(Height, VisualHeight * .81f), ERogueMonumentShape::PrisonSpire, FLinearColor::White,
+                Age, Progress, bOnWall ? Open * Visibility : 0.f, Shock);
+        }
     }
     for (auto* Material:{CurtainMaterial.Get(),LineMaterial.Get()}) if (Material)
     {
@@ -338,6 +370,8 @@ void ARogueBossVoidPrison::Retire()
     if (bRetired) return;bRetired=true;
     FinishPulls(false);SetFormed(false);ARogueGroundEffectFade::CaptureActor(this);
     for (URogueBossMonumentLayer* Sigil : WallSigils) if (Sigil) Sigil->Hide();
+    for (URogueBossMonumentLayer* Spire : CornerSpires) if (Spire) Spire->Hide();
+    if (CenterSeal) CenterSeal->Hide();
     for (UStaticMeshComponent* Mesh : Visuals)
         if (Mesh)
         {

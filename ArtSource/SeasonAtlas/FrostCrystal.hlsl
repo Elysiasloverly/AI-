@@ -1,0 +1,41 @@
+// Broken prism faces. The light side is white-blue, shadow faces are indigo.
+float t=max(0.,EffectTime);
+float tone=floor((UV.x+.21)*.5);
+float u=saturate(UV.x-tone*2.),v=saturate(UV.y);
+float seed=frac(52.982*frac((tone+2.)*.06711056));
+float chip=step(7.5,tone);
+float aa=clamp(fwidth(u)*.74,.007,.14);
+float bevel=abs(u-.5)+max(0.,v-.68)*1.5625;
+float rim=smoothstep(.47-aa*.45,.51,bevel);
+float facet=smoothstep(.05,.77,seed*.53+v*.53);
+float fold=step(.39+.13*sin(6.*v+tone),u);
+float stripe=abs(frac(v*3.1+u*.25-seed*.76)-.5);
+float strata=1.-smoothstep(.003,.014+fwidth(v)*.3,stripe);
+float3 shadow=float3(.003,.003,.034);
+float3 cobalt=float3(.052,.043,.60);
+float3 turquoise=float3(.024,1.94,3.82);
+float3 pearl=float3(4.92,7.45,9.1);
+float frost=pow(saturate(v+.21*seed),3.);
+float sweep=exp(-abs(v+.13*u-saturate(t*4.3)*1.53)*27.);
+float split=abs(frac(4.21*v+u*.3+.09*sin(17.*u+tone))-.5);
+float crack=(1.-smoothstep(.013,.046,split))*smoothstep(.16,.29,t);
+float3 C=lerp(shadow,cobalt,saturate(.2*facet+.35*fold+.25*seed));
+float highlight=saturate(1.38*seed+v*.53-.80);
+C=lerp(C,turquoise,highlight*highlight*(.44+.48*fold));
+C+=float3(.42,.036,1.06)*(.13+.25*fold)*(1.-v)*step(.58,seed);
+C+=pearl*(.48*rim+.10*frost*seed+.009*strata+.43*sweep+.29*crack);
+C+=float3(4.8,1.66,.49)*step(.85,seed)*rim;
+C+=float3(.014,.24,.51)*exp(-t*13.);
+float breakup=smoothstep(.185,.43,t);
+float coverage=1.-smoothstep(.245,.426,t+.044*seed-.051*v);
+float dissolve=1.-smoothstep(.98-breakup,1.1-breakup,frac(.34*floor(v*7.)+tone*.37));
+float alpha=coverage*(.96+.04*rim)*lerp(1.,dissolve,breakup);
+if(chip>.5){
+    C=lerp(turquoise,pearl,.18+.16*tone-.16*8.)+float3(.42,.10,.49)*fold;
+    alpha=smoothstep(.017,.094,t)*(1.-smoothstep(.31,.571,t))*.94;
+}
+float person=step(100.5,Mask.r)*step(Mask.r,102.5);
+float depth=SceneTextureLookup(GetDefaultSceneTextureUV(Parameters,PPI_SceneDepth),PPI_SceneDepth,false).r;
+float covered=smoothstep(31.,130.,Parameters.ScreenPosition.w-depth);
+OutColor=C;
+return saturate(alpha)*(1.-.97*person)*(1.-.96*covered);

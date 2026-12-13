@@ -1,0 +1,26 @@
+// Hard silver facets, blue-black enamel and a cut turquoise light. UV.y runs from tip to tip.
+float face=floor((UV.x+.25)*.5);
+float u=UV.x-2.*face, v=UV.y;
+float s=v+.039*u;
+float shine=abs(frac(s*.98-.52*ClockT+.14)-.5);
+float high=1.-smoothstep(.015,.075,shine);
+float ice=sin(v*17.+.5*sin(ClockT*3.))*.5+.5;
+float3 silk=float3(1.97,.028,.067);
+float3 deep=float3(.006,.018,.064);
+float3 mint=float3(.06,2.3,1.56);
+float3 metal=lerp(float3(.35,.90,1.53),float3(2.6,3.4,3.8),smoothstep(.008,.52,ice));
+float3 gold=lerp(float3(.93,.27,.033),float3(3.26,1.61,.27),.18+.46*u+.34*ice);
+float3 c=deep;
+if(face==1.)c=float3(2.86,3.8,4.4);
+if(face==2.)c=metal*(1.-.37*u);
+if(face==3.)c=lerp(float3(.023,.21,.45),float3(.034,.74,.87),ice);
+if(face==4.)c=lerp(.42*mint,metal,.56);
+if(face==5.)c=gold;
+if(face==6.)c=lerp(deep,float3(.028,.075,.195),u);
+if(face==7.)c=gold*float3(1.43,1.68,2.22);
+if(face==8.)c=float3(.015,.66,.66)*(1.+u);
+if(face==9.)c=mint*(.85+.32*cos(v*15.+ClockT*5.))+float3(.46,1.1,1.2)*u;
+if(face==10.)c=silk*(.65+.33*sin(16.*v-ClockT*6.))+.26*u*float3(1.,.19,.1);
+if(face==11.)c=float3(.59,.002,.059);
+if(face>=1. && face<6.)c+=high*float3(.98,1.25,1.41);
+return c;

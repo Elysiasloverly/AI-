@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Combat/Weapons/RogueWeaponCombatSettings.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
+#include "Combat/Visuals/RogueNiagaraStroke.h"
 #include "RogueReturningTalisman.generated.h"
 
 class ARogueCharacter;
@@ -69,6 +70,9 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="灵符|拖尾", meta=(DisplayName="拖尾保留时间", ClampMin="0.03", ClampMax="1", Units="s")) float TrailLifetime=.45f;
 
 private:
+    UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="攻击笔触"))
+    FRogueNiagaraStroke SpellStroke;
+
     struct FVictim
     {
         TWeakObjectPtr<ARogueEnemy> Enemy;

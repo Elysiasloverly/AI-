@@ -2,6 +2,7 @@
 #include "Combat/RogueCombatCollision.h"
 
 #include "Combat/Visuals/RogueImpactEffect.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Enemies/RogueEnemy.h"
 #include "AbilitySystem/RogueAbilitySystemLibrary.h"
 #include "AbilitySystem/RogueGameplayTags.h"
@@ -53,12 +54,22 @@ void ARogueOrbitingBlade::BeginPlay()
 		}
 	}
 
+	if (Mesh && MoonRelic)
+	{
+		Mesh->SetStaticMesh(MoonRelic);
+		Mesh->SetMaterial(0, MoonRelic->GetMaterial(0));
+		Mesh->SetOverlayMaterial(nullptr);
+		Mesh->SetRelativeTransform(FTransform::Identity);
+		Mesh->SetHiddenInGame(false);
+		Mesh->SetCastShadow(false);
+	}
+	else
+	{
+		// 未指定立体外观时仍可使用蓝图原有网格和脉冲。
+		SetupGlowMaterial();
+	}
 	BaseMeshScale = Mesh != nullptr ? Mesh->GetRelativeScale3D() : VisualConfig.MeshScale;
 	BaseCollisionRadius = Collision->GetUnscaledSphereRadius();
-
-	// 在这里（而不是构造函数里）建 MID：BP 可能覆盖 VisualConfig.GlowMaterial，
-	// 属性值是在构造之后才加载的，所以要以 BeginPlay 时读到的为准。
-	SetupGlowMaterial();
 
 	DeactivateToPool();
 }
@@ -187,6 +198,7 @@ void ARogueOrbitingBlade::ActivatePooledBlade(AActor* InOwnerActor)
 	OwnerActor = InOwnerActor;
 	SetOwner(InOwnerActor);
 	SetActorHiddenInGame(false);
+	if (MoonRelic) { URogueNiagaraMeshVisual::Sync(Mesh); }
 	SetActorTickEnabled(true);
 	SetActorEnableCollision(true);
 	bPoolAvailable = false;
@@ -206,12 +218,14 @@ void ARogueOrbitingBlade::ActivatePooledBlade(AActor* InOwnerActor)
 
 void ARogueOrbitingBlade::DeactivateToPool()
 {
+	SpellStroke.Hide();
 	bPoolAvailable = true;
 	bVisualsSimplified = false;
 	HitCooldowns.Reset();
 	OwnerActor.Reset();
 	SetOwner(nullptr);
 	SetActorHiddenInGame(true);
+	if (MoonRelic) { URogueNiagaraMeshVisual::Sync(Mesh); }
 	SetActorTickEnabled(false);
 	SetActorEnableCollision(false);
 
@@ -338,4 +352,28 @@ void ARogueOrbitingBlade::UpdateTransform()
 
 	SetActorLocation(OwnerLocation + OrbitOffset);
 	SetActorRotation((OwnerLocation - GetActorLocation()).Rotation());
+	if (GetNetMode() == NM_DedicatedServer) { return; }
+
+	// 本地 +X 朝向玩家。只让饰件略微侧倾，命中球和尾迹保持在轨道平面上。
+	const bool bReverse = RotationSpeed < 0.f;
+	if (Mesh && MoonRelic)
+	{
+		const float Phase = FMath::DegreesToRadians(TotalAngle);
+		Mesh->SetRelativeRotation(FRotator(9.f * FMath::Cos(2.f * Phase), 0.f,
+			(bReverse ? 180.f : 0.f) + 6.f * FMath::Sin(Phase)));
+	}
+	if (FMath::IsNearlyZero(RotationSpeed))
+	{
+		SpellStroke.Hide();
+		return;
+	}
+	if (SpellStroke.IsConfigured())
+	{
+		const double Span = SizeMultiplier * SpellStroke.Size.X;
+		const FVector Origin = GetActorLocation() + GetActorForwardVector() * (Span * .23)
+			- FVector::UpVector * (11.0 * SizeMultiplier);
+		const float SignedSlot = (bReverse ? -1.f : 1.f) * (1.f + BladeIndex);
+		SpellStroke.Draw(*GetRootComponent(), Origin, GetActorRotation(), FVector2D(Span),
+			FLinearColor(OrbitRadius, Span, SignedSlot, BladeCount));
+	}
 }
