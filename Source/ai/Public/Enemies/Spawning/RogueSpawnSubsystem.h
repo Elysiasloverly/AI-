@@ -1,4 +1,4 @@
-﻿// 敌人生成子系统 —— 管理敌人生成、波次推进与生成位置计算
+// 敌人生成子系统 —— 管理敌人生成、波次推进与生成位置计算
 #pragma once
 
 #include "CoreMinimal.h"
@@ -52,6 +52,7 @@ public:
 
     void SetSpawningSuspended(bool bSuspended) { bSpawningSuspended = bSuspended; }
     bool IsSpawningSuspended() const { return bSpawningSuspended; }
+    bool HasFinishedNormalSpawning(const FRogueRunState& RunState) const;
     /** 名额已用完（或所有类型的每波名额都已用完），且本波 Boss 已成功生成。 */
     bool HasFinishedWaveSpawning(const FRogueRunState& RunState) const;
     /** 本波生成完成，场上无剩余敌人，且 Boss 已击败。 */

@@ -1,4 +1,4 @@
-﻿#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS
 
 #include "Combat/Pooling/RogueCombatPoolSubsystem.h"
 #include "Components/BoxComponent.h"
@@ -246,12 +246,21 @@ bool FRogueGroundSpawnBossRetryTest::RunTest(const FString& Parameters)
 	(void)Parameters;
 	using namespace RogueGroundSpawnTests;
 	FFixture F; if (!F.Initialize(*this)) { return false; }
-	F.Settings.SpawnInterval = 1.0f; F.Configure();
+	F.Settings.SpawnInterval = 1.0f;
+	auto* Balance = NewObject<URogueGameBalanceAsset>(F.World);
+	Balance->Spawn.BaseEnemiesPerWave = 1;
+	Balance->Spawn.EnemiesPerWaveIncrement = 0;
+	Balance->EnemyWaveEntries = {{1, ERogueEnemyType::Rifleman, 1}};
+	F.Spawner->Configure(F.EnemyClass, {}, F.Settings, F.BossSettings, Balance, nullptr);
 	F.State.CurrentWave = 10;
-	F.State.SpawnTimer = 1000.0f; // Isolate Boss scheduling from ordinary enemies.
+	auto* Floor = F.Box(FVector(0,0,-20), FVector(20000,20000,20));
+	auto* Normal = F.Spawn(*this);
+	if (!Normal) return false;
+	Normal->DeactivateToPool();
+	Floor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	F.Spawner->TickSpawning(0.01f, F.State, F.Player, F.Region);
 	TestFalse(TEXT("The first Boss attempt fails without a floor"), F.State.bBossAlive);
-	F.Box(FVector(0.0f, 0.0f, -20.0f), FVector(20000.0f, 20000.0f, 20.0f));
+	Floor->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	F.Spawner->TickSpawning(0.01f, F.State, F.Player, F.Region);
 	TestFalse(TEXT("The next frame does not run another Boss search"), F.State.bBossAlive);
 	TestNull(TEXT("No Boss is active before its retry interval"), F.ActiveEnemy());

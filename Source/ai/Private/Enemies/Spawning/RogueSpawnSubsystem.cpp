@@ -1,4 +1,4 @@
-﻿// 敌人生成子系统 —— 实现
+// 敌人生成子系统 —— 实现
 #include "Enemies/Spawning/RogueSpawnSubsystem.h"
 
 #include "Combat/Pooling/RogueCombatPoolSubsystem.h"
@@ -294,12 +294,18 @@ bool IsBossEncounterWave(int32 Wave,int32 Interval)
 }
 }
 
+bool URogueSpawnSubsystem::HasFinishedNormalSpawning(const FRogueRunState& RunState) const
+{
+    return RunState.bInFinalArena || (CountedWave == RunState.CurrentWave && WaveEnemyBudget > 0
+        && !HasRemainingNormalWaveBudget(RunState.CurrentWave));
+}
+
 bool URogueSpawnSubsystem::HasFinishedWaveSpawning(const FRogueRunState& RunState) const
 {
-    if (CountedWave != RunState.CurrentWave || WaveEnemyBudget <= 0) return false;
+    if (RunState.CurrentWave == ARogueGameMode::VictoryWave && !RunState.bInFinalArena) return false;
     const bool bBossWave = IsBossEncounterWave(RunState.CurrentWave,BossSettings.BossWaveInterval);
     if (bBossWave && RunState.LastBossWaveSpawned != RunState.CurrentWave) return false;
-    return !HasRemainingNormalWaveBudget(RunState.CurrentWave);
+    return HasFinishedNormalSpawning(RunState);
 }
 
 bool URogueSpawnSubsystem::IsWaveComplete(const FRogueRunState& RunState) const
@@ -321,17 +327,24 @@ void URogueSpawnSubsystem::TickSpawning(float DeltaSeconds, FRogueRunState& RunS
 		ResetWaveSpawnCounts(RunState.CurrentWave);
 	}
 
-	BossSpawnRetryTimer = FMath::Max(0.0f, BossSpawnRetryTimer - DeltaSeconds);
-	if (IsBossEncounterWave(RunState.CurrentWave,BossSettings.BossWaveInterval) &&
-		BossSpawnRetryTimer <= 0.0f && !RunState.bBossAlive && RunState.LastBossWaveSpawned != RunState.CurrentWave)
-	{
-		SpawnBoss(RunState, Character, Region);
-		// 无有效地面时避免每帧重试整套射线；不消耗本波 Boss 名额。
-		if (!RunState.bBossAlive) { BossSpawnRetryTimer = FMath::Max(0.1f, SpawnSettings.SpawnInterval); }
-	}
+    // 先用完本波所有可生成的小怪名额。两批之间即使暂时清场也不能提前出 Boss。
+    if (HasFinishedNormalSpawning(RunState))
+    {
+        if (RunState.CurrentWave == ARogueGameMode::VictoryWave && !RunState.bInFinalArena) return;
+        if (!IsBossEncounterWave(RunState.CurrentWave, BossSettings.BossWaveInterval)
+            || RunState.bBossAlive || RunState.LastBossWaveSpawned == RunState.CurrentWave) return;
 
-    // 达到本波总量后不再补刷；昼夜均由 GameMode 等待清场后切波。Boss 失败重试仍在上方调度。
-    if (!HasRemainingNormalWaveBudget(RunState.CurrentWave)) return;
+        BossSpawnRetryTimer = FMath::Max(0.f, BossSpawnRetryTimer - DeltaSeconds);
+        if (BossSpawnRetryTimer > 0.f) return;
+
+        const auto* Tracker = GetWorld()->GetSubsystem<URogueEnemyTrackerSubsystem>();
+        if (!Tracker || Tracker->GetActiveEnemyCount() != 0) return;
+
+        SpawnBoss(RunState, Character, Region);
+        // 出生点查找失败时保留本波，按间隔重试。成功前不允许进入休整、切图或结算。
+        if (!RunState.bBossAlive) BossSpawnRetryTimer = FMath::Max(.1f, SpawnSettings.SpawnInterval);
+        return;
+    }
 
 	const FRogueSpawnCadence SpawnCadence = RogueGameModeRules::BuildSpawnCadence(
         RunState.CurrentWave, SpawnSettings.SpawnInterval, BalanceAsset, RateScale(GetWorld()));
@@ -352,7 +365,7 @@ void URogueSpawnSubsystem::TickSpawning(float DeltaSeconds, FRogueRunState& RunS
 
 bool URogueSpawnSubsystem::SpawnEnemy(FRogueRunState& RunState, ARogueCharacter* Character, const ARogueEnemySpawnRegion* Region)
 {
-    if (bSpawningSuspended || RunState.bGameOver) { return false; }
+    if (bSpawningSuspended || RunState.bGameOver || RunState.bInFinalArena) { return false; }
 	if (!IsValid(Character) || Character->IsDead())
 	{
 		return false;
@@ -427,6 +440,7 @@ bool URogueSpawnSubsystem::SpawnEnemy(FRogueRunState& RunState, ARogueCharacter*
 
 void URogueSpawnSubsystem::SpawnBoss(FRogueRunState& RunState, ARogueCharacter* Character, const ARogueEnemySpawnRegion* Region)
 {
+    if (RunState.CurrentWave == ARogueGameMode::VictoryWave && !RunState.bInFinalArena) return;
     if (bSpawningSuspended || RunState.bGameOver || RunState.bBossAlive || RunState.LastBossWaveSpawned == RunState.CurrentWave) { return; }
 	if (!IsValid(Character) || Character->IsDead())
 	{
@@ -557,6 +571,13 @@ bool URogueSpawnSubsystem::FindSpawnLocation(float DesiredDistance, float Minimu
             && IsSpawnLocationClearOfPlayers(OutLocation, MinimumDistance)
             && (bFlying || IsSpawnLocationClearOfEnemies(GetWorld(), OutLocation, Enemy));
     };
+    // The final arena faces the sunset. Prefer the open water in that direction, while
+    // retaining the regular capsule, floor and player safety checks and fallback search.
+    if (Region->ActorHasTag(TEXT("SkyMirror.Entry")))
+    {
+        const FVector TowardSun = Region->GetActorForwardVector() + Region->GetActorRightVector() * .30;
+        if (TryCandidate(PlayerLocation + TowardSun.GetSafeNormal() * DesiredDistance)) return true;
+    }
     bool bNearbyFallback=false;
     const float ActiveDistance=FMath::Max(DesiredDistance*1.25f,MinimumDistance+300.f);
     if (bFixedRanged)

@@ -4,6 +4,7 @@
 
 bool FRogueBattleStageSettings::ContainsMap(const FString& Package,bool bNight) const
 {
+    if(Package == RogueBattleMaps::FinalArena) return false;
     if(Package==(bNight?NightMap:DayMap).ToSoftObjectPath().GetLongPackageName())return true;
     return (bNight?NightMaps:DayMaps).ContainsByPredicate([&](const auto& Map){return Map.ToSoftObjectPath().GetLongPackageName()==Package;});
 }
@@ -13,11 +14,11 @@ FString FRogueBattleStageSettings::ChooseMap(bool bNight,const FString& Exclude)
     for(const auto& Map:(bNight?NightMaps:DayMaps))
     {
         const FString Package=Map.ToSoftObjectPath().GetLongPackageName();
-        if(!Package.IsEmpty()&&Package!=Exclude&&FPackageName::DoesPackageExist(Package))Valid.AddUnique(Package);
+        if(!Package.IsEmpty() && Package != RogueBattleMaps::FinalArena && Package!=Exclude&&FPackageName::DoesPackageExist(Package))Valid.AddUnique(Package);
     }
     if(!Valid.IsEmpty())return Valid[FMath::RandHelper(Valid.Num())];
     const FString Fallback=(bNight?NightMap:DayMap).ToSoftObjectPath().GetLongPackageName();
-    return Fallback!=Exclude&&FPackageName::DoesPackageExist(Fallback)?Fallback:FString();
+    return Fallback != RogueBattleMaps::FinalArena && Fallback!=Exclude&&FPackageName::DoesPackageExist(Fallback)?Fallback:FString();
 }
 FString RogueBattleMaps::ChooseInitialDay(const FString& Fallback)
 {

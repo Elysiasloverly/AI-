@@ -9,6 +9,8 @@
 void URogueSettingsMenuWidgetBase::NativeConstruct()
 {
 	Super::NativeConstruct();
+	if (auto* Toggle = Cast<UButton>(GetWidgetFromName(TEXT("Button_FrameRate"))))
+		Toggle->OnClicked.AddUniqueDynamic(this, &ThisClass::RequestToggleFrameRate);
 	URogueMusicSubsystem::BindWidgetButtonSounds(this);
 	if (auto* Button = Cast<UButton>(GetWidgetFromName(TEXT("Button_MusicMinus"))))
 		Button->OnClicked.AddUniqueDynamic(this, &ThisClass::RequestMusicVolumeDown);
@@ -25,7 +27,11 @@ void URogueSettingsMenuWidgetBase::UpdateSettingsView(const FRogueSettingsMenuVi
 {
 	SetVisibility(RogueMenuWidgetHelpers::GetMenuVisibility(InViewData.bVisible));
 	OnSettingsViewUpdated(InViewData);
-	// 保留原有 0–4 行蓝图事件，新增音乐行由同一份视图数据更新。
+	// 蓝图更新原有 0–4 行，其余行使用同一份视图数据。
+	if (InViewData.Rows.IsValidIndex(6))
+	{
+		if (auto* Text = Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_Value6")))) Text->SetText(InViewData.Rows[6].ValueText);
+	}
 	if (InViewData.Rows.IsValidIndex(5))
 	{
 		if (auto* Text = Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_Label5")))) Text->SetText(InViewData.Rows[5].LabelText);
@@ -129,4 +135,9 @@ void URogueSettingsMenuWidgetBase::RequestToggleDisplayMode()
 	{
 		RogueHUD->RequestToggleDisplayModeFromSettingsMenu();
 	}
+}
+
+void URogueSettingsMenuWidgetBase::RequestToggleFrameRate()
+{
+	if (ARogueHUD* HUD = OwningRogueHUD.Get()) HUD->RequestToggleFrameRateFromSettingsMenu();
 }

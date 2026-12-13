@@ -24,5 +24,6 @@ protected:
 private:
     int32 SecondsRemaining = -1;
     bool bCountdownVisible = false;
+    bool bLastFinalDestination = false;
     bool bLastNextStageIsNight = true;
 };

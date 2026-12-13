@@ -69,6 +69,14 @@ struct FRogueWaveProgressionTestAccess
         auto* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Data/Enemies/DT_EnemyArchetypes.DT_EnemyArchetypes"));
         Spawn->Configure(ARogueEnemy::StaticClass(),Classes,Mode->SpawnSettings,Mode->BossSettings,Mode->LoadedGameBalanceAsset,Table);
     }
+    // Simulate creation of a fresh destination GameMode for the remaining combat assertions.
+    static void EnterFinalArena(ARogueGameMode* Mode)
+    {
+        Mode->StageView = FRogueBattleStageView();
+        Mode->RunState.bInFinalArena = true;
+        Mode->bDayStageMap = false;
+        Mode->GetWorld()->GetSubsystem<URogueSpawnSubsystem>()->SetSpawningSuspended(false);
+    }
     static void FirstNightBoundary(ARogueGameMode* Mode)
     { PrepareVictoryBoundary(Mode,40); Mode->RunState.BattleStageIndex=1; Mode->StageView.Phase=ERogueBattleStage::Night; }
 
@@ -114,11 +122,16 @@ namespace RogueWaveProgressionTests
             return Player->IsAlive();
         }
         void Step(float Delta=.1f) { FRogueWaveProgressionTestAccess::Step(Mode,Delta); }
-        void FinishCurrentWave()
+        void ClearNormalBudget()
         {
             for(int I=0;I<10000&&!Spawn->HasFinishedWaveSpawning(FRogueWaveProgressionTestAccess::Run(Mode));++I)
                 if(!Spawn->SpawnEnemy(FRogueWaveProgressionTestAccess::Run(Mode),Player,Region)) break;
-            while(Find())Clear();while(Find(true))Clear(true);
+            while(Find())Clear();
+        }
+        void FinishCurrentWave()
+        {
+            ClearNormalBudget();
+            while(Find(true))Clear(true);
             FRogueWaveProgressionTestAccess::Run(Mode).bBossAlive=false;
         }
         ARogueEnemy* Find(bool bBoss=false)
@@ -276,11 +289,56 @@ bool FRogueWaveFailureAndBossTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("No enemies created is not a completed wave"),F.Mode->GetCurrentWave(),1);
     TestFalse(TEXT("Boss failure is not a completed generation"),F.Spawn->HasFinishedWaveSpawning(FRogueWaveProgressionTestAccess::Run(F.Mode)));
     F.Floor->SetCollisionEnabled(ECollisionEnabled::QueryOnly);F.Step(1);
-    if(!TestNotNull(TEXT("Boss retry succeeds"),F.Find(true))||!TestNotNull(TEXT("Ordinary budget succeeds"),F.Find()))return false;
-    F.Clear();F.Step();TestEqual(TEXT("Living Boss holds the wave"),F.Mode->GetCurrentWave(),1);
+    if(!TestNotNull(TEXT("Ordinary spawn retries first"),F.Find()))return false;
+    F.Step(10.f);
+    TestNull(TEXT("The last survivor blocks the Boss"),F.Find(true));
+    F.Clear();
+    F.Floor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    F.Step();
+    TestFalse(TEXT("Boss failure cannot end the wave"),F.Spawn->IsWaveComplete(FRogueWaveProgressionTestAccess::Run(F.Mode)));
+    F.Floor->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    F.Step(1.f);
+    if(!TestNotNull(TEXT("Boss retry succeeds after the last survivor"),F.Find(true)))return false;
+    F.Step(10.f);
+    TestEqual(TEXT("No duplicate Boss or new normals"),F.Tracker->GetActiveEnemyCount(),1);
+    TestEqual(TEXT("Living Boss holds the wave"),F.Mode->GetCurrentWave(),1);
     F.Clear(true);F.Step();TestEqual(TEXT("Boss flag also guards against a missed kill notification"),F.Mode->GetCurrentWave(),1);
     FRogueWaveProgressionTestAccess::Run(F.Mode).bBossAlive=false;F.Step();F.Step(3.f);
     TestEqual(TEXT("Only after Boss defeat can the next wave begin"),F.Mode->GetCurrentWave(),2);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueBossAfterNormalsTest,"Rogue.Gameplay.WaveClear.BossWaitsBetweenBatchesAndBeforeTravel",RogueWaveProgressionTests::Flags)
+bool FRogueBossAfterNormalsTest::RunTest(const FString&)
+{
+    RogueWaveProgressionTests::FFixture F;
+    if (!F.Initialize(3,1)) return false;
+    FRogueWaveProgressionTestAccess::FinalDay(F.Mode,1);
+    auto& Run=FRogueWaveProgressionTestAccess::Run(F.Mode);
+    F.Step(.001f);
+    if (!TestNotNull(TEXT("First normal batch exists"),F.Find())) return false;
+    TestNull(TEXT("Boss stays off the field at wave start"),F.Find(true));
+    F.Clear();
+    F.Step(.001f);
+    TestEqual(TEXT("The gap between batches stays empty"),F.Tracker->GetActiveEnemyCount(),0);
+    TestFalse(TEXT("The empty gap does not finish spawning"),F.Spawn->HasFinishedWaveSpawning(Run));
+    F.Step(5.f);
+    TestEqual(TEXT("All three ordinary enemies were spawned"),F.Spawn->GetSpawnedCountThisWave(),3);
+    F.Clear();
+    F.Step(5.f);
+    TestEqual(TEXT("Only the last normal remains"),F.Tracker->GetActiveEnemyCount(),1);
+    TestNull(TEXT("The last normal still blocks the Boss"),F.Find(true));
+    TestFalse(TEXT("The stage must not suspend the pending Boss"),F.Spawn->IsSpawningSuspended());
+    F.Clear();
+    F.Step();
+    if (!TestNotNull(TEXT("The Boss arrives on the next server tick"),F.Find(true))) return false;
+    TestTrue(TEXT("Replicated boss view visible"),F.World->GetGameState<ARogueGameState>()->GetBossHealthView().bVisible);
+    F.Step();
+    TestEqual(TEXT("Map waits for the Boss"),FRogueWaveProgressionTestAccess::Phase(F.Mode),ERogueBattleStage::Clearing);
+    F.Clear(true);
+    Run.bBossAlive=false;
+    F.Step();
+    TestEqual(TEXT("Boss defeat starts travel countdown"),FRogueWaveProgressionTestAccess::Phase(F.Mode),ERogueBattleStage::Countdown);
     return true;
 }
 
@@ -321,13 +379,14 @@ bool FRogueFinalWaveBudgetTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueNightTimedWaveTest,"Rogue.Gameplay.WaveClear.NightWaitsForBudgetSurvivorsAndBoss",RogueWaveProgressionTests::Flags)
 bool FRogueNightTimedWaveTest::RunTest(const FString& Parameters)
 {
-    RogueWaveProgressionTests::FFixture F;if(!F.Initialize(3))return false;
+    RogueWaveProgressionTests::FFixture F;if(!F.Initialize(3,21))return false;
     FRogueWaveProgressionTestAccess::Night(F.Mode,F.Balance);
     TestEqual(TEXT("Actual night recognized"),FRogueWaveProgressionTestAccess::Phase(F.Mode),ERogueBattleStage::Night);
     F.Step(.1f);F.Step(1000);TestEqual(TEXT("Long time cannot advance night"),F.Mode->GetCurrentWave(),21);
-    F.Spawn->SpawnBoss(FRogueWaveProgressionTestAccess::Run(F.Mode),F.Player,F.Region);
-    TestNotNull(TEXT("Boss created"),F.Find(true));
-    F.Step(1000);TestEqual(TEXT("Night Boss and survivors hold wave"),F.Mode->GetCurrentWave(),21);
+    TestNull(TEXT("Night boss waits for the normal waves"),F.Find(true));
+    F.ClearNormalBudget();F.Step();
+    TestNotNull(TEXT("Night boss created by scheduler"),F.Find(true));
+    F.Step(1000);TestEqual(TEXT("Night Boss holds wave"),F.Mode->GetCurrentWave(),21);
     F.FinishCurrentWave();F.Step();F.Step(3.f);TestEqual(TEXT("Cleared night starts exactly next wave"),F.Mode->GetCurrentWave(),22);
     TestEqual(TEXT("Replicated snapshot follows clear"),F.World->GetGameState<ARogueGameState>()->GetCurrentWave(),22);
     return true;
@@ -366,6 +425,7 @@ bool FRogueBossCatalogCompositionTest::RunTest(const FString&)
         const auto VerifyWave = [&](int32 Wave, int32 ExpectedCount)
         {
             Run.CurrentWave = Wave;
+            Run.bInFinalArena = Wave == ARogueGameMode::VictoryWave;
             const bool bNight = (Wave > 20 && Wave <= 40) || (Wave > 60 && Wave <= 80);
             FRogueWaveProgressionTestAccess::Composition(F.Mode, bNight, 1.f);
             F.Spawn->SpawnBoss(Run, F.Player, F.Region);
@@ -409,6 +469,21 @@ bool FRogueWaveVictoryBoundaryTest::RunTest(const FString& Parameters)
     F.FinishCurrentWave();F.Step();F.Step(3.f);
     TestEqual(TEXT("Exactly 100"),F.Mode->GetCurrentWave(),100);
     TestFalse(TEXT("Reaching 100 alone does not win"),F.Mode->IsVictory());
+    TestNull(TEXT("The final wave also starts with normals"),F.Find(true));
+    F.ClearNormalBudget(); F.Step();
+    F.Spawn->SpawnBoss(Run,F.Player,F.Region);
+    TestNull(TEXT("Boss is absent on the original battlefield"), F.Find(true));
+    const auto Countdown = F.World->GetGameState<ARogueGameState>()->GetBattleStage();
+    TestTrue(TEXT("Clients know the final destination"), Countdown.bFinalDestination);
+    TestEqual(TEXT("Final transition follows the normal clear"), Countdown.Phase, ERogueBattleStage::Countdown);
+    TestTrue(TEXT("Ten seconds on the server clock"), FMath::IsNearlyEqual(Countdown.CountdownDeadline - F.World->GetTimeSeconds(), 10., .001));
+    const float FrozenTime = Run.RunTimeSeconds;
+    F.Step(2.f);
+    TestEqual(TEXT("Countdown excludes combat time"), Run.RunTimeSeconds, FrozenTime);
+    TestFalse(TEXT("Cannot settle on the original map"), F.Mode->IsGameOver());
+    FRogueWaveProgressionTestAccess::EnterFinalArena(F.Mode);
+    F.Step();
+    TestNull(TEXT("Final arena never adds another group"), F.Find(false));
     if (!TestNotNull(TEXT("Final boss spawns even when regular interval is disabled"),F.Find(true))) return false;
     TestTrue(TEXT("Final boss tracked"),Run.bBossAlive);
     F.FinishCurrentWave(); F.Step();
@@ -436,6 +511,11 @@ bool FRogueWaveVictoryHitchTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("Cannot win before clearing"),F.Mode->IsVictory());
     F.FinishCurrentWave();F.Step();F.Step(3.f);TestEqual(TEXT("First clear reaches 99"),F.Mode->GetCurrentWave(),99);
     F.FinishCurrentWave();F.Step();F.Step(3.f);TestFalse(TEXT("Second clear starts the final battle"),F.Mode->IsVictory());
+    TestNull(TEXT("The final wave also starts with normals"),F.Find(true));
+    F.ClearNormalBudget(); F.Step();
+    TestEqual(TEXT("Hitch still reaches the countdown"),FRogueWaveProgressionTestAccess::Phase(F.Mode),ERogueBattleStage::Countdown);
+    FRogueWaveProgressionTestAccess::EnterFinalArena(F.Mode);
+    F.Step();
     if (!TestNotNull(TEXT("Final battle has a boss"),F.Find(true))) return false;
     F.FinishCurrentWave();F.Step();TestTrue(TEXT("Final clear reaches victory"),F.Mode->IsVictory());
     TestEqual(TEXT("Victory at 100"),F.Mode->GetCurrentWave(),100);return true;
@@ -448,9 +528,19 @@ bool FRogueWaveVictoryInitialTest::RunTest(const FString& Parameters)
     FRogueWaveProgressionTestAccess::Run(F.Mode).CurrentWave=100;
     FRogueWaveProgressionTestAccess::FinalDay(F.Mode,100);F.Step();
     TestFalse(TEXT("Entering at 100 starts combat before any travel"),F.Mode->IsVictory());
+    TestNull(TEXT("The final wave also starts with normals"),F.Find(true));
+    auto& Run=FRogueWaveProgressionTestAccess::Run(F.Mode);
+    for (int32 I=0; I<256 && F.Spawn->SpawnEnemy(Run,F.Player,F.Region); ++I) {}
+    F.Step();
+    TestEqual(TEXT("Final wave waits for surviving normals"),FRogueWaveProgressionTestAccess::Phase(F.Mode),ERogueBattleStage::Clearing);
+    TestNull(TEXT("No old-map boss while clearing"), F.Find(true));
+    F.ClearNormalBudget(); F.Step();
+    TestEqual(TEXT("Final wave takes priority over daytime transition"),FRogueWaveProgressionTestAccess::Phase(F.Mode),ERogueBattleStage::Countdown);
+    FRogueWaveProgressionTestAccess::EnterFinalArena(F.Mode);
+    F.Step();
     if (!TestNotNull(TEXT("Final boss is present"),F.Find(true))) return false;
     F.FinishCurrentWave();F.Step();
-    TestTrue(TEXT("Clearing 100 wins before day-stage travel"),F.Mode->IsVictory());
+    TestTrue(TEXT("Final arena clear settles the run"),F.Mode->IsVictory());
     return true;
 }
 
@@ -478,7 +568,7 @@ bool FRogueFirstNightClearTest::RunTest(const FString& Parameters)
 
 // Explicit development-only visual/network verification; never invoked by normal gameplay.
 static FAutoConsoleCommandWithWorld RogueVictoryPreview(TEXT("Rogue.Test.Victory"),
-    TEXT("In a test run, advance wave 99 across the actual victory boundary."),
+    TEXT("Jump to the normal-enemy part of wave 100. Clear it to travel to Sky Mirror."),
     FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
     {
         if(auto* Mode=World?World->GetAuthGameMode<ARogueGameMode>():nullptr)

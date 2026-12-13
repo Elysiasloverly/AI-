@@ -1,4 +1,5 @@
 #include "Combat/Projectiles/RogueBossAttackActor.h"
+#include "Audio/RogueMusicSubsystem.h"
 #include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/Visuals/RogueGroundEffectFade.h"
 #include "Combat/Visuals/RogueBossMonumentLayer.h"
@@ -308,6 +309,25 @@ void ARogueBossAttackActor::Tick(float Delta)
     if (HasAuthority() && Payload.Shape==ERogueBossAttackShape::CrossfireOrb && !Payload.bReleased
         && ServerTime()-Payload.StartServerTime>=FMath::Max(.4f,S.WarningSeconds)) Release(Payload.Direction);
     const float Age=FMath::Max(0.f,ServerTime()-Payload.StartServerTime);
+    if (!bReleaseSoundHandled && GetNetMode()!=NM_DedicatedServer)
+    {
+        const bool bTimed=Payload.Shape==ERogueBossAttackShape::Meteor || Payload.Shape==ERogueBossAttackShape::IceSpike;
+        const float Delay=bTimed ? FMath::Max(.4f,S.WarningSeconds) : 0.f;
+        const bool bWaiting=bTimed ? Age<Delay : !Payload.bReleased;
+        if (bWaiting && !bWarningSoundHandled)
+        {
+            bWarningSoundHandled=true;
+            if (Age<.2f)
+                if (auto* Audio=URogueMusicSubsystem::GetAudioSystem(this)) Audio->PlayEventSound(TEXT("BossWarning"), .34f, .42f, true);
+        }
+        if (!bWaiting)
+        {
+            bReleaseSoundHandled=true;
+            if (Age-Delay<.25f)
+                if (auto* Audio=URogueMusicSubsystem::GetAudioSystem(this))
+                    Audio->PlayEventSound(FName(*StaticEnum<ERogueBossAttackShape>()->GetNameStringByValue(int64(Payload.Shape))), .57f, .14f, true);
+        }
+    }
     if (Payload.Shape == ERogueBossAttackShape::Beam) UpdateBeamAim(Delta);
     if (Payload.Shape==ERogueBossAttackShape::CrossfireOrb && Payload.bReleased)
     {

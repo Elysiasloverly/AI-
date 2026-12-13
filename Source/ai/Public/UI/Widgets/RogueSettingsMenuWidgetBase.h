@@ -55,6 +55,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Rogue|Settings")
 	void RequestToggleDisplayMode();
 
+	UFUNCTION(BlueprintCallable, Category = "Rogue|Settings")
+	void RequestToggleFrameRate();
+
 protected:
 	virtual void NativeConstruct() override;
 	UFUNCTION(BlueprintImplementableEvent, Category = "Rogue|Settings")

@@ -1,4 +1,5 @@
 #include "Combat/Projectiles/RogueBossVoidPrison.h"
+#include "Audio/RogueMusicSubsystem.h"
 #include "Combat/Visuals/RogueNiagaraMeshVisual.h"
 #include "Combat/Visuals/RogueBossMonumentLayer.h"
 #include "Combat/Projectiles/RogueBossAttackActor.h"
@@ -290,7 +291,13 @@ void ARogueBossVoidPrison::Tick(float DeltaSeconds)
     { Retire();if (HasAuthority()) Destroy();return; }
     const float Age=FMath::Max(0.f,ServerTime()-Layout.StartedAt);
     if (!bFormed && Age>=Layout.WarningSeconds)
-    { if (HasAuthority()) FinishPulls(true);SetFormed(true); }
+    {
+        if (HasAuthority()) FinishPulls(true);
+        SetFormed(true);
+        if (Age-Layout.WarningSeconds<.25f)
+            if (auto* Audio=URogueMusicSubsystem::GetAudioSystem(this))
+                Audio->PlayEventSound(TEXT("VoidPrison"), .57f, .35f, true);
+    }
     if (HasAuthority() && bFormed && ServerTime()>=NextContainmentCheck)
     {
         NextContainmentCheck=ServerTime()+.25f;

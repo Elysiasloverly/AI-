@@ -1,4 +1,4 @@
-﻿#include "Framework/RogueGameMode.h"
+#include "Framework/RogueGameMode.h"
 #include "Debug/RogueSelfTest.h"
 #include "AbilitySystem/RogueGameplayTags.h"
 #include "AbilitySystem/RogueAbilitySystemLibrary.h"
@@ -268,7 +268,7 @@ void ARogueGameMode::HandleRestartRequest(ARoguePlayerState* Requester)
 	const FString MapShortName = UGameplayStatics::GetCurrentLevelName(this, true);
 	const FString MapFolder = FPackageName::GetLongPackagePath(GetWorld()->GetOutermost()->GetName());
 	const FString CurrentLevel = MapFolder / MapShortName;
-    const FString LevelName = (StageSettings.ContainsMap(CurrentLevel,true)||StageSettings.ContainsMap(CurrentLevel,false))
+    const FString LevelName = (CurrentLevel == RogueBattleMaps::FinalArena || StageSettings.ContainsMap(CurrentLevel,true)||StageSettings.ContainsMap(CurrentLevel,false))
         ? StageSettings.ChooseMap(false) : CurrentLevel;
 
 	if (LevelName.IsEmpty())

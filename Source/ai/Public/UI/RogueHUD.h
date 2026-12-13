@@ -106,6 +106,7 @@ public:
 	void RequestResolutionAdjustFromSettingsMenu(bool bIncrease);
 	void RequestFrameLimitAdjustFromSettingsMenu(bool bIncrease);
 	void RequestToggleDisplayModeFromSettingsMenu();
+	void RequestToggleFrameRateFromSettingsMenu();
 	void RequestRestartAfterDeath();
 	void RequestQuitAfterDeath();
 	void RequestReturnToMainMenuAfterDeath();
@@ -208,6 +209,12 @@ private:
 	 *  对真正需要切光标的客户端一点用都没有（这就是"鼠标还在转视角、点不了卡片"的原因）。 */
 	void UpdateInteractionInputMode(const ARogueCharacter* PlayerCharacter);
 	void RefreshPauseSettings();
+	void SyncFrameRateOverlay();
+	void RemoveFrameRateOverlay();
+	bool bShowFrameRate = false;
+	TSharedPtr<class SWidget> FrameRateOverlay;
+	TWeakObjectPtr<class ULocalPlayer> FrameRatePlayer;
+	TWeakObjectPtr<class UGameViewportClient> FrameRateViewport;
 	void RefreshResolutionOptions(const FIntPoint& CurrentResolution, const FIntPoint& InDesktopResolution);
 	void RefreshFrameRateLimitOptions(float CurrentFrameRateLimit);
 	void StepResolution(int32 Direction);

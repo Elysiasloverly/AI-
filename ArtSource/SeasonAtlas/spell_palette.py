@@ -29,13 +29,13 @@ def build():
     def add(bp,key,material,w,h):
         assignments.setdefault(bp,[]).append((key,material,u.Vector2D(w,h)))
     for suffix,art,w,h in [
-        ('OrbitingBlade','Silver',504,504),('ReturningTalisman','Ofuda',465,182),
+        ('OrbitingBlade','Silver',504,504),('ReturningTalisman','Ofuda',562,296),
         ('RocketProjectile','Meteor',790,305),('MortarProjectile','Pearl',465,226),
-        ('LaserBeam','Starlight',100,188),('HellTowerBeam','Inferno',100,156),
+        ('LaserBeam','Starlight',100,276),('HellTowerBeam','Inferno',100,252),
         ('FrostBlade/BP_RogueFrostBlade','MoonSlash',494,494),
         ('FrostBlade/BP_RogueFrostSwordWave','MoonWave',358,425)]:
         key='Projectiles/'+('' if '/' in suffix else 'BP_Rogue')+suffix
-        add(key,'spell_stroke',paint(art),w,h)
+        add(key,'spell_stroke',paint(art,through=art in ('Starlight','Inferno')),w,h)
     add('Projectiles/BP_RogueMortarProjectile','landing_stroke',paint('Hoarfrost'),940,940)
     add('Effects/WeaponCast/BP_IceFlameField','field_boundary_material',paint('SpiritFire'),1,1)
     # Dedicated palettes and silhouettes. Both meteor and snow pearl use the existing glacier damage style.
@@ -45,7 +45,7 @@ def build():
             name=('Impact' if hit else 'Cast')+kind
             cfg='const int motif='+str(i)+'; const bool hit='+('true;' if hit else 'false;')
             size=[245,259,310,315,260,196,317][i] if not hit else 226
-            m=paint(name,'SilverHit' if hit else 'SilverCast',through=True) if kind=='Silver' else paint(name,'SpellAccent',cfg,True)
+            m=paint(name,'SilverHit' if hit else 'SilverCast',through=True) if kind=='Silver' else paint(name,'SilkFlash' if kind in ('Ofuda','Star','Flame') else 'SpellAccent',cfg,True)
             add('Effects/'+folder+'/BP_'+name,'accent_stroke',m,size,size)
     for kind,size in [('IceMeteor',305),('Glacier',284)]:
         name='Blast'+kind

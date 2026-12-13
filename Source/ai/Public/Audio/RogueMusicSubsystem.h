@@ -7,6 +7,7 @@
 #include "RogueMusicSubsystem.generated.h"
 
 class UAudioComponent;
+class ARogueCharacter;
 class UUserWidget;
 class USoundConcurrency;
 
@@ -42,6 +43,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Rogue|Audio") void SetMusicConfig(URogueAudioConfig* Config);
     USoundClass* GetEffectsClass() const;
     /** Local presentation only; routed through effects volume, with a bounded voice budget. */
+    void PlayEventSound(FName Key,float Level,float Interval,bool bBoss=false);
+    void ObserveLocalVitals(const ARogueCharacter& Player);
     void PlayDefeatFeedback(int32 Streak,bool bBoss);
     URogueAudioConfig* GetAudioConfig() const { return LoadedConfig ? LoadedConfig.Get() : MusicConfigAsset.LoadSynchronous(); }
 
@@ -64,6 +67,16 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UAudioComponent>> Channels;
     UPROPERTY(Transient) TObjectPtr<USoundConcurrency> UIButtonConcurrency;
     UPROPERTY(Transient) TObjectPtr<USoundConcurrency> DefeatConcurrency;
+    struct FSoundSnapshot
+    {
+        int32 Money, Experience, Level;
+        float Health, Armor;
+        bool bAlive, bDowned;
+    };
+    TMap<TWeakObjectPtr<const ARogueCharacter>, FSoundSnapshot> LocalVitals;
+    TMap<FName, double> LastEventSeconds;
+    UPROPERTY(Transient) TObjectPtr<USoundConcurrency> ActionVoices;
+    UPROPERTY(Transient) TObjectPtr<USoundConcurrency> BossVoices;
     double LastDefeatSoundTime=-1000;
     TWeakObjectPtr<UAudioComponent> LastUIButtonComponent;
     uint32 UIButtonPressedCount = 0;

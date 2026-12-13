@@ -45,6 +45,7 @@ void ARogueHUD::BeginPlay()
 	Super::BeginPlay();
 
 	RefreshPauseSettings();
+	SyncFrameRateOverlay();
 	RefreshAudioVolumes();
 
 	if (bMainMenuMode)
@@ -242,6 +243,7 @@ void ARogueHUD::ClosePauseMenu()
 
 void ARogueHUD::EndPlay(const EEndPlayReason::Type Reason)
 {
+    RemoveFrameRateOverlay();
     UnregisterPauseInput();
     ClosePauseMenu();
     if (KillFeedbackWidget) { KillFeedbackWidget->RemoveFromParent(); KillFeedbackWidget=nullptr; }

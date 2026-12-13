@@ -72,6 +72,7 @@ private:
     void HideHazardWarning();
     UPROPERTY(ReplicatedUsing=OnRep_Payload) FRogueBossAttackPayload Payload;
     UFUNCTION() void OnRep_Payload(const FRogueBossAttackPayload& Previous);
+    bool bWarningSoundHandled=false, bReleaseSoundHandled=false;
     bool bInitialized=false,bImpacted=false;
     bool bPresentationReady = false;
     bool bVisualsRetired = false;

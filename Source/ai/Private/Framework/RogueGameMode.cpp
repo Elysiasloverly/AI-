@@ -1,4 +1,4 @@
-﻿#include "Framework/RogueGameMode.h"
+#include "Framework/RogueGameMode.h"
 #include "Debug/RogueSelfTest.h"
 #include "AbilitySystem/RogueGameplayTags.h"
 #include "AbilitySystem/RogueAbilitySystemLibrary.h"
@@ -395,7 +395,7 @@ void ARogueGameMode::TickRunSystems(float DeltaSeconds)
     if (StageView.Phase != ERogueBattleStage::Countdown && StageView.Phase != ERogueBattleStage::Travelling)
         RunState.RunTimeSeconds += DeltaSeconds;
     TickWaveShop();
-    if (RunState.CurrentWave < VictoryWave && TickBattleStage(DeltaSeconds)) { return; }
+    if (TickBattleStage(DeltaSeconds)) { return; }
 
     if (URogueSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<URogueSpawnSubsystem>())
     {

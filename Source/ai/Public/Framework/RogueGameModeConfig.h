@@ -148,6 +148,10 @@ struct AI_API FRogueRunState
     UPROPERTY(VisibleAnywhere, Category="Run")
     bool bVictory = false;
 
+    /** 仅由服务器在加载天空之境后设定，同为第 100 波但不再生成普通敌人。 */
+    UPROPERTY(VisibleAnywhere, Category="Run")
+    bool bInFinalArena = false;
+
 	UPROPERTY(VisibleAnywhere, Category = "Run")
 	bool bBossAlive = false;
 

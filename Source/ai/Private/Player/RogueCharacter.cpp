@@ -1,4 +1,5 @@
 #include "Player/RogueCharacter.h"
+#include "Audio/RogueMusicSubsystem.h"
 #include "World/RogueSceneSubsystem.h"
 #include "GameFramework/GameStateBase.h"
 #include "Engine/DataTable.h"
@@ -30,6 +31,8 @@ void ARogueCharacter::Multicast_DashPresentation_Implementation(
     bool bStarting, FVector_NetQuantize Position, FVector_NetQuantizeNormal Direction)
 {
     if (GetNetMode() == NM_DedicatedServer) return;
+    if (bStarting && IsLocallyControlled())
+        if (auto* Audio=URogueMusicSubsystem::GetAudioSystem(this)) Audio->PlayEventSound(TEXT("Dash"), .47f, .1f);
     if (auto* Motion = FindComponentByClass<URoguePlayerMotionComponent>())
         Motion->PlayDashPresentation(bStarting, Position, Direction);
 }
@@ -163,6 +166,8 @@ void ARogueCharacter::Tick(float DeltaSeconds)
 	// 属性镜像在 IsAlive() 早退前同步：
 	// 死亡后 HUD 仍要能读到最终血量（归零），所以这里不能因为死亡就跳过。
 	SyncAttributeMirrors();
+	if (IsLocallyControlled())
+		if (auto* Audio=URogueMusicSubsystem::GetAudioSystem(this)) Audio->ObserveLocalVitals(*this);
 
 	// 节流窗口到期时补弹累计的回血量（否则窗口内最后一跳会一直压着不显示）。
 	TryFlushHealingNumber();

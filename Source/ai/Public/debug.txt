@@ -1,5 +1,1 @@
-Rogue.Test.BossSkill （1-9）
-Rogue.Test.BossSkill SkyfirePillar
-Rogue.Test.BossSkill Crossfire
-Rogue.Test.BossSkill VoidPrison
-Rogue.Test.BossSkill FrozenRevival
+Rogue.Test.BossSkill （1-14）

@@ -114,7 +114,11 @@ void URogueBattlePresentationWidget::RefreshPresentation()
         if(Map.Contains(TEXT("Sakura")))Name=TEXT("樱庭神社");else if(Map.Contains(TEXT("Misty")))Name=TEXT("雾湖冰洲");
         else if(Map.Contains(TEXT("Bamboo")))Name=TEXT("竹林月径");else if(Map.Contains(TEXT("Scarlet")))Name=TEXT("红魔钟庭");
         const bool bNight = Map.Contains(TEXT("Night"));
-        if (!bNight && Wave == 1 && DepartureArt)
+        if (Map.Contains(TEXT("Battle_SkyMirror")))
+        {
+            ShowWaveCue(Wave, FText::FromString(TEXT("天空之境")), FText::FromString(TEXT("终章 · 水天一镜")), false, CueDuration);
+        }
+        else if (!bNight && Wave == 1 && DepartureArt)
         {
             ShowWaveCue(Wave, FText::FromString(TEXT("Baka 出发！")), FText::FromString(TEXT("幻想乡挑战 · 第一站 · ") + Name), false, 3.2f);
             bDepartureCue = true;
@@ -137,8 +141,9 @@ void URogueBattlePresentationWidget::RefreshPresentation()
         LastBoss=Boss.SpawnId;
         const FText* Name=PresentationTheme?PresentationTheme->BossNames.Find(Boss.EnemyType):nullptr;
         const FText* Spell=PresentationTheme?PresentationTheme->BossSpellTitles.Find(Boss.EnemyType):nullptr;
-        const FText Title = Name ? FText::FromString(Name->ToString() + TEXT(" · 异变显现")) : FText::FromString(TEXT("异变显现"));
-        const FText Subtitle = Spell ? *Spell : FText::FromString(TEXT("妖力凝聚 · 留意符阵与弹幕"));
+        const bool bFinalBoss = World->GetMapName().Contains(TEXT("Battle_SkyMirror"));
+        const FText Title = bFinalBoss ? FText::FromString(TEXT("天空之境")) : Name ? FText::FromString(Name->ToString() + TEXT(" · 异变显现")) : FText::FromString(TEXT("异变显现"));
+        const FText Subtitle = bFinalBoss ? FText::FromString(TEXT("终章 · 最终决战")) : Spell ? *Spell : FText::FromString(TEXT("妖力凝聚 · 留意符阵与弹幕"));
         // Boss 状态与波数独立复制。波次横幅还在播放时，将波数一并带入 Boss 提示。
         if (bNewWave || (CueWave == Wave && Wave > 0 && Age < Duration))
             ShowWaveCue(Wave, Title, Subtitle, true, CueDuration);
@@ -162,7 +167,7 @@ void URogueBattlePresentationWidget::RefreshPresentation()
         EntryVeil->SetRenderOpacity(Fade);
         const float Reveal = Stage.Phase == ERogueBattleStage::Travelling
             ? 1.f : FMath::SmoothStep(0.f, 1.2f, 1.2f - Remaining);
-        SetChapterArt(Reveal > 0.f ? (Stage.bNextStageIsNight ? DuskArt.Get() : DawnArt.Get()) : nullptr,
+        SetChapterArt(!Stage.bFinalDestination && Reveal > 0.f ? (Stage.bNextStageIsNight ? DuskArt.Get() : DawnArt.Get()) : nullptr,
             Reveal, 26.f * (1.f - Reveal));
     }
     else if (ChapterArrivalAge >= 1.25f && ActiveChapterArt.IsValid())

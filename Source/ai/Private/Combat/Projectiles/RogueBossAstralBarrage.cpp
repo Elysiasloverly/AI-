@@ -1,4 +1,5 @@
 #include "Combat/Projectiles/RogueBossAstralBarrage.h"
+#include "Audio/RogueMusicSubsystem.h"
 
 #include "AbilitySystem/RogueAbilitySystemLibrary.h"
 #include "AbilitySystem/RogueGameplayTags.h"
@@ -13,6 +14,8 @@
 #include "Misc/App.h"
 #include "Net/UnrealNetwork.h"
 #include "NiagaraComponent.h"
+#include "Combat/Visuals/RogueNiagaraMeshVisual.h"
+#include "Engine/StaticMesh.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Player/RogueCharacter.h"
@@ -61,6 +64,8 @@ ARogueBossAstralBarrage::ARogueBossAstralBarrage()
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> WarningMaterial(TEXT("/Game/GameAssets/ArtDirection/Niagara/M_AstralWarning.M_AstralWarning"));
     OrbSystem = OrbAsset.Object;
     CrownSystem = CrownAsset.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Frame(TEXT("/Game/GameAssets/SeasonAtlas/SM_Season_Meridian/StaticMeshes/SM_Season_Meridian.SM_Season_Meridian"));
+    MeridianMesh = Frame.Object;
     TrailSystem = TrailAsset.Object;
     WarningSystem = WarningAsset.Object;
     ImpactSystem = ImpactAsset.Object;
@@ -189,6 +194,8 @@ UNiagaraComponent* ARogueBossAstralBarrage::AddVisual(UNiagaraSystem* System)
 
 void ARogueBossAstralBarrage::PlayImpact(const FRogueAstralStrike& Strike, int32 Index)
 {
+    if (auto* Audio=URogueMusicSubsystem::GetAudioSystem(this))
+        Audio->PlayEventSound(TEXT("AstralFall"), .43f, .095f, true);
     if (!ImpactSystem) return;
     auto* Burst = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), ImpactSystem,
         FVector(Strike.Ground) + FVector(0, 0, 15), FRotator::ZeroRotator, FVector::OneVector,
@@ -200,8 +207,8 @@ void ARogueBossAstralBarrage::PlayImpact(const FRogueAstralStrike& Strike, int32
     Burst->SetVariableLinearColor(TEXT("User.Tint"), bFinal ? FLinearColor(1.f, .78f, .28f) : FLinearColor(.82f, .40f, 1.f));
     Burst->SetVariableVec2(TEXT("User.CoreSize"), FVector2D(Radius * .7f));
     Burst->SetVariableVec2(TEXT("User.RingSize"), FVector2D(Radius * 2.f));
-    Burst->SetVariableVec2(TEXT("User.ShardSize"), FVector2D(12.f, 37.f));
-    Burst->SetVariableInt(TEXT("User.ShardCount"), bFinal ? 48 : 21);
+    Burst->SetVariableVec2(TEXT("User.ShardSize"), FVector2D(10.f, 52.f));
+    Burst->SetVariableInt(TEXT("User.ShardCount"), bFinal ? 54 : 17);
     Burst->SetVariableFloat(TEXT("User.Duration"), .57f);
     Burst->Activate(true);
     URogueCombatCameraModifier::PlayLocal(GetWorld(), Strike.Ground, bFinal ? .58f : .17f);
@@ -211,10 +218,24 @@ void ARogueBossAstralBarrage::UpdatePresentation(float Now)
 {
     if (Orbs.IsEmpty())
     {
+        if (Now-State.StartedAt<.25f)
+            if (auto* Audio=URogueMusicSubsystem::GetAudioSystem(this))
+                Audio->PlayEventSound(TEXT("AstralCrown"), .54f, .45f, true);
         Orbs.SetNum(State.OrbCount);
         Trails.SetNum(State.OrbCount);
         Warnings.SetNum(State.OrbCount);
         WarningMIDs.SetNum(State.OrbCount);
+        // All rings, inlays and suspended jewels share one Niagara mesh renderer.
+        if (MeridianMesh)
+        {
+            Meridian = AddVisual(GetDefault<URogueNiagaraMeshVisual>()->GetAsset());
+            if (Meridian)
+            {
+                Meridian->SetVariableStaticMesh(TEXT("User.Mesh"), MeridianMesh);
+                Meridian->SetVariableMaterial(TEXT("User.Presentation"), MeridianMesh->GetMaterial(0));
+                Meridian->SetSystemFixedBounds(MeridianMesh->GetBoundingBox().ExpandBy(30.f));
+            }
+        }
         Crown = AddVisual(CrownSystem);
         if (Crown)
         {
@@ -226,6 +247,19 @@ void ARogueBossAstralBarrage::UpdatePresentation(float Now)
     const float Age = Now - State.StartedAt;
     const int32 Tiers = FMath::DivideAndRoundUp(int32(State.OrbCount), 16);
     const FVector OrbitCenter = CrownOrigin();
+    const bool bLast = State.Strikes.Num() == State.OrbCount;
+    const float Fold = bLast ? FMath::SmoothStep(0.f, .38f, Now-State.Strikes.Last().LaunchAt) : 0.f;
+    const float Rise = FMath::SmoothStep(0.f, FMath::Max(.25f, State.FormationSeconds*.68f), Age);
+    const float Spread = FMath::Lerp(1.f,1.29f,FMath::Clamp((Tiers-1)*.5f,0.f,1.f));
+    if (Meridian && Fold < 1.f)
+    {
+        const float Open = FMath::Max(.01f, Rise*(1.f-Fold));
+        const FRotator Spin(6.f*FMath::Sin(Age*1.3f),32.f*Age,6.f*FMath::Cos(Age*1.3f));
+        Meridian->SetWorldLocationAndRotation(OrbitCenter+FVector(0,0,145.f+45.f*Fold),Spin);
+        Meridian->SetWorldScale3D(FVector(Spread*Open,Spread*Open,FMath::Sqrt(Open)));
+        if (!Meridian->IsActive()) Meridian->Activate(true);
+    }
+    else if (Meridian && Meridian->IsActive()) Meridian->DeactivateImmediate();
     if (Crown)
     {
         Crown->SetWorldLocationAndRotation(OrbitCenter + FVector(0, 0, 128.f), FRotator(0, -Age * 29.f, 0));
@@ -239,7 +273,23 @@ void ARogueBossAstralBarrage::UpdatePresentation(float Now)
         {
             if (Orbs[Index]) { Orbs[Index]->DestroyComponent(); Orbs[Index] = nullptr; }
             if (Trails[Index]) { Trails[Index]->DestroyComponent(); Trails[Index] = nullptr; }
-            if (Warnings[Index]) { Warnings[Index]->DestroyComponent(); Warnings[Index] = nullptr; WarningMIDs[Index] = nullptr; }
+            if (Warnings[Index])
+            {
+                // Reuse the decal for a brief, non-red afterimage. The warning ends on the server hit.
+                const bool bFinisher = Index + 1 == State.OrbCount;
+                const float Fade = (Now - Strike->ImpactAt) / (bFinisher ? .54f : .21f);
+                if (Fade < 1.f && WarningMIDs[Index])
+                {
+                    WarningMIDs[Index]->SetVectorParameterValue(TEXT("EffectState"),
+                        FLinearColor(1.f, 1.f, bFinisher ? 1.f : 0.f, FMath::Max(.001f, Fade)));
+                }
+                else
+                {
+                    Warnings[Index]->DestroyComponent();
+                    Warnings[Index] = nullptr;
+                    WarningMIDs[Index] = nullptr;
+                }
+            }
             if (Index >= PresentedCount)
             {
                 PresentedCount = Index + 1;
@@ -273,7 +323,9 @@ void ARogueBossAstralBarrage::UpdatePresentation(float Now)
         if (Orbs[Index])
         {
             Orbs[Index]->SetWorldLocation(Location);
-            const float OrbSize = bInFlight ? 1.85f : 1.38f + .13f * FMath::Cos(Age * 4.f + Index);
+            const float Pulse = .15f * FMath::Cos(Age * 4.f + Index);
+            const float OrbSize = bInFlight ? (Index+1 == State.OrbCount ? 3.25f : 2.6f)
+                : (Strike ? 2.45f : (Tiers > 1 ? 1.82f : 2.02f) + Pulse) * (.28f+.72f*Form);
             Orbs[Index]->SetWorldScale3D(FVector(OrbSize));
             if (!Orbs[Index]->IsActive()) Orbs[Index]->Activate(true);
         }
@@ -283,8 +335,8 @@ void ARogueBossAstralBarrage::UpdatePresentation(float Now)
             Trails[Index]->SetWorldLocation(Location);
             if (!Trails[Index]->IsActive())
             {
-                Trails[Index]->SetVariableFloat(TEXT("User.Width"), 177.f);
-                Trails[Index]->SetVariableFloat(TEXT("User.Duration"), .27f);
+                Trails[Index]->SetVariableFloat(TEXT("User.Width"), 209.f);
+                Trails[Index]->SetVariableFloat(TEXT("User.Duration"), .35f);
                 Trails[Index]->Activate(true);
             }
         }

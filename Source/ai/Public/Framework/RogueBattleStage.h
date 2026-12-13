@@ -23,6 +23,7 @@ struct AI_API FRogueBattleStageView
     GENERATED_BODY()
     UPROPERTY(BlueprintReadOnly) ERogueBattleStage Phase = ERogueBattleStage::Day;
     UPROPERTY(BlueprintReadOnly) double CountdownDeadline = 0;
+    UPROPERTY(BlueprintReadOnly) bool bFinalDestination = false;
     UPROPERTY(BlueprintReadOnly) bool bNextStageIsNight = true;
     UPROPERTY(BlueprintReadOnly) float EnemyAttackSpeedMultiplier = 1;
     UPROPERTY(BlueprintReadOnly) float EnemyCountMultiplier = 1;
@@ -33,7 +34,7 @@ USTRUCT(BlueprintType)
 struct AI_API FRogueBattleStageSettings
 {
     GENERATED_BODY()
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="昼夜切换间隔（波）", ClampMin="1", ClampMax="99", ToolTip="每完成这些波次，停刷并清场，休整倒计时后切换昼夜。默认20：第20、40、60、80波后切图，第100波优先通关。"))
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="昼夜切换间隔（波）", ClampMin="1", ClampMax="99", ToolTip="每完成这些波次，停刷并清场，休整倒计时后切换昼夜。默认20：第20、40、60、80波后切图，第100波单独进入天空之境。"))
     int32 WavesPerStage = 20;
 
 
@@ -45,7 +46,7 @@ struct AI_API FRogueBattleStageSettings
     {
         if (StageIndex < 0) { return MAX_int32; }
         const int64 EndWave = (int64(StageIndex) + 1) * FMath::Clamp(WavesPerStage, 1, 99);
-        // 100 波是胜利入口，不再安排一轮切图倒计时。
+        // 终局有独立的十秒倒计时，不参与昼夜交替。
         return EndWave < 100 ? int32(EndWave) : MAX_int32;
     }
     UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(DisplayName="昼夜切图倒计时", ClampMin="1", ToolTip="每次昼夜切图清场后的休整时长，倒计时结束由服务器统一切换到下一阶段的昼夜地图。", Units="s"))
@@ -74,11 +75,13 @@ struct AI_API FRogueBattleStageSettings
 
 namespace RogueBattleMaps
 {
+    inline constexpr TCHAR FinalArena[] = TEXT("/Game/Map/Final/Battle_SkyMirror");
+    inline constexpr double FinalCountdown = 10.;
     /** Shared single-player / lobby entry. Reads the same balance asset as battle travel. */
     AI_API FString ChooseInitialDay(const FString& Fallback);
 }
 
-/** 只承接同一局的日夜切图；不写本地存档，也不承接主菜单开局或死亡重开。 */
+/** 承接同一局的昼夜和最终战切图；不写本地存档，也不承接主菜单开局或死亡重开。 */
 UCLASS()
 class AI_API URogueRunTravelSubsystem : public UGameInstanceSubsystem
 {

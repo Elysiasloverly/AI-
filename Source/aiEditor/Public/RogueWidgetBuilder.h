@@ -20,6 +20,9 @@ class URogueWidgetBuilder : public UBlueprintFunctionLibrary
 
 public:
     UFUNCTION(BlueprintCallable, Category="Rogue|Editor")
+    static bool AddFrameRateToggle(UWidgetBlueprint* Blueprint);
+
+    UFUNCTION(BlueprintCallable, Category="Rogue|Editor")
     static bool BuildNightTransition(UWidgetBlueprint* Blueprint);
 	/** Create the default editable multiplayer page (0 choice, 1 browser, 2 lobby). */
 	UFUNCTION(BlueprintCallable, Category="Rogue|Editor")

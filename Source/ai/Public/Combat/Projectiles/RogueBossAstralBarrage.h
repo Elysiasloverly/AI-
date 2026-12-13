@@ -60,6 +60,8 @@ private:
     UPROPERTY() TObjectPtr<UNiagaraSystem> WarningSystem;
     UPROPERTY() TObjectPtr<UNiagaraSystem> ImpactSystem;
     UPROPERTY() TObjectPtr<UMaterialInterface> WarningArt;
+    UPROPERTY() TObjectPtr<class UStaticMesh> MeridianMesh;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> Meridian;
     UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> Crown;
     UPROPERTY(Transient) TArray<TObjectPtr<UNiagaraComponent>> Orbs;
     UPROPERTY(Transient) TArray<TObjectPtr<UNiagaraComponent>> Trails;
