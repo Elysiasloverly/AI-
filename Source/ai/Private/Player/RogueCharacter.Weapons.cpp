@@ -447,6 +447,10 @@ void ARogueCharacter::RefreshWeaponBonusSnapshotFromAttributes()
 	Values.ProjectileBurst = AttributeSet->GetProjectileBurstBonus();
 	Values.RocketBlastRadius = AttributeSet->GetRocketBlastRadiusBonus();
 	Values.HellTowerDamageRamp = AttributeSet->GetHellTowerDamageRampBonus();
+	Values.RocketGroundSlow = AttributeSet->GetRocketGroundSlowBonus();
+	Values.LaserRefractionRetention = AttributeSet->GetLaserRefractionRetentionBonus();
+	Values.HellTowerLifesteal = AttributeSet->GetHellTowerLifestealBonus();
+	Values.MortarSplashCount = AttributeSet->GetMortarSplashCountBonus();
 	Values.TalismanCount = AttributeSet->GetTalismanCountBonus();
 	Values.TalismanPierce = AttributeSet->GetTalismanPierceBonus();
 	Values.TalismanRepeat = AttributeSet->GetTalismanRepeatBonus();

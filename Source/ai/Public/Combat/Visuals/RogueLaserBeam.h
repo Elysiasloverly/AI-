@@ -98,7 +98,7 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UStaticMeshComponent> EndRingMesh;
 
-	UPROPERTY(EditDefaultsOnly, Category = "外观|材质", meta = (DisplayName = "使用组件材质", ToolTip = "启用时保留 BeamMesh、GlowMesh 和两端圆环组件的材质槽；关闭时使用下方激光/地狱塔材质配置覆盖槽位。"))
+	UPROPERTY(EditDefaultsOnly, Category = "外观|材质", meta = (DisplayName = "使用组件材质", ToolTip = "启用时保留 BeamMesh、GlowMesh 和两端圆环组件的材质槽；关闭时使用下方流光/凝辉材质配置覆盖槽位。"))
 	bool bUseBlueprintComponentMaterials = false;
 
 	UPROPERTY(EditDefaultsOnly, Category = "外观|激光材质", meta = (DisplayName = "主光束材质", ToolTip = "在类默认值设置此材质；留空使用网格自身默认材质。", EditCondition = "!bUseBlueprintComponentMaterials", EditConditionHides))
@@ -110,13 +110,13 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "外观|激光材质", meta = (DisplayName = "端点圆环材质", ToolTip = "在类默认值设置此材质；留空使用网格自身默认材质。", EditCondition = "!bUseBlueprintComponentMaterials", EditConditionHides))
 	TObjectPtr<UMaterialInterface> PlayerRingMaterial;
 
-	UPROPERTY(EditDefaultsOnly, Category = "外观|地狱塔材质", meta = (DisplayName = "主光束材质", ToolTip = "在类默认值设置此材质；留空使用网格自身默认材质。", EditCondition = "!bUseBlueprintComponentMaterials", EditConditionHides))
+	UPROPERTY(EditDefaultsOnly, Category = "外观|凝辉材质", meta = (DisplayName = "主光束材质", ToolTip = "在类默认值设置此材质；留空使用网格自身默认材质。", EditCondition = "!bUseBlueprintComponentMaterials", EditConditionHides))
 	TObjectPtr<UMaterialInterface> InfernoBeamMaterial;
 
-	UPROPERTY(EditDefaultsOnly, Category = "外观|地狱塔材质", meta = (DisplayName = "光晕材质", ToolTip = "在类默认值设置此材质；留空使用网格自身默认材质。", EditCondition = "!bUseBlueprintComponentMaterials", EditConditionHides))
+	UPROPERTY(EditDefaultsOnly, Category = "外观|凝辉材质", meta = (DisplayName = "光晕材质", ToolTip = "在类默认值设置此材质；留空使用网格自身默认材质。", EditCondition = "!bUseBlueprintComponentMaterials", EditConditionHides))
 	TObjectPtr<UMaterialInterface> InfernoGlowMaterial;
 
-	UPROPERTY(EditDefaultsOnly, Category = "外观|地狱塔材质", meta = (DisplayName = "端点圆环材质", ToolTip = "在类默认值设置此材质；留空使用网格自身默认材质。", EditCondition = "!bUseBlueprintComponentMaterials", EditConditionHides))
+	UPROPERTY(EditDefaultsOnly, Category = "外观|凝辉材质", meta = (DisplayName = "端点圆环材质", ToolTip = "在类默认值设置此材质；留空使用网格自身默认材质。", EditCondition = "!bUseBlueprintComponentMaterials", EditConditionHides))
 	TObjectPtr<UMaterialInterface> InfernoRingMaterial;
 
 	UPROPERTY(EditDefaultsOnly, Category = "外观|几何", meta = (DisplayName = "光晕网格沿Z轴延伸", ToolTip = "用于Shape_Cylinder一类纵轴为Z的网格；在蓝图中把GlowMesh旋转到沿光束方向，再启用此项。长度仍按起终点计算。"))
@@ -134,7 +134,7 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "外观|激光样式", meta = (DisplayName = "激光样式"))
 	FRogueLaserBeamVisualStyle PlayerVisualStyle;
 
-	UPROPERTY(EditDefaultsOnly, Category = "外观|地狱塔样式", meta = (DisplayName = "地狱塔样式"))
+	UPROPERTY(EditDefaultsOnly, Category = "外观|凝辉样式", meta = (DisplayName = "凝辉样式"))
 	FRogueLaserBeamVisualStyle InfernoVisualStyle;
 
 	FTimerHandle ReturnToPoolTimerHandle;

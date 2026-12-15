@@ -32,7 +32,7 @@ void URogueVictoryScreenWidgetBase::RequestReturnToMainMenu()
     {
         bReturning=true;
         if (MainMenuButton) MainMenuButton->SetIsEnabled(false);
-        HUD->RequestReturnToMainMenuAfterDeath();
+        HUD->RequestReturnToMainMenu();
     }
 }
 

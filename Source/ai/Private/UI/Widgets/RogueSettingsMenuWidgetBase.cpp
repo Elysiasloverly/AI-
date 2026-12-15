@@ -11,6 +11,10 @@ void URogueSettingsMenuWidgetBase::NativeConstruct()
 	Super::NativeConstruct();
 	if (auto* Toggle = Cast<UButton>(GetWidgetFromName(TEXT("Button_FrameRate"))))
 		Toggle->OnClicked.AddUniqueDynamic(this, &ThisClass::RequestToggleFrameRate);
+	if (auto* Toggle = Cast<UButton>(GetWidgetFromName(TEXT("Button_DamagePerSecond"))))
+		Toggle->OnClicked.AddUniqueDynamic(this, &ThisClass::RequestToggleDamagePerSecond);
+	if (auto* Toggle = Cast<UButton>(GetWidgetFromName(TEXT("Button_SkillIcons"))))
+		Toggle->OnClicked.AddUniqueDynamic(this, &ThisClass::RequestToggleSkillIcons);
 	URogueMusicSubsystem::BindWidgetButtonSounds(this);
 	if (auto* Button = Cast<UButton>(GetWidgetFromName(TEXT("Button_MusicMinus"))))
 		Button->OnClicked.AddUniqueDynamic(this, &ThisClass::RequestMusicVolumeDown);
@@ -28,14 +32,13 @@ void URogueSettingsMenuWidgetBase::UpdateSettingsView(const FRogueSettingsMenuVi
 	SetVisibility(RogueMenuWidgetHelpers::GetMenuVisibility(InViewData.bVisible));
 	OnSettingsViewUpdated(InViewData);
 	// 蓝图更新原有 0–4 行，其余行使用同一份视图数据。
-	if (InViewData.Rows.IsValidIndex(6))
+	for (int32 Index = 5; Index < InViewData.Rows.Num(); ++Index)
 	{
-		if (auto* Text = Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_Value6")))) Text->SetText(InViewData.Rows[6].ValueText);
-	}
-	if (InViewData.Rows.IsValidIndex(5))
-	{
-		if (auto* Text = Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_Label5")))) Text->SetText(InViewData.Rows[5].LabelText);
-		if (auto* Text = Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_Value5")))) Text->SetText(InViewData.Rows[5].ValueText);
+		const auto& Row = InViewData.Rows[Index];
+		if (auto* Label = Cast<UTextBlock>(GetWidgetFromName(*FString::Printf(TEXT("Text_Label%d"), Index))))
+			Label->SetText(Row.LabelText);
+		if (auto* Value = Cast<UTextBlock>(GetWidgetFromName(*FString::Printf(TEXT("Text_Value%d"), Index))))
+			Value->SetText(Row.ValueText);
 	}
 }
 
@@ -135,6 +138,16 @@ void URogueSettingsMenuWidgetBase::RequestToggleDisplayMode()
 	{
 		RogueHUD->RequestToggleDisplayModeFromSettingsMenu();
 	}
+}
+
+void URogueSettingsMenuWidgetBase::RequestToggleDamagePerSecond()
+{
+	if (ARogueHUD* HUD = OwningRogueHUD.Get()) HUD->RequestToggleDamagePerSecondFromSettingsMenu();
+}
+
+void URogueSettingsMenuWidgetBase::RequestToggleSkillIcons()
+{
+	if (ARogueHUD* HUD = OwningRogueHUD.Get()) HUD->RequestToggleSkillIconsFromSettingsMenu();
 }
 
 void URogueSettingsMenuWidgetBase::RequestToggleFrameRate()

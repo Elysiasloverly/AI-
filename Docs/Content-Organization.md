@@ -70,7 +70,7 @@ C++ 类名、数据表行结构（`FRogueEnemyArchetypeRow`、`FRogueWeaponTable
 
 ## 引用与保留范围
 
-默认战斗地图为 `/Game/Map/Battle_Night`，白天副本为 `/Game/Map/Battle_Day`；已有 C++ 美术加载路径、默认地图配置以及 BP、BPEnum、Input、UMG 的目录保持原位置。玩法数值与配置资产现统一位于 `Data/`，详见 [配置资产说明](Data-Configuration.md)。地图已统一到 `Content/Map/`；旧战斗地图、两张示例地图及无引用构建数据已清理。
+主菜单入口为 `/Game/Map/MainMenu`。常规战斗地图在 `/Game/Map/Day` 与 `/Game/Map/Night`，最终决战使用 `/Game/Map/Final/Battle_SkyMirror`。详见 [地图集合](Map-Collection.md)。玩法配置位于 `Data/`，详见 [配置资产说明](Data-Configuration.md)。
 
 同名资产不代表内容相同。现有 `GameAssets` 资源和原外层包作为两个版本保留，不通过这次目录整理合并或删除。玩法蓝图即使包含网格、材质或特效配置，也留在 `BP/`；界面蓝图留在 `UMG/`。
 
@@ -88,4 +88,3 @@ C++ 类名、数据表行结构（`FRogueEnemyArchetypeRow`、`FRogueWeaponTable
 - 762 个非重定向资产（当时统计）均保留；逐类型数量一致；当前 Content 共 1000 个资产。
 - 352 个移动资产和 29 个玩法/界面蓝图（当时统计），共 381 个对象成功加载；当前 BP 39 + UMG 11 + BPEnum/Input 12 = 51 个资产。美术类型资产全部位于 GameAssets，下层保留原素材包结构。
 - 无新增缺失的包引用；源代码和默认地图配置未修改。
-- 当前地图为 `/Game/Map/MainMenu`、`/Game/Map/Battle_Night` 与 `/Game/Map/Battle_Day`，场景以用户 Map 文件夹版本为准。

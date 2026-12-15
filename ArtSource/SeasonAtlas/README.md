@@ -10,6 +10,12 @@ UE 5.9 的正式日夜关卡保存在 Content/Map/Day 与 Content/Map/Night。�
 | MoonBamboo | 圆月门、短笺、灯绳、鸢尾 | 竹青、蓝绿月色 |
 | ScarletClock | 星钟、调速器、齿轮、旗帜与玫瑰 | 黄铜暮光、紫红夜色 |
 
+## 夜间光照
+
+五张夜间战斗图使用同一条月亮轨迹。按每阶段 20 波计算，第 21 波月升，第 30、31 波保持原有的深夜光照，第 32 波开始月落，最后几波天边逐渐泛亮。第 61～80 波重复这个过程。正式流程仍在清场和倒计时后切换地图。天空之境使用独立光照。
+
+`URogueSceneSubsystem` 读取复制的当前波次和阶段长度。月升、深夜、月落对应 `NightArc` 的 -1、0、1。正常跨波时在本机平滑过渡，新进入地图时对齐当前波次。云层和星光仍可自由运动。`NightArc.hlsl` 从场景主光方向推导月盘方位，供 `Nocturne.hlsl` 和 `NightPrint.hlsl` 共用。更新这三个文件后，可在 UE Python 中运行 `import author`、`author.night_sky()` 和 `for theme in author.palettes: author.grade(theme, True)`，只重建夜空和夜间调色材质。
+
 ## 调整与重建
 
 - 场景和材质已经持久化。正常使用直接打开关卡即可。
@@ -17,6 +23,21 @@ UE 5.9 的正式日夜关卡保存在 Content/Map/Day 与 Content/Map/Night。�
 - UE 编辑器 Python 中将本目录加入 `sys.path` 后导入 `author`。调用 `author.build(['grade'])` 更新场景调色，`author.build(['light'])` 根据 Tools/Presentation/BattleCel.hlsl 更新战斗材质。
 - 首次生成或主动更换布景时，调用 `author.build(['props','worlds'],['Forest'])` 会重新生成指定主题带标签的布景并保存日夜关卡。已有模型的修改还需添加 `refresh`。手动移动过的带标签实例在此操作中会重置，改动应同步到布局源文件。保留 GameAssets/HanamiStudy 的共用材质与神社网格。
 - `SkyfireRite.hlsl` 只对应天焰。运行 `import skyfire` 和 `skyfire.build()` 更新专属材质。Niagara 系统 NS_BossMonument 的 User.Presentation 接受由 URogueBossMonumentLayer 分配的材质。地面法阵、金轮、火雨、光柱和冲击波分别使用模式 7、8、9、10、12。模式 11 留空。
+
+## 战斗场景静态阴影
+
+- 五张正式地图的日夜关卡和花见样板使用 `StaticLight` 离线生成的静态遮挡。方向光保留颜色与方向变化，关卡光源的 `Cast Shadows` 已关闭。主光的 `Baka.BakedSun` 标签让 `URogueSceneSubsystem` 绑定关卡自带的光函数实例。日照、月照各使用一张 4096×4096 深度图，黄昏为 3072×3072。三张 G16 深度图合计约 82 MiB。白天按黄昏进度混合日照与黄昏遮挡。
+- 五张夜图各增加两张 3072×3072 的 G16 月升、月落投影，每图新增约 36 MiB 原始纹理数据。夜间只混合相邻两个方向，在月升、深夜、月落三个端点只采样一个方向。只重烘这两个方向时，使用 `python bake.py --exe bake.exe --moon-arc`，随后在 UE Python 中执行 `from StaticLight import install` 和 `install.build_night_arc(refresh=True)`。此操作保留关卡和白天材质实例。
+- `Tools/Presentation/BattleCel.hlsl` 恢复性能测试前的地面明暗与各主题图案，叶片相位固定。角色仍接收场景阴影，移动物体不再投射逐帧变化的轮廓。地面光斑、天空和角色描边分开处理。云层、月亮、极光和天空之境的湖面反射仍然保留。
+- `Baka.ShadowProxy` 和 `Baka.EnvironmentShadow` 的父子关系用于识别之前关闭了投影的源物件。烘焙时读取源模型及其世界变换。请移动父物体，保留子物体关联。更换模型、树木移位或重新生成地图后，请重新烘焙。天空之境没有参与静态遮挡的场景网格。
+- 关卡实例合批仍由 `Rogue.Scenery.Instancing` 控制，默认为 1。小怪投影代理 `Rogue.EnemyShadowProxy` 默认 0。即使开发版手动创建代理，关闭投影的场景光源也不会绘制动态阴影。
+
+### 重新烘焙
+
+1. 默认中间目录为项目下的 `Saved/StaticLight`，也可用 `BAKA_SHADOW_WORK` 指定一处使用相同路径的工作目录。以下 UE 操作会切换地图，请先保存编辑中的关卡。在 UE 编辑器 Python 中运行 `ArtSource/SeasonAtlas/StaticLight/export_scene.py`，会将静态几何和摆位导出到 `geo`。
+2. 在 `StaticLight` 源码目录使用装有 NumPy 的外部 Python 运行 `python world.py`。使用 Visual Studio 开发者命令提示符执行 `cl /std:c++17 /O2 /EHsc bake.cpp`，然后执行 `python bake.py --exe bake.exe`。输出到工作目录下的 `maps`。16 位高度图保存到材质之前应保持线性、原始尺寸和位深。
+3. 在 UE Python 中将 `ArtSource/SeasonAtlas` 加入 `sys.path`，执行 `from StaticLight import install` 和 `install.build(refresh=True)`。这一步创建或更新光函数、贴图和实例，保存并重读关卡。若只改了 `StaticSun.hlsl`，可单独调用 `install.material()`。若只改了战斗调色，运行 `Tools/Presentation/build_battle_cel.py`。
+4. 运行 `Rogue.World.BattleLight.StaticShadows` 验证十张正式关卡的灯光、光函数和标签。在游戏里用 `Rogue.BattleLight 0`、`1`、`2` 分别检查白天、夜间和黄昏，`-1` 恢复自动切换。检查树下、门洞、角色脚下和天空边界，确认暖光与冷影分明。
 
 ## 实机复查
 

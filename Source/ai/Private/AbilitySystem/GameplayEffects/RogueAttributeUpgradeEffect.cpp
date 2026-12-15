@@ -62,7 +62,7 @@ URogueUpgradeEffect_ArmorCapacity::URogueUpgradeEffect_ArmorCapacity()
 URogueUpgradeEffect_ExperienceGain::URogueUpgradeEffect_ExperienceGain()
 { ConfigureUpgrade(URogueAttributeSet::GetExperienceMultiplierAttribute()); }
 
-// ---- 武器加成（14 项）----
+// ---- 武器加成 ----
 URogueUpgradeEffect_AttackPower::URogueUpgradeEffect_AttackPower()
 { ConfigureUpgrade(URogueAttributeSet::GetAttackPowerBonusAttribute()); }
 
@@ -113,6 +113,18 @@ URogueUpgradeEffect_RocketBlastRadius::URogueUpgradeEffect_RocketBlastRadius()
 
 URogueUpgradeEffect_HellTowerDamageRamp::URogueUpgradeEffect_HellTowerDamageRamp()
 { ConfigureUpgrade(URogueAttributeSet::GetHellTowerDamageRampBonusAttribute()); }
+
+URogueUpgradeEffect_RocketGroundSlow::URogueUpgradeEffect_RocketGroundSlow()
+{ ConfigureUpgrade(URogueAttributeSet::GetRocketGroundSlowBonusAttribute()); }
+
+URogueUpgradeEffect_LaserRefractionRetention::URogueUpgradeEffect_LaserRefractionRetention()
+{ ConfigureUpgrade(URogueAttributeSet::GetLaserRefractionRetentionBonusAttribute()); }
+
+URogueUpgradeEffect_HellTowerLifesteal::URogueUpgradeEffect_HellTowerLifesteal()
+{ ConfigureUpgrade(URogueAttributeSet::GetHellTowerLifestealBonusAttribute()); }
+
+URogueUpgradeEffect_MortarSplashCount::URogueUpgradeEffect_MortarSplashCount()
+{ ConfigureUpgrade(URogueAttributeSet::GetMortarSplashCountBonusAttribute()); }
 
 // ===================================================================
 //  枚举 → GE 子类
@@ -177,6 +189,10 @@ TSubclassOf<UGameplayEffect> RogueUpgradeEffectMap::GetEffectClass(ERogueUpgrade
 	case ERogueUpgradeType::ProjectileBurst: return URogueUpgradeEffect_ProjectileBurst::StaticClass();
 	case ERogueUpgradeType::RocketBlastRadius: return URogueUpgradeEffect_RocketBlastRadius::StaticClass();
 	case ERogueUpgradeType::HellTowerDamageRamp: return URogueUpgradeEffect_HellTowerDamageRamp::StaticClass();
+	case ERogueUpgradeType::RocketGroundSlow: return URogueUpgradeEffect_RocketGroundSlow::StaticClass();
+	case ERogueUpgradeType::LaserRefractionRetention: return URogueUpgradeEffect_LaserRefractionRetention::StaticClass();
+	case ERogueUpgradeType::HellTowerLifesteal: return URogueUpgradeEffect_HellTowerLifesteal::StaticClass();
+	case ERogueUpgradeType::MortarSplashCount: return URogueUpgradeEffect_MortarSplashCount::StaticClass();
 	case ERogueUpgradeType::ScytheSize:          return URogueUpgradeEffect_ScytheSize::StaticClass();
 	case ERogueUpgradeType::ScytheLifesteal:     return URogueUpgradeEffect_ScytheLifesteal::StaticClass();
 	}

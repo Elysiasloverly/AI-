@@ -91,10 +91,11 @@ void ARogueHUD::UpdateSettingsWidget()
 	{
 		Signature += FString::Printf(
 			TEXT("|SFX=%.2f|Music=%.2f|Quality=%d|Res=%d|Mode=%d|Frame=%d|FrameValue=%.1f|QualityCustom=%d|"
-				 "FrameCustom=%d|Dirty=%d|ShowFPS=%d"),
+				 "FrameCustom=%d|Dirty=%d|ShowFPS=%d|ShowDPS=%d|ShowIcons=%d"),
 			SoundEffectsVolume, MusicVolume, GraphicsQualityLevel, ResolutionOptionIndex,
 			static_cast<int32>(DisplayWindowMode), FrameRateLimitOptionIndex, FrameRateLimitValue,
-			bGraphicsQualityCustom ? 1 : 0, bFrameRateLimitCustom ? 1 : 0, bDisplaySettingsDirty ? 1 : 0, bShowFrameRate ? 1 : 0);
+			bGraphicsQualityCustom ? 1 : 0, bFrameRateLimitCustom ? 1 : 0, bDisplaySettingsDirty ? 1 : 0, bShowFrameRate ? 1 : 0,
+			bShowDamagePerSecond ? 1 : 0, bShowSkillIcons ? 1 : 0);
 	}
 
 	if (!RogueHUDPrivate::UpdateSignature(LastSettingsWidgetSignature, Signature))
@@ -107,11 +108,12 @@ void ARogueHUD::UpdateSettingsWidget()
 	ViewData.TitleText = FText::FromString(TEXT("设置"));
 	ViewData.bCanApply = bDisplaySettingsDirty;
 	ViewData.StatusText =
-		FText::FromString(bDisplaySettingsDirty ? TEXT("音量和帧率显示已保存，画面修改请点击“应用设置”")
-												: TEXT("音量和帧率显示即时保存，当前画面设置已应用"));
+		FText::FromString(bDisplaySettingsDirty ? TEXT("画面设置有改动，请点击“应用修改”。")
+												: TEXT("当前画面设置已应用。"));
 
 	const TArray<FString> RowLabels = {TEXT("音效音量"), TEXT("画质等级"), TEXT("分辨率"),
-									   TEXT("显示模式"), TEXT("限制帧率"), TEXT("背景音乐音量"), TEXT("显示当前帧率")};
+									   TEXT("显示模式"), TEXT("限制帧率"), TEXT("背景音乐音量"), TEXT("显示当前帧率"),
+									   TEXT("显示秒伤"), TEXT("显示右下角技能图标")};
 
 	const TArray<FString> RowValues = {
 		FString::Printf(TEXT("%d%%"), FMath::RoundToInt(SoundEffectsVolume * 100.0f)),
@@ -120,14 +122,16 @@ void ARogueHUD::UpdateSettingsWidget()
 		GetDisplayModeLabel(),
 		GetFrameRateLimitLabel(),
 		FString::Printf(TEXT("%d%%"), FMath::RoundToInt(MusicVolume * 100.0f)),
-		bShowFrameRate ? TEXT("开启") : TEXT("关闭")};
+		bShowFrameRate ? TEXT("开启") : TEXT("关闭"),
+		bShowDamagePerSecond ? TEXT("开启") : TEXT("关闭"),
+		bShowSkillIcons ? TEXT("开启") : TEXT("关闭")};
 
 	for (int32 RowIndex = 0; RowIndex < RowLabels.Num() && RowIndex < RowValues.Num(); ++RowIndex)
 	{
 		FRogueSettingsRowViewData &Row = ViewData.Rows.AddDefaulted_GetRef();
 		Row.LabelText = FText::FromString(RowLabels[RowIndex]);
 		Row.ValueText = FText::FromString(RowValues[RowIndex]);
-		Row.bUseAdjustButtons = RowIndex != 3 && RowIndex != 6;
+		Row.bUseAdjustButtons = RowIndex != 3 && RowIndex < 6;
 	}
 
 	SettingsMenuWidget->UpdateSettingsView(ViewData);

@@ -95,16 +95,28 @@ def build(refresh_all=False):
     """
     if not __debug__:
         raise RuntimeError('UE Python assertions must be enabled.')
+    import sys
+    path=str(project/'ArtSource/SeasonAtlas')
+    if path not in sys.path:sys.path.insert(0,path)
+    import shadow_casters
+    shadow_casters.import_proxies()
     plan=json.loads((sources/'layout.json').read_text())
     previous=project/'Content/Map/Day/Battle_SakuraShrine_Hanami_Day.umap'
     if previous.exists():
         assert levels.load_level(study)
         if not editor.get_editor_world().get_path_name().startswith(study+'.'):
             raise RuntimeError('Sample level is not active.')
+        shadow_casters.detach()
         tagged=[a for a in actors.get_all_level_actors() if a.actor_has_tag('Baka.Hanami.Prototype')]
         if tagged:actors.destroy_actors(tagged)
         else:raise RuntimeError('No Hanami tags found. Refusing to edit this level.')
-    else:assert levels.new_level_from_template(study,base)
+    else:
+        assert levels.new_level_from_template(study,base)
+        assert editor.get_editor_world().get_path_name().startswith(study+'.')
+        # The live shrine template now has its own set of trees and shadow children.
+        shadow_casters.detach()
+        inherited=[a for a in actors.get_all_level_actors() if a.actor_has_tag('Baka.SeasonAtlas')]
+        if inherited:assert actors.destroy_actors(inherited)
     w=editor.get_editor_world()
     log(w.get_path_name())
     assert w.get_path_name().startswith(study+'.')
@@ -163,12 +175,14 @@ def build(refresh_all=False):
         comp.set_material(0,water if model=='MirrorPool' else m)
         assert not actor.get_actor_enable_collision() and comp.get_collision_enabled()==ue.CollisionEnabled.NO_COLLISION
         actor.set_actor_scale3d(ue.Vector(*([sc]*3 if isinstance(sc,(int,float)) else sc)))
+    casters=shadow_casters.place('SakuraShrine')
     assert w.get_path_name().startswith(study+'.')
     assert levels.save_current_level()
     log('SAVED '+str(len(plan)))
     # Read back the world from disk so the camera test uses the serialized actor settings.
     del actor,comp,w,lib
     assert levels.load_level(study)
+    assert shadow_casters.check('SakuraShrine')==casters
     actual=[a for a in actors.get_all_level_actors() if a.actor_has_tag('Baka.Hanami.Prototype')]
     assert len(actual)==len(plan) and all(not a.get_actor_enable_collision() for a in actual)
     log('VERIFIED '+str(len(actual)))

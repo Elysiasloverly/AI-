@@ -88,7 +88,7 @@ IA_Choice（Q）
 
 - 白天和黑夜都等本波名额生成完毕，并清空敌人与 Boss 后推进；普通波间隔为 3 秒。
 - 当前保存的昼夜间隔为 20 波：20 / 40 / 60 / 80 波清场后，各倒计时 30 秒，全体切入下一阶段随机地图。
-- Boss 当前每 10 波出现。第 100 波仍生成完整敌人与终局 Boss，清完后胜利；不是刚进入第 100 波就结算。
+- 普通 Boss 波清完本波小怪后才生成 Boss。第 100 波清完小怪后倒计时 10 秒，全员前往天空之境，击败最终 Boss 后结算。
 - 每波清场后排队让商店从天而降。监听服优先以房主为落点参考；场上终端与每名玩家的商品运行态分开管理。
 - 商店关闭后，服务器等待仍打开的个人商店全部关闭，再让终端蓄力离场；不要由单个客户端自行隐藏全场终端。
 - 商店模型已在 `BP_RogueShopTerminal` 的视觉组件中缩小为原来的一半，提示锚点同步降低；交互盒和地图 Actor 缩放保留。后续改外观大小请调整模型组件，避免一起缩小交互距离。
@@ -141,7 +141,7 @@ IA_Choice（Q）
 | `Scythe` | 银刃 | `RogueWeapon_Scythe` |
 | `Rocket` | 冰焰·陨星 | `RogueWeapon_Rocket` |
 | `Laser` | 星符·流光 | `RogueWeapon_Laser` |
-| `HellTower` | 焰符·灼光 | `RogueWeapon_HellTower` |
+| `HellTower` | 月符·凝辉 | `RogueWeapon_HellTower` |
 | `Mortar` | 冰符·霜玉 | `RogueWeapon_Mortar` |
 | `Talisman` | 灵符·归心 | `RogueWeapon_Talisman` |
 | `FrostBlade` | 冰刀·霜月 | `RogueWeapon_FrostBlade` |
@@ -250,7 +250,6 @@ Development Editor 用于日常编辑；DebugGame Editor 用于相应调试启�
 | 敌人卡建筑或穿进地形 | 出生检查、真实胶囊、场景碰撞、NavMesh/局部路线与实际移动入口；不要只扩大到达距离 |
 | 卡有文案却无效果 | GE 映射、Magnitude、属性上限、武器读取与当前使用的定义资产 |
 
-
 ### 2026-11-14：Boss 天降光柱与三弹贯场
 
 - `DT_BossSkills` 新增 `SkyfirePillar`、`Crossfire`，两者都自动参加普通 Boss 随机选招与终局全部技能；不更改原有九招的数值。
@@ -258,13 +257,11 @@ Development Editor 用于日常编辑；DebugGame Editor 用于相应调试启�
 - 新增效果形态追加在枚举末尾，保留已有资产的枚举值。网络同步继续使用同一服务器时间与 Payload，伤害只由服务器结算。
 - 预览命令、图标、教程文字及地图边界/取消回收回归同步更新。详细参数和使用方式见 [Boss 符卡](Boss-Spellcards.md)。
 
-
 ### 2026-11-14：虚空封锁与冰封复活
 
 新增 `VoidPrison`、`FrozenRevival` 两张 Boss 符卡，独立蓝图、图标和教程同步。前者瞬发后由 `ARogueBossVoidPrison` 负责 1.5 秒预警、全员拉拽、玩家专用碰撞与 Boss 生命周期；后者通过 `IRogueFatalDamageReceiver` 在死亡标签之前拦截首次致命伤，走 GAS 维持冰封、精华落地复苏或提前击杀。首次冰封获得同等最大生命的冰封血；解封只保留剩余生命，不再恢复满血。
 
 扩展时不要把持久虚空墙登记到 `TrackActorUntilSkillEnds`，否则换招时会撤墙；不要用死亡后计时回血实现冰封，否则会提前发奖、推进波次并影响对象池。接口与配置见 [Boss 符卡](Boss-Spellcards.md)。
-
 
 ### 2026-11-14：虚空墙与冰封美术精修
 

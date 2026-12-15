@@ -52,6 +52,11 @@ float ARogueWeapon_Laser::GetEffectiveRefractionRange() const
 	return WeaponConfig.RefractionRange + Bonus * WeaponConfig.RefractionRangeBonusScale;
 }
 
+float ARogueWeapon_Laser::GetEffectiveRefractionDamageScale() const
+{
+	return FMath::Clamp(Config.RefractionDamageScale + GetWeaponBonusValues().LaserRefractionRetention, 0.0f, 1.0f);
+}
+
 void ARogueWeapon_Laser::FireLaserBurst(const TArray<ARogueEnemy*>& Enemies)
 {
 	ARogueCharacter* OwnerChar = GetOwnerCharacter();
@@ -94,7 +99,7 @@ void ARogueWeapon_Laser::FireLaserBurst(const TArray<ARogueEnemy*>& Enemies)
 
 		if (GetEffectiveRefractionCount() > 0)
 		{
-			FireLaserRefractionChain(TargetEnemy, TargetLocation, GetEffectiveDamage() * GetConfig().RefractionDamageScale, VolleyTargets);
+			FireLaserRefractionChain(TargetEnemy, TargetLocation, GetEffectiveDamage(), VolleyTargets);
 		}
 	}
 }
@@ -112,10 +117,13 @@ void ARogueWeapon_Laser::FireLaserRefractionChain(ARogueEnemy* InitialTarget, co
 
 	ARogueEnemy* CurrentTarget = InitialTarget;
 	FVector CurrentStartLocation = InitialImpactLocation;
+	// 每跳继承上一段的面板伤害，再独立结算新目标的防御，避免残血目标截断后续弹射。
+	const float Retention = GetEffectiveRefractionDamageScale();
 	float CurrentDamage = InitialDamage;
 
 	for (int32 RefractionIndex = 0; RefractionIndex < GetEffectiveRefractionCount(); ++RefractionIndex)
 	{
+		CurrentDamage *= Retention;
 		if (!IsValid(CurrentTarget) || CurrentDamage <= FMath::Max(0.f, Config.LaserRefractionMinDamage))
 		{
 			break;

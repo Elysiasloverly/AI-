@@ -298,8 +298,8 @@ UUserWidget* CreateCardPagePreview(APlayerController* Owner,int32 Page)
 {
     if (!Owner) { return nullptr; }
     const ERogueUpgradeType IconTypes[]={ERogueUpgradeType::ProjectileBurst,ERogueUpgradeType::RocketBlastRadius,ERogueUpgradeType::HellTowerDamageRamp,ERogueUpgradeType::MaxHealth,ERogueUpgradeType::AttackPower,ERogueUpgradeType::PickupRadius};
-    const TCHAR* Titles[]={TEXT("冰符连诵"),TEXT("冰焰扩散"),TEXT("焰心递燃"),TEXT("生命强化"),TEXT("灵力强化"),TEXT("吸取范围")};
-    const TCHAR* Descs[]={TEXT("每次攻击额外追加一轮冰符·寒弹连射。连续选取可叠加连发次数。"),TEXT("增大天降冰焰球及其爆炸范围，覆盖更广的敌群。"),TEXT("焰符·灼光锁定同一敌人时，每跳伤害递增值增加 0.1。"),TEXT("提高最大生命值，并补充新增部分的生命。"),TEXT("提高武器伤害，让每次攻击更有力量。"),TEXT("扩大经验球的吸取范围，更从容地穿行于弹幕之间。")};
+    const TCHAR* Titles[]={TEXT("冰符连诵"),TEXT("冰焰扩散"),TEXT("月华汇聚"),TEXT("生命强化"),TEXT("灵力强化"),TEXT("吸取范围")};
+    const TCHAR* Descs[]={TEXT("每次攻击额外追加一轮冰符·寒弹连射。连续选取可叠加连发次数。"),TEXT("增大天降冰焰球及其爆炸范围，覆盖更广的敌群。"),TEXT("月符·凝辉锁定同一敌人时，每跳伤害递增值增加 0.1。"),TEXT("提高最大生命值，并补充新增部分的生命。"),TEXT("提高武器伤害，让每次攻击更有力量。"),TEXT("扩大经验球的吸取范围，更从容地穿行于弹幕之间。")};
     if (Page==1)
     {
         UClass* Class=LoadClass<URogueShopWidgetBase>(nullptr,TEXT("/Game/UMG/Menus/Shop/WBP_Shop.WBP_Shop_C"));

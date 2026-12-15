@@ -6,7 +6,7 @@ from spell_palette import paint
 def build(refresh=False):
     wake=paint('MoonWave')
     mat=material('M_TideGlass',shading_model=u.MaterialShadingModel.MSM_UNLIT,
-                 two_sided=True,used_with_niagara_mesh_particles=True)
+                 two_sided=True,used_with_niagara_mesh_particles=True,used_with_nanite=True)
     clock=node(mat,'Time',-1010,200)
     drift=node(mat,'VectorParameter',-1010,340,parameter_name='Drift',default_value=u.LinearColor(1.,0.,1.,0.))
     pins={'ClockT':clock,'Drift':(drift,'RGBA')}

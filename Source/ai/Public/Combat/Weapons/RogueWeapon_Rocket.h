@@ -35,6 +35,10 @@ public:
 	/** 爆炸半径 = 表内基础半径 + 通用范围加成×表内系数 + 冰焰扩散加成。 */
 	float GetExplosionRadius() const;
 
+	/** 蓝焰升级最多减速 80%，仍按敌人身上最强的一个区域结算。 */
+	static constexpr float MaxGroundSlow = 0.8f;
+	float GetEffectiveGroundSlow() const;
+
 private:
 	void FireRocketVolley(const TArray<ARogueEnemy*>& Enemies);
 };

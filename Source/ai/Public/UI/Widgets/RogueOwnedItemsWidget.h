@@ -68,7 +68,7 @@ public:
     void RememberCardOrigin(const FGuid& ReceiptId, ERogueUpgradeType Type, const UWidget* Card);
     void ConfirmCardAcquired(ERogueUpgradeType Type, const FGuid& ReceiptId, int32 PickCount, int32 DisplayCount);
     UFUNCTION(BlueprintPure,Category="收藏栏") const TArray<FRogueOwnedItemView>& GetItems()const{return Items;}
-    UFUNCTION(BlueprintPure,Category="收藏栏") float GetOccupiedHeight()const{return Items.IsEmpty()?0:OccupiedHeight+BottomPadding;}
+    UFUNCTION(BlueprintPure,Category="收藏栏") float GetOccupiedHeight()const{return !bIconsEnabled||Items.IsEmpty()?0:OccupiedHeight+BottomPadding;}
     UPROPERTY(EditDefaultsOnly,BlueprintReadWrite,Category="收藏栏") TObjectPtr<URoguePresentationTheme> PresentationTheme;
     UPROPERTY(EditDefaultsOnly,BlueprintReadWrite,Category="收藏栏") TSubclassOf<URogueOwnedItemWidget> ItemWidgetClass;
     UPROPERTY(EditDefaultsOnly,BlueprintReadWrite,Category="收藏栏",meta=(ClampMin="32",ClampMax="80")) float IconSize=52;
@@ -87,6 +87,7 @@ private:
     TArray<FRogueOwnedItemView> Items;
     TMap<ERogueUpgradeType,double> PendingAttacks;
     TWeakObjectPtr<ARoguePlayerState> SourceState;
+    bool bIconsEnabled = true;
     float RefreshAge=1,LastWidth=-1,OccupiedHeight=0,VitalsExclusionRightEdge=0;
     void ApplyItems(const TArray<FRogueOwnedItemView>& NewItems);
     void Arrange(float Width);

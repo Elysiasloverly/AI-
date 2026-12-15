@@ -99,7 +99,7 @@ Roll 振幅 1.6°（最容易读出"挨了一下"）、Pitch 0.9°、Yaw 0.5°�
 ## 生成与配置
 
 ```bat
-"C:\Program Files\Epic Games\UE_5.5\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" ^
+"C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" ^
   "F:\AI_WorkSpeace\baka\Baka.uproject" ^
   -run=pythonscript -script="F:\AI_WorkSpeace\baka\Tools\create_damage_flash_widget.py" ^
   -unattended -nopause -nullrhi -nosplash

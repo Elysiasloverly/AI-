@@ -76,7 +76,7 @@ void ARogueRocketProjectile::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	if (bPoolAvailable)
+	if (bPoolAvailable || bExploded)
 	{
 		return;
 	}
@@ -139,6 +139,8 @@ void ARogueRocketProjectile::ActivatePooledRocket(AActor* InOwner, APawn* InInst
 	if (Collision != nullptr)
 	{
 		Collision->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		// 出生时可能已经与目标重叠并同步触发爆炸。
+		if (bExploded || bPoolAvailable) return;
 		Collision->ClearMoveIgnoreActors();
 		if (InOwner != nullptr)
 		{
@@ -292,9 +294,6 @@ void ARogueRocketProjectile::Explode()
 	}
 
 	const FVector ExplosionLocation = GetActorLocation();
-	const FVector ExplosionScale(ExplosionRadius / 220.0f, ExplosionRadius / 220.0f, 1.0f);
-	AActor* DamageCauser = IsValid(GetOwner()) ? GetOwner() : this;
-	AController* InstigatorController = GetInstigatorController();
 
 	if (Collision != nullptr)
 	{
@@ -308,27 +307,38 @@ void ARogueRocketProjectile::Explode()
 		ProjectileMovement->Deactivate();
 	}
 
+	LeaveGroundFlame(ExplosionLocation);
+	ResolveBlast(ExplosionLocation, Damage, ExplosionRadius);
+	FinishImpact(ExplosionLocation, Damage, ExplosionRadius);
+}
+
+void ARogueRocketProjectile::ResolveBlast(const FVector& ExplosionLocation, float BaseDamage, float Radius)
+{
+	UWorld* World = GetWorld();
+	if (!World) return;
+	const FVector ExplosionScale(Radius / 220.0f, Radius / 220.0f, 1.0f);
     if(ExplosionAccent.EffectClass)
     {
         FRogueCombatAccentSettings Accent=ExplosionAccent;
-        Accent.Scale=FMath::Clamp(Accent.Scale*ExplosionRadius/220.f,.1f,4.f);
+        Accent.Scale=FMath::Clamp(Accent.Scale*Radius/220.f,.1f,4.f);
         if(auto* Pool=World->GetSubsystem<URogueCombatPoolSubsystem>())Pool->PlayCombatAccent(Accent,ExplosionLocation,FVector::UpVector,true);
     }
     else ARogueImpactEffect::SpawnImpactEffect(World, ExplosionLocation, FRotator::ZeroRotator, ERogueImpactVisualStyle::Explosion, ExplosionScale, ImpactEffectLifetime, this);
 
-    LeaveGroundFlame(ExplosionLocation);
+	// 客户端的预测弹和队友表现弹都不参与索敌、伤害计算。
+	if (BaseDamage <= 0.f || Radius <= 0.f || GetNetMode() == NM_Client) return;
+	AActor* DamageCauser = IsValid(GetOwner()) ? GetOwner() : this;
 	URogueEnemyTrackerSubsystem* Tracker = World->GetSubsystem<URogueEnemyTrackerSubsystem>();
 
 	TArray<ARogueEnemy*> AffectedEnemies;
 	TArray<float> PendingDamages;
 	if (!IsValid(Tracker))
 	{
-		DeactivateToPool();
 		return;
 	}
 
 	TArray<ARogueEnemy*> NearbyEnemies;
-	Tracker->CollectEnemiesInRange(ExplosionLocation, ExplosionRadius, NearbyEnemies, 0, false);
+	Tracker->CollectEnemiesInRange(ExplosionLocation, Radius, NearbyEnemies, 0, false);
 	for (ARogueEnemy* Enemy : NearbyEnemies)
 	{
 		if (!IsValid(Enemy) || Enemy->IsDead())
@@ -337,13 +347,13 @@ void ARogueRocketProjectile::Explode()
 		}
 
 		const float Distance = FVector::Dist2D(ExplosionLocation, Enemy->GetActorLocation());
-		if (Distance > ExplosionRadius)
+		if (Distance > Radius)
 		{
 			continue;
 		}
 
-		const float DistanceAlpha = 1.0f - FMath::Clamp(Distance / ExplosionRadius, 0.0f, 1.0f);
-		const float FinalDamage = FMath::Lerp(Damage * 0.45f, Damage, DistanceAlpha);
+		const float DistanceAlpha = 1.0f - FMath::Clamp(Distance / Radius, 0.0f, 1.0f);
+		const float FinalDamage = FMath::Lerp(BaseDamage * 0.45f, BaseDamage, DistanceAlpha);
 		AffectedEnemies.Add(Enemy);
 		PendingDamages.Add(FinalDamage);
 	}
@@ -360,5 +370,4 @@ void ARogueRocketProjectile::Explode()
 		RogueAbilitySystem::ApplyDamageToTarget(DamageCauser, Enemy, PendingDamages[Index], RogueGameplayTags::Damage_Source_Area,nullptr,uint8(HitVisualStyle));
 	}
 
-	DeactivateToPool();
 }

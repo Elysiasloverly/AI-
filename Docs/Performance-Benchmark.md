@@ -4,7 +4,7 @@
 
 ## 测试条件
 
-- UE 5.5，BakaEditor Win64 Development，独立 `-game` 进程。
+- 用当前项目关联的 UE 5.9，构建 BakaEditor Win64 Development，在独立 `-game` 进程中测试。
 - 1920×1080、DX12、真实离屏渲染，保留当前项目画质；关闭垂直同步与帧率上限。
 - 白天空场、白天 200 敌人＋4 张归心符、黑夜 400 敌人＋20 张归心符，共三档。
 - 敌人为突击、步枪和重装三类正式蓝图，固定黄金角分布，AI 和攻击照常运行。为了使前后人数、位置保持可比，存活敌人的移动组件在本测试里禁用，敌人高血量、玩家无碰撞，不会通过击杀和走位减轻负载。
@@ -18,7 +18,7 @@
 先保存并关闭 UE 编辑器，编译一次 Development Editor，再分别使用不同标签采集：
 
 ```powershell
-& 'C:\Users\Elysia\AppData\Local\Programs\Python\Python310\python.exe' 'F:\AI_WorkSpeace\baka\Tools\capture_performance.py' --label after
+python .\Tools\capture_performance.py --ue "C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" --label after
 ```
 
 默认输出目录：`Saved/Profiling/RoguePerformance/after`。同名 CSV 已存在时工具会停止，避免覆盖旧证据。`--repeat`、`--warmup`、`--seconds` 可调整；做前后对比时必须保持一致。
@@ -39,20 +39,23 @@ CSV 同时提供 `GameThreadTime`、`RenderThreadTime`、`GPUTime`，以及 `Exc
 
 必须检查 `AliveEnemies`、`Talismans`、`ActiveProjectiles`、Draw Calls 和截图，防止把少画敌人、弹幕被提前消耗或关闭渲染产生的数字当成优化。不同机器、地图视角、开发/打包配置之间的 FPS 不能直接比较。
 
-## 2026-11-01 修改
-
-1. 敌人回池时单独暂停 CharacterMovement Tick，激活后恢复之前的开关并强制更新地面；重复回池不会丢失恢复状态，客户端活动位同步也应用相同规则。
-2. 增加 `RogueEnemyProjectile` 对象通道（GameTraceChannel1）。敌人胶囊直接忽略该通道，敌方弹体继续对玩家 Pawn 重叠、对场景 WorldStatic 阻挡。正式子蓝图的旧 ObjectType 在运行时纠正，模型、材质、尺寸保持蓝图配置。
-3. 归心符扫掠预筛选不再先按中点排序，保留从出发点进行的最终命中顺序排序。
-
-没有缩短 30 秒弹体寿命，没有削减怪物/武器数量，也没有修改地图灯光或降低画质。池容量和战斗数值保持原配置。
-
 ## 直线敌方弹幕的新旧路径对照
 
 增加了 `--paired --scenes day200 night400`，在同一个构建里交替使用组件模拟与集中更新，每档默认三对。也可通过 `--batch-mode component` 或 `--batch-mode batch` 单独采集。原理、兼容范围和测试入口见 [Enemy-Bullet-Batching.md](Enemy-Bullet-Batching.md)。
 
-## 真实战斗补测
+## 真实战斗采集
 
-正常移动、受伤、击杀、拾取、选卡和双进程联机的 18 份补测见 [Real-Battle-Benchmark.md](Real-Battle-Benchmark.md)。实战负载和存活时长会变化，应结合实际敌人、弹幕数量和采样长度解读，不能与固定压力场景直接计算优化比例。
+在独立的开发测试进程中执行，使用隔离存档和新的输出路径。该命令在采集结束后退出测试进程。
 
-后续 P0 的卡顿归因、资源就绪检查、双端准备同步与九份 60 秒长样本见 [Performance-P0.md](Performance-P0.md)。新入口会等待实际队列稳定，采样期间不再截图；仍保留后续新编译与慢帧，不将其删除。
+```text
+Rogue.Perf.RealBattle label startWave targetLevel players warmupSeconds captureSeconds absoluteOutputFolder
+```
+
+批量脚本 `Tools/capture_real_battle.py` 使用 `--editor` 指定 UE 5.9 的 `UnrealEditor.exe`。比较两轮时记录实际存活时间、敌人数、弹体数量与波次。玩家提前死亡时先确认是否已开始采样。
+
+## 编辑器试玩期间整屏停顿
+
+- 在 `Saved/Logs/Baka.log` 中搜索 `RoguePIEGap`。当两次世界更新相隔至少 100 毫秒，记录地图、波次、实际时间差和间隔内的引擎帧数。进图首帧单独统计。
+- `EngineFrames` 很大时，查看后台资源编译和界面节流。只有一帧时，用 Unreal Insights 检查游戏线程、渲染线程和等待事件。
+- `Rogue.PIE.KeepWorldTicking` 与 `Rogue.PIE.PauseZenStatus` 默认为 1，下一次进入试玩生效。对照时一次只改变一项。
+- 结算清理单独搜索 `RogueCleanup`。`TimeMs` 是对象清退耗时，整帧耗时需从性能记录中读取。

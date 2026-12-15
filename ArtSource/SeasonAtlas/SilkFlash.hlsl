@@ -20,13 +20,13 @@ if(motif==1) {
     linework=B.pen(abs(q.x)+abs(q.y)-radius,.012,px);
     C=frost*shape+gilt*stroke+azure*linework;
 } else {
-    float2 petal=B.sector(r,a+e*.7-r*.48,6.);
-    float edge=abs(petal.y)+abs(petal.x-radius)*.45-.084;
-    shape=1.-smoothstep(.0,px,edge);
-    stroke=B.pen(edge,.015,px);
-    linework=B.pen(r-radius*.78,.022,px);
-    C=ruby*shape+gilt*stroke+float3(3.,.32,.02)*linework;
+    float bite=length(q-float2(.17,-.066));
+    shape=(1.-smoothstep(radius,radius+px,r))*smoothstep(radius*.84-px,radius*.84+px,bite);
+    float2 gems=B.sector(r,a-e*.78,4.)-float2(radius+.1,0.);
+    stroke=B.pen(abs(gems.x)*.54+abs(gems.y)-.052,.016,px);
+    linework=B.pen(r-radius-.064,.012,px)*smoothstep(-.1,.21,sin(a*4.-e*2.));
+    C=lerp(azure,float3(1.23,.32,3.4),saturate(q.y+.56))*shape+frost*stroke+violet*linework;
 }
 float glint=B.star(q,.62*(1.-k),px);
-OutColor=C+gilt*sparks+snow*glint;
+OutColor=C+(motif==5?float3(.82,1.2,3.75):gilt)*sparks+snow*glint;
 return saturate(sparks+shape+stroke+linework+glint)*(1.-smoothstep(.16,1.,k))*(1.-person*.9)*(1.-smoothstep(.86,1.,r));

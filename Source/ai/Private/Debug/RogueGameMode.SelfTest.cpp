@@ -101,6 +101,10 @@ void ARogueGameMode::RunWeaponUpgradeSelfTest()
 			TEXT("[SelfTest] %s | 玩家=%s | 角色快照: 伤害=%.2f 攻速=%.2f 范围=%.2f 弹速=%.2f 数量=%.2f"),
 			Stage, *Name,
 			Snap.AttackPower, Snap.AttackSpeed, Snap.AttackRange, Snap.ProjectileSpeed, Snap.ProjectileCount);
+
+		UE_LOG(LogTemp, Log,
+			TEXT("[SelfTest] %s | 玩家=%s | 角色快照: 冰焰凝滞=%.2f 星辉续映=%.2f 月华回生=%.2f 霜玉飞溅=%.0f"),
+			Stage, *Name, Snap.RocketGroundSlow, Snap.LaserRefractionRetention, Snap.HellTowerLifesteal, Snap.MortarSplashCount);
 	};
 
 	auto DumpWeapons = [](const TCHAR* Stage, const ARogueCharacter* InCharacter)
@@ -134,36 +138,12 @@ void ARogueGameMode::RunWeaponUpgradeSelfTest()
 		}
 	};
 
-	// 把属性集里的 13 个加成立刻推成角色快照（不然本帧日志看到的快照还是旧值，要等下一帧 Tick）
+	// 与正式战斗共用完整的属性快照，避免自检覆盖新卡的加成。
 	auto PushSnapshots = [&Players]()
 	{
 		for (ARogueCharacter* Player : Players)
 		{
-			const ARoguePlayerState* PS = Player->GetPlayerState<ARoguePlayerState>();
-			const URogueAttributeSet* Set = PS != nullptr ? PS->GetAttributeSet() : nullptr;
-			if (Set == nullptr)
-			{
-				continue;
-			}
-			FRogueWeaponBonusValues Values;
-			Values.AttackPower = Set->GetAttackPowerBonus();
-			Values.AttackSpeed = Set->GetAttackSpeedBonus();
-			Values.AttackRange = Set->GetAttackRangeBonus();
-			Values.ProjectileSpeed = Set->GetProjectileSpeedBonus();
-			Values.ProjectileCount = Set->GetProjectileCountBonus();
-			Values.ScytheCount = Set->GetScytheCountBonus();
-			Values.RocketCount = Set->GetRocketCountBonus();
-			Values.LaserCount = Set->GetLaserCountBonus();
-			Values.HellTowerCount = Set->GetHellTowerCountBonus();
-			Values.MortarCount = Set->GetMortarCountBonus();
-			Values.LaserRefraction = Set->GetLaserRefractionBonus();
-			Values.MortarBlastRadius = Set->GetMortarBlastRadiusBonus();
-			Values.ScytheSize = Set->GetScytheSizeBonus();
-	Values.ProjectileBurst = Set->GetProjectileBurstBonus();
-	Values.RocketBlastRadius = Set->GetRocketBlastRadiusBonus();
-	Values.HellTowerDamageRamp = Set->GetHellTowerDamageRampBonus();
-
-			Player->ApplyWeaponBonusSnapshot(Values);
+			Player->RefreshWeaponBonusSnapshotFromAttributes();
 		}
 	};
 
@@ -207,7 +187,7 @@ void ARogueGameMode::RunWeaponUpgradeSelfTest()
 		{ ERogueUpgradeType::ScytheCount,       1.0f, TEXT("银刃数量+1") },
 		{ ERogueUpgradeType::RocketCount,       1.0f, TEXT("冰焰·陨星数量+1") },
 		{ ERogueUpgradeType::LaserCount,        1.0f, TEXT("星符·流光数量+1") },
-		{ ERogueUpgradeType::HellTowerCount,    1.0f, TEXT("焰符·灼光数量+1") },
+		{ ERogueUpgradeType::HellTowerCount,    1.0f, TEXT("月符·凝辉数量+1") },
 		{ ERogueUpgradeType::MortarCount,       1.0f, TEXT("冰符·霜玉数量+1") },
 	};
 

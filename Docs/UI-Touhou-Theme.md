@@ -2,9 +2,9 @@
 
 更新于 2026-11-04。主菜单现为浅色和纸、淡墨鸟居与樱枝，保留实时 3D 角色；卡牌使用浅纸、细朱红边饰和专属图标，战斗状态条采用羽化的半透明深靛底衬与浅色文字。新字体与菜单动效见 [字体与界面精修](UI-Typography-And-Menu.md)。所有界面保存为可编辑的 WBP。
 
-战斗状态条、Boss 条和退治题签的后续精修见 [战斗 HUD 视觉精修](Battle-HUD-Polish-2026-11-04.md)。
+当前玩家状态栏见 [状态栏维护](Centered-Vitals-Polish.md)，Boss 和敌人血条见 [血条配置](HUD-Vitals-And-Enemy-Bars.md)。
 
-选卡与商店后续精修见 [选卡与商店界面精修](Cards-And-Shop-Polish-2026-11-04.md)。
+主动选卡和收起保留逻辑见 [选卡说明](Manual-Upgrade-Selection.md)。
 
 ## 常用编辑位置
 
@@ -28,7 +28,7 @@
 
 ## 生成素材
 
-当前主菜单背景为 `/Game/GameAssets/ArtDirection/MenuStory/Textures/T_MenuStory`，原件与生成记录见 `ArtSource/MenuStory`。下列较早素材仍保留供复用。
+当前主菜单使用 `/Game/GameAssets/ArtDirection/MenuStory/Textures/T_DawnLake` 和同目录的 `T_DawnInk`，矢量原件见 `ArtSource/MenuStory/Dawn`。下列较早素材仍保留供复用。
 
 图片由内置 `image_gen` 生成功能生成，原始图片已复制入项目：
 
@@ -95,7 +95,6 @@ HUD 的控件池可能把同一个血条交给另一只敌人，敌人 Actor 也
 
 工作记录与原始备份在 `C:/Users/Elysia/Documents/Codex/2026-10-13/f-ai-workspeace-ai/work/touhou-ui-2026-10-23`。写入前检查原文件与已安装版本的哈希，发现其他修改会停止覆盖。测试使用 `QA_Touhou*` 独立存档槽。
 
-
 ## 2026-10-24：其余界面的排版统一
 
 本轮重排 11 个 WBP，沿用浅色和纸、深色正文和简洁按钮：
@@ -120,7 +119,6 @@ HUD 的控件池可能把同一个血条交给另一只敌人，敌人 Actor 也
 Development 编译通过；11 个 WBP 编译与保存成功，核对事件图节点未变。5 项相关测试通过，包括死亡/复活 UI 的复制顺序与可见性漂移处理。本轮没有重跑全量玩法测试，也没有重新执行完整多人开局测试。
 
 本轮原件备份与预览：`C:/Users/Elysia/Documents/Codex/2026-10-13/f-ai-workspeace-ai/work/ui-rest-2026-10-24`。
-
 
 ## 圆角与商店叠加
 

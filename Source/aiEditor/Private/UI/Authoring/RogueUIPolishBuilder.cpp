@@ -1,4 +1,6 @@
-﻿#include "RogueUIPolishBuilder.h"
+#include "RogueUIPolishBuilder.h"
+#include "RogueMenuPageDesign.h"
+#include "Components/ButtonSlot.h"
 #include "UI/RogueWidgetAuthoring.h"
 #include "Blueprint/WidgetTree.h"
 #include "WidgetBlueprint.h"
@@ -81,45 +83,131 @@ bool URogueUIPolishBuilder::PolishTypography(UWidgetBlueprint* BP,UFont* Body,UF
 }
 bool URogueUIPolishBuilder::BuildMainMenu(UWidgetBlueprint* BP,UFont* Body,UFont* Heading,UTexture2D* Logo)
 {
-    using namespace RogueUIPolish;if(!BP||!BP->WidgetTree||!Body||!Heading||!Logo)return false;
-    // Keep existing named action widgets and all graph nodes; only the presentation hierarchy changes.
-    const TCHAR* Names[]={TEXT("SinglePlayerButton"),TEXT("MultiplayerButton"),TEXT("SkillTreeButton"),TEXT("TutorialButton"),TEXT("SettingsButton"),TEXT("QuitButton")};
-    TArray<UButton*> Actions;for(auto* N:Names){auto* B=Cast<UButton>(BP->WidgetTree->FindWidget(N));if(!B)return false;Actions.Add(B);}
-    BP->Modify();BP->WidgetTree->Modify();auto* Root=Get<UCanvasPanel>(BP,TEXT("RootCanvas"));BP->WidgetTree->RootWidget=Root;
-    auto* Panel=Get<UBorder>(BP,TEXT("MenuPanel"));Panel->SetBrush(FSlateRoundedBoxBrush(FLinearColor(.97f,.948f,.90f,.94f),22.f,FLinearColor(.53f,.46f,.36f,.42f),1));Panel->SetBrushColor(FLinearColor::White);Panel->SetPadding(FMargin(0));
-    Root->ClearChildren();Place(Root,Panel,FVector2D(94,0),FVector2D(540,860),FAnchors(0,.5f),FVector2D(0,.5f));
-    if(auto* Ambient=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/GameAssets/ArtDirection/MenuStory/Materials/M_MenuPetals.M_MenuPetals")))
-    {auto* Petals=Get<UImage>(BP,TEXT("MenuAmbientPetals"));Petals->SetBrushFromMaterial(Ambient);Petals->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Root,Petals,FVector2D::ZeroVector,FVector2D::ZeroVector,FAnchors(0,0,1,1));CastChecked<UCanvasPanelSlot>(Petals->Slot)->SetZOrder(-1);}
-    auto* Content=Get<UCanvasPanel>(BP,TEXT("MenuContent"));Panel->SetContent(Content);Content->ClearChildren();
-    auto* Eyebrow=Text(BP,Body,TEXT("MenuEyebrow"),TEXT("幻想乡手帖  /  冰霜异变"),17,Red,true);auto EF=Eyebrow->GetFont();EF.LetterSpacing=100;Eyebrow->SetFont(EF);Place(Content,Eyebrow,FVector2D(38,30),FVector2D(465,30));
-    auto* Image=Get<UImage>(BP,TEXT("Image_GameLogo"));Image->SetBrushFromTexture(Logo,true);Image->SetVisibility(ESlateVisibility::HitTestInvisible);
-    auto* Scale=Get<UScaleBox>(BP,TEXT("GameLogoScale"));Scale->SetStretch(EStretch::ScaleToFit);Scale->SetContent(Image);Scale->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Content,Scale,FVector2D(36,67),FVector2D(458,180));
-    Place(Content,Text(BP,Body,TEXT("SubtitleText"),TEXT("弹幕交错之间，开启新的异变之旅。"),19,Muted),FVector2D(40,251),FVector2D(465,34));
-    auto* Rule=Get<UBorder>(BP,TEXT("MenuRule"));Rule->SetBrushColor(FLinearColor(.53f,.40f,.27f,.3f));Rule->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Content,Rule,FVector2D(40,298),FVector2D(460,1));
-    const FVector2D Pos[]={FVector2D(36,324),FVector2D(36,416),FVector2D(36,496),FVector2D(36,594),FVector2D(278,594),FVector2D(36,686)};
-    const FVector2D Sizes[]={FVector2D(468,76),FVector2D(468,64),FVector2D(468,64),FVector2D(226,56),FVector2D(226,56),FVector2D(468,44)};
-    const TCHAR* Labels[]={TEXT("单人游戏"),TEXT("多人游戏"),TEXT("升级树"),TEXT("教程说明"),TEXT("设置"),TEXT("退出游戏")};
-    for(int32 I=0;I<6;++I)
+    using namespace RogueMenuPageDesign;
+    if (!BP || !BP->WidgetTree || !Body || !Heading || !Logo) return false;
+    UTexture2D* Marks = LoadObject<UTexture2D>(nullptr,
+        TEXT("/Game/GameAssets/ArtDirection/MenuStory/Textures/T_DawnInk.T_DawnInk"));
+    auto* Ambient = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/GameAssets/ArtDirection/MenuStory/Materials/M_MenuPetals.M_MenuPetals"));
+    if (!Marks || !Ambient) return false;
+
+    // Preserve the six existing action widgets and any authored text, bindings and graph nodes.
+    const TCHAR* Names[] = { TEXT("SinglePlayerButton"), TEXT("MultiplayerButton"), TEXT("SkillTreeButton"),
+        TEXT("TutorialButton"), TEXT("SettingsButton"), TEXT("QuitButton") };
+    for (const TCHAR* Name : Names)
+        if (!Cast<UButton>(BP->WidgetTree->FindWidget(Name))) return false;
+    UTextBlock* Line = Cast<UTextBlock>(BP->WidgetTree->FindWidget(TEXT("SubtitleText")));
+    const FText Quote = Line ? Line->GetText() : FText::GetEmpty();
+
+    FDesigner D(BP);
+    D.Body = Body;
+    D.Display = Heading;
+    // Match the actual camera gate; the viewport includes black bars at other aspect ratios.
+    auto* Root = D.Root();
+    auto* Scale = D.Widget<UScaleBox>(TEXT("MenuFit"));
+    Scale->SetStretch(EStretch::ScaleToFit);
+    Fill(Root, Scale);
+    auto* Size = D.Widget<USizeBox>(TEXT("MenuFrame"));
+    Size->SetWidthOverride(1920);
+    Size->SetHeightOverride(1080);
+    Scale->AddChild(Size);
+    auto* Frame = D.Widget<UCanvasPanel>(TEXT("MenuPanelCanvas"));
+    Size->AddChild(Frame);
+    auto* Petals = D.Widget<UImage>(TEXT("MenuAmbientPetals"));
+    Petals->SetBrushFromMaterial(Ambient);
+    Petals->SetVisibility(ESlateVisibility::HitTestInvisible);
+    Petals->SetRenderOpacity(.75f);
+    Fill(Frame, Petals);
+    auto* Content = D.Widget<UCanvasPanel>(TEXT("MenuContent"));
+    Place(Frame, Content, 90, 0, 576, 1080);
+
+    // Pixel regions in the 1536 x 768 ink sheet. UI strings stay editable in the designer.
+    auto Brush = [Marks](int X, int Y, int W, int H, FLinearColor Tint)
     {
-        auto* Button=Actions[I];auto* Label=FindObject<UTextBlock>(BP->WidgetTree,*(FString(Names[I])+TEXT("Label")));if(!Label)return false;
-        FButtonStyle S=Button->GetStyle();const bool Primary=I==0,Quiet=I>=3;
-        const FLinearColor Base=Primary?Red:Quiet?FLinearColor(.94f,.92f,.86f,.75f):FLinearColor(.88f,.90f,.89f,1);
-        S.Normal=FSlateRoundedBoxBrush(Base,12.f,Primary?FLinearColor(.31f,.035f,.055f,1):FLinearColor(.39f,.42f,.43f,.42f),1);
-        S.Hovered=FSlateRoundedBoxBrush(Primary?FLinearColor(.62f,.12f,.15f,1):FLinearColor(.96f,.84f,.74f,1),12.f,Red,1.4f);
-        S.Pressed=FSlateRoundedBoxBrush(Primary?FLinearColor(.36f,.045f,.07f,1):FLinearColor(.87f,.77f,.67f,1),12.f,Red,1.5f);
-        S.Disabled=FSlateRoundedBoxBrush(FLinearColor(.65f,.66f,.65f,.7f),12.f);S.NormalPadding=S.PressedPadding=FMargin(0);Button->SetStyle(S);
-        Button->ClearChildren();auto* Row=Get<UCanvasPanel>(BP,*(FString(TEXT("MenuActionBody"))+FString::FromInt(I)));Row->ClearChildren();Button->AddChild(Row);
-        Label->SetFont(FSlateFontInfo(Body,I==0?27:I<3?24:21,TEXT("Semibold")));Label->SetText(FText::FromString(Labels[I]));Label->SetColorAndOpacity(Primary?Paper:Ink);Label->SetShadowOffset(FVector2D::ZeroVector);Label->SetJustification(ETextJustify::Left);Label->SetVisibility(ESlateVisibility::HitTestInvisible);
-        Place(Row,Label,FVector2D(I<3?27:22,(Sizes[I].Y-Label->GetFont().Size*1.5f)*.5f),FVector2D(Sizes[I].X-60,Label->GetFont().Size*1.6f));Label->SetMinDesiredWidth(0);
-        if(I<3){auto* Arrow=Text(BP,Body,*(FString(TEXT("MenuArrow"))+FString::FromInt(I)),TEXT("›"),32,Primary?Paper:Red);Place(Row,Arrow,FVector2D(-42,(Sizes[I].Y-48)*.5f),FVector2D(30,50),FAnchors(1,0));}
-        Place(Content,Button,Pos[I],Sizes[I]);
+        FSlateBrush Result = RogueWidgetAuthoring::ImageBrush(Marks, FVector2D(W, H));
+        Result.SetUVRegion(FBox2f(FVector2f(X / 1536.f, Y / 768.f), FVector2f((X + W) / 1536.f, (Y + H) / 768.f)));
+        Result.TintColor = Tint;
+        return Result;
+    };
+    auto Art = [&D](UCanvasPanel* Parent, const TCHAR* Name, const FSlateBrush& Paint,
+                    float X, float Y, float Width, float Height)
+    {
+        auto* Image = D.Widget<UImage>(Name);
+        Image->SetVisibility(ESlateVisibility::HitTestInvisible);
+        Image->SetColorAndOpacity(FLinearColor::White);
+        Image->SetBrush(Paint);
+        Place(Parent, Image, X, Y, Width, Height);
+    };
+    auto Letters = [](UTextBlock* T, int Tracking)
+    {
+        auto F = T->GetFont();
+        F.LetterSpacing = Tracking;
+        T->SetFont(F);
+        T->SetMinDesiredWidth(0);
+    };
+    const FLinearColor Navy = Color(TEXT("18364D"));
+    const FLinearColor Lacquer = Color(TEXT("A43633"));
+    const FLinearColor Tea = Color(TEXT("926443"));
+    const FLinearColor Snow = Color(TEXT("FFFAED"));
+    Art(Content, TEXT("Image_GameLogo"), RogueWidgetAuthoring::ImageBrush(Logo, FVector2D(552,276)), 12, 48, 552, 276);
+    Art(Content, TEXT("MenuChapterLine"), Brush(0,480,1280,100,Tea), 40, 280, 496, 39);
+    auto* Stamp = D.Text(TEXT("MenuSeasonTitle"), TEXT("霜华序章"), 24, Lacquer, ETextJustify::Center, true);
+    Letters(Stamp, 265);
+    Place(Content, Stamp, 150, 277, 276, 54);
+
+    const FVector2D Positions[] = {{32,383}, {32,486}, {32,581}, {32,676}, {39,808}, {286,808}};
+    const FVector2D Sizes[] = {{512,96}, {512,88}, {512,88}, {512,88}, {240,70}, {252,70}};
+    const TCHAR* Captions[] = {TEXT("单人游戏"), TEXT("多人游戏"), TEXT("升级树"),
+                               TEXT("教程说明"), TEXT("设置"), TEXT("退出游戏")};
+    for (int32 I=0; I<UE_ARRAY_COUNT(Names); ++I)
+    {
+        const bool Primary = I==0, Small = I>=4;
+        const FVector2D P = Positions[I], S = Sizes[I];
+        auto* Button = D.Widget<UButton>(Names[I]);
+        Button->SetVisibility(ESlateVisibility::Visible);
+        Button->SetCursor(EMouseCursor::Hand);
+        Button->SetBackgroundColor(FLinearColor::White);
+        Button->SetColorAndOpacity(FLinearColor::White);
+        FButtonStyle Style = Button->GetStyle();
+        // Transparent gaps in the brush stroke are still part of the button's hit rectangle.
+        auto Stroke = [&](FLinearColor Tint){return Brush(0, 0, 1440, 264, Tint);};
+        Style.SetNormal(Stroke(Primary ? Color(TEXT("B23B35")) : FLinearColor::Transparent));
+        Style.SetHovered(Stroke(Primary ? Color(TEXT("CB4836")) : FLinearColor(.75f,.56f,.345f,.35f)));
+        Style.SetPressed(Stroke(Primary ? Color(TEXT("902C2E")) : FLinearColor(.65f,.37f,.22f,.46f)));
+        Style.SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0,2,0,0));
+        Button->SetStyle(Style);
+        auto* Row = D.Widget<UCanvasPanel>(*FString::Printf(TEXT("MenuActionBody%d"), I));
+        auto* Slot = CastChecked<UButtonSlot>(Button->AddChild(Row));
+        Slot->SetPadding(FMargin(0));
+        Slot->SetHorizontalAlignment(HAlign_Fill);
+        Slot->SetVerticalAlignment(VAlign_Fill);
+        const float IconSize = Small ? 33 : 42;
+        Art(Row, *FString::Printf(TEXT("MenuGlyph%d"), I), Brush(I*192, 276, 192, 192, Primary ? Snow : Navy),
+            Small ? (I==4 ? 51 : 32) : 74, (S.Y-IconSize)/2, IconSize, IconSize);
+        auto* Text = D.Text(*(FString(Names[I])+TEXT("Label")), Captions[I], Small ? 19 : Primary ? 30 : 28,
+            Primary ? Snow : Navy, ETextJustify::Center, true);
+        Letters(Text, Small ? 55 : I==2 ? 300 : 145);
+        Place(Row, Text, Small ? (I==4 ? 88 : 70) : 119, (S.Y-(Small ? 40 : 58))*.5,
+            Small ? (I==4 ? 85 : 136) : 274, Small ? 46 : 66);
+        if (!Small)
+            Art(Row, *FString::Printf(TEXT("MenuPointer%d"),I), Brush(1152,276,192,192,Primary ? Snow : Lacquer),
+                409,(S.Y-27)/2,27,27);
+        Place(Content,Button,P.X,P.Y,S.X,S.Y);
+        if (I>0 && !Small)
+            Art(Content, *FString::Printf(TEXT("MenuUnderline%d"),I), Brush(0,592,1280,32,Color(TEXT("8F7759"))),
+                65, P.Y+S.Y-3, 446, 11);
     }
-    Place(Content,Text(BP,Body,TEXT("HintText"),TEXT(""),17,Red),FVector2D(40,744),FVector2D(460,45));
-    Place(Content,Text(BP,Body,TEXT("MenuFootnote"),TEXT("四季更迭，异变未歇。"),16,Muted),FVector2D(40,808),FVector2D(460,26));
-    // All ambient art is a non-interactive layer. Existing named title remains for legacy graph references.
-    auto* Title=Get<UTextBlock>(BP,TEXT("TitleText"));Title->SetVisibility(ESlateVisibility::Collapsed);Place(Content,Title,FVector2D::ZeroVector,FVector2D(1));
-    auto* Badge=Get<UBorder>(BP,TEXT("MenuChapterBadge"));Badge->SetBrush(FSlateRoundedBoxBrush(FLinearColor(.97f,.948f,.90f,.86f),16.f));Badge->SetBrushColor(FLinearColor::White);Badge->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Root,Badge,FVector2D(-48,36),FVector2D(380,108),FAnchors(1,0),FVector2D(1,0));
-    auto* Stamp=Text(BP,Heading,TEXT("MenuSeasonTitle"),TEXT("霜华序章"),31,Red,true);Stamp->SetJustification(ETextJustify::Right);Place(Root,Stamp,FVector2D(-72,48),FVector2D(330,52),FAnchors(1,0),FVector2D(1,0));
-    auto* Caption=Text(BP,Body,TEXT("MenuSeasonCaption"),TEXT("纸上幻想 · 弹幕旅途"),17,Muted);Caption->SetJustification(ETextJustify::Right);Place(Root,Caption,FVector2D(-72,102),FVector2D(330,30),FAnchors(1,0),FVector2D(1,0));
-    return Finish(BP);
+    Art(Content, TEXT("MenuDivider"), Brush(1344,276,192,192,Tea), 271,826,34,34);
+    auto* Note = D.Text(TEXT("SubtitleText"), TEXT(""), 17, Color(TEXT("425869")), ETextJustify::Center);
+    Note->SetText(Quote);
+    Note->SetFont(FSlateFontInfo(Body, 17, TEXT("Regular")));
+    Place(Content, Note, 8, 930, 560, 44);
+    auto* Hint = D.Text(TEXT("HintText"), TEXT(""), 17, Lacquer, ETextJustify::Center);
+    Hint->SetAutoWrapText(true);
+    Place(Content, Hint, 16, 982, 544, 86);
+    // Retain the legacy graph target, even though the title now comes from the logo.
+    auto* Title = D.Widget<UTextBlock>(TEXT("TitleText"));
+    Title->SetVisibility(ESlateVisibility::Collapsed);
+    Place(Content, Title, 0, 0, 1, 1);
+    return D.Finish();
 }

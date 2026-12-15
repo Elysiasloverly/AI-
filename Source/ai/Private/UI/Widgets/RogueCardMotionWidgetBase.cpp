@@ -34,11 +34,19 @@ void URogueCardMotionWidgetBase::ApplyMotion(float Delta,bool Hovered,bool Press
 {
     auto* Root=GetRootWidget();if(!Root||!bCaptured)return;
     if(!bEnableCardMotion)
-    {Root->SetRenderTransform(BaseTransform);Root->SetRenderTransformPivot(BasePivot);MotionScale=1;return;}
+    {
+        if (!(Root->GetRenderTransform() == BaseTransform)) Root->SetRenderTransform(BaseTransform);
+        if (Root->GetRenderTransformPivot() != BasePivot) Root->SetRenderTransformPivot(BasePivot);
+        MotionScale=1;
+        return;
+    }
     const float Target=!Enabled?1.f:Pressed?FMath::Clamp(PressScale,.95f,1.f):Hovered?FMath::Clamp(HoverScale,1.f,1.06f):1.f;
+    const FVector2D Center(.5f, .5f);
+    if (Root->GetRenderTransformPivot() != Center) Root->SetRenderTransformPivot(Center);
+    if (MotionScale == Target) return;
     const float Alpha=1-FMath::Exp(-FMath::Clamp(MotionSpeed,1.f,40.f)*FMath::Max(0.f,Delta));
     MotionScale=FMath::Lerp(MotionScale,Target,Alpha);
     if(FMath::IsNearlyEqual(MotionScale,Target,.0001f))MotionScale=Target;
     FWidgetTransform T=BaseTransform;T.Scale*=MotionScale;
-    Root->SetRenderTransformPivot(FVector2D(.5f,.5f));Root->SetRenderTransform(T);
+    Root->SetRenderTransform(T);
 }

@@ -1,6 +1,13 @@
 """Add the horizon to existing levels without replacing hand placed art or touching gameplay."""
 from author import u, load, meshpath, actors, levels, editor, import_meshes, material, node, expr, commit, dest, palettes
 tag='Baka.Horizon'
+def frame_sky(actor,theme,scale,x,y):
+    # Preserve the lake bed top at -610 cm as the distant silhouettes come down.
+    height={'Forest':.54,'SakuraShrine':.39,'MistyIceLake':.40,
+            'MoonBamboo':.49,'ScarletClock':.42}[theme]
+    actor.set_actor_scale3d(u.Vector(scale,scale,scale*height))
+    actor.set_actor_location(u.Vector(x,y,-610.*scale*(1.-height)),False,True)
+
 def install(path,theme,mat):
     assert levels.load_level(path),path
     def invariant():
@@ -26,7 +33,7 @@ def install(path,theme,mat):
     comp.set_editor_property('generate_overlap_events',False)
     comp.set_cast_shadow(False)
     comp.set_material(0,mat)
-    a.set_actor_scale3d(u.Vector(scale,scale,scale))
+    frame_sky(a,theme,scale,origin.x,origin.y)
     assert before==invariant()
     assert editor.get_editor_world().get_path_name().startswith(path+'.')
     assert levels.save_current_level()

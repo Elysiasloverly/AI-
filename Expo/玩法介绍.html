@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Baka！· 游戏玩法介绍</title>
+<style>
+@font-face{font-family:'BakaSerif';src:url('file:///F:/AI_WorkSpeace/baka/ArtSource/Typography/BakaUISerif-Display.ttf') format('truetype');font-weight:400;}
+@font-face{font-family:'BakaSans';src:url('file:///F:/AI_WorkSpeace/baka/ArtSource/Typography/BakaUISans-Regular.ttf') format('truetype');font-weight:400;}
+@font-face{font-family:'BakaSans';src:url('file:///F:/AI_WorkSpeace/baka/ArtSource/Typography/BakaUISans-Semibold.ttf') format('truetype');font-weight:700;}
+
+@page{size:A4;margin:0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --paper:#f4eee3; --ink:#1e242e; --verm:#b23a34; --gold:#c8a15a;
+  --grey:#62605c; --rule:#d6cbbb; --night:#23324a;
+}
+html,body{background:var(--paper);}
+body{font-family:'BakaSans',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;}
+
+.page{
+  position:relative;width:210mm;height:297mm;background:var(--paper);
+  overflow:hidden;page-break-after:always;break-after:page;
+  padding:16mm 18mm 14mm 18mm;display:flex;flex-direction:column;
+}
+.page:last-child{page-break-after:auto;}
+.page::before{content:'';position:absolute;left:0;top:0;width:100%;height:3.2mm;background:var(--verm);}
+
+/* ---------- 通用排版 ---------- */
+.kicker{font-size:8pt;letter-spacing:.22em;color:var(--verm);font-weight:700;}
+.kicker span{color:var(--grey);letter-spacing:.06em;font-weight:400;}
+h2{font-family:'BakaSerif',serif;font-size:27pt;line-height:1.18;font-weight:400;margin:2.5mm 0 1mm 0;}
+.lead{font-size:10.5pt;line-height:1.75;color:var(--grey);}
+p,li{font-size:10.5pt;line-height:1.72;}
+.rule{height:1px;background:var(--rule);margin:5mm 0;}
+.pnum{position:absolute;right:18mm;bottom:8mm;font-size:8pt;color:var(--grey);letter-spacing:.1em;}
+.foot{position:absolute;left:18mm;bottom:8mm;font-size:8pt;color:#9a958c;letter-spacing:.08em;}
+img{display:block;width:100%;}
+
+/* ---------- P1 封面 ---------- */
+.cover{padding:0;justify-content:flex-start;}
+.cover-top{padding:20mm 18mm 8mm 18mm;text-align:center;}
+.cover-logo{width:128mm;margin:0 auto;}
+.cover h1{font-family:'BakaSerif',serif;font-weight:400;font-size:40pt;letter-spacing:.02em;margin-top:9mm;line-height:1.1;}
+.cover .sub{font-size:13pt;color:var(--grey);margin-top:5mm;letter-spacing:.06em;}
+.cover-img{margin-top:9mm;position:relative;}
+.cover-img img{width:210mm;height:130mm;object-fit:cover;}
+.cover-img::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:38mm;
+  background:linear-gradient(to top,rgba(30,36,46,.72),rgba(30,36,46,0));}
+.cover-caption{position:absolute;left:18mm;bottom:12mm;color:#fff;z-index:2;}
+.cover-caption b{font-family:'BakaSerif',serif;font-size:15pt;font-weight:400;letter-spacing:.04em;}
+.cover-caption i{display:block;font-style:normal;font-size:9pt;opacity:.82;margin-top:2mm;letter-spacing:.1em;}
+.cover-bar{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12mm;}
+.chips{display:flex;gap:3mm;}
+.chip{border:1px solid var(--rule);border-radius:999px;padding:2.4mm 6mm;font-size:9pt;color:var(--grey);letter-spacing:.06em;}
+
+/* ---------- 两栏 ---------- */
+.cols{display:flex;gap:10mm;}
+.col{flex:1;min-width:0;}
+.shot{border:1px solid var(--ink);}
+.cap{font-size:8pt;color:var(--grey);margin-top:2mm;letter-spacing:.04em;}
+
+/* ---------- 卖点 ---------- */
+.points{display:flex;gap:7mm;margin-top:6mm;}
+.point{flex:1;border-top:2px solid var(--verm);padding-top:3.5mm;}
+.point .no{font-size:9pt;font-weight:700;color:var(--verm);letter-spacing:.12em;}
+.point h3{font-size:12.5pt;margin:1.5mm 0 2mm 0;font-weight:700;}
+.point p{font-size:9pt;line-height:1.62;color:var(--grey);}
+
+/* ---------- 流程 ---------- */
+.flow{display:flex;flex-wrap:wrap;gap:4mm;margin-top:5mm;}
+.step{flex:1 1 28%;border:1px solid var(--rule);background:#faf6ee;padding:4mm 4.5mm;position:relative;}
+.step b{display:block;font-size:11pt;margin-bottom:1.5mm;}
+.step span{font-size:8.5pt;color:var(--grey);line-height:1.6;display:block;}
+.step em{position:absolute;right:3.5mm;top:3mm;font-style:normal;font-size:8pt;color:var(--verm);font-weight:700;}
+
+/* ---------- 昼夜轴 ---------- */
+.timeline{display:flex;margin-top:5mm;border:1px solid var(--ink);}
+.seg{flex:1;padding:3.5mm 3mm;text-align:center;color:#fff;font-size:8.5pt;line-height:1.5;}
+.seg b{display:block;font-size:11pt;font-weight:700;margin-bottom:1mm;}
+.seg.day{background:var(--gold);color:#2a2418;}
+.seg.night{background:var(--night);}
+.seg+.seg{border-left:1px solid rgba(255,255,255,.35);}
+.tl-note{display:flex;justify-content:space-between;font-size:8pt;color:var(--grey);margin-top:2mm;letter-spacing:.04em;}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;margin-top:4mm;}
+th,td{text-align:left;padding:2.6mm 3mm;font-size:9.5pt;border-bottom:1px solid var(--rule);}
+th{font-size:8pt;letter-spacing:.14em;color:var(--grey);font-weight:400;border-bottom:1px solid var(--ink);}
+td.k{font-weight:700;width:34mm;}
+td.v{color:var(--grey);}
+
+/* ---------- 数字墙 ---------- */
+.wgrid{display:flex;flex-wrap:wrap;border-top:1px solid var(--ink);border-left:1px solid var(--ink);margin-top:5mm;}
+.w{width:25%;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:3mm 3.5mm;}
+.w b{display:block;font-size:10pt;margin-bottom:1mm;}
+.w span{font-size:8pt;color:var(--grey);line-height:1.5;display:block;}
+
+.numbers{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--ink);border-left:1px solid var(--ink);margin-top:5mm;}
+.num{width:33.333%;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:5mm 4mm;text-align:center;}
+.num b{display:block;font-family:'BakaSerif',serif;font-size:30pt;font-weight:400;line-height:1;}
+.num span{display:block;font-size:8.5pt;color:var(--grey);margin-top:2.5mm;letter-spacing:.06em;}
+
+/* ---------- 联机格 ---------- */
+.grid2{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);margin-top:4mm;}
+.cell{width:50%;padding:4mm 5mm 4mm 0;border-bottom:1px solid var(--rule);}
+.cell:nth-child(2n){padding-left:5mm;border-left:1px solid var(--rule);}
+.cell b{font-size:10pt;display:block;margin-bottom:1mm;}
+.cell p{font-size:9pt;color:var(--grey);line-height:1.6;}
+
+/* ---------- 封底 ---------- */
+.back{padding:0;}
+.back-img{position:relative;height:297mm;}
+.back-img img{width:210mm;height:297mm;object-fit:cover;}
+.back-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(20,26,36,.88) 22%,rgba(20,26,36,.18) 62%,rgba(20,26,36,.55) 100%);}
+.back-txt{position:absolute;left:18mm;right:18mm;bottom:22mm;color:#fff;}
+.back-txt h2{color:#fff;font-size:30pt;}
+.back-txt p{color:rgba(255,255,255,.82);margin-top:4mm;font-size:10.5pt;letter-spacing:.04em;}
+.back-txt .ln{margin-top:6mm;height:1px;background:rgba(255,255,255,.35);}
+.back-txt .meta{margin-top:5mm;font-size:9pt;color:rgba(255,255,255,.75);letter-spacing:.12em;}
+</style>
+</head>
+<body>
+
+<!-- ============ P1 封面 ============ -->
+<section class="page cover">
+  <div class="cover-top">
+    <img class="cover-logo" src="KeyArt/Baka-Logo.png" alt="Baka!">
+    <h1>四人联机的弹幕肉鸽</h1>
+    <div class="sub">局内抽卡 · 局外升级树 · 一百波昼夜</div>
+  </div>
+  <div class="cover-img">
+    <img src="Screenshots/08-crossfire.png" alt="">
+    <div class="cover-caption">
+      <b>用冰符开路，和队友一起撑过黑夜。</b>
+      <i>俯视角 · 弹幕生存 · 动作肉鸽</i>
+    </div>
+  </div>
+  <div class="cover-bar">
+    <div class="chips">
+      <div class="chip">PC</div>
+      <div class="chip">单人 / 局域网 1–4 人</div>
+      <div class="chip">键盘鼠标</div>
+      <div class="chip">简体中文</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P2 这是什么游戏 ============ -->
+<section class="page">
+  <div class="kicker">01 <span>/ 这是什么游戏</span></div>
+  <h2>从一枚冰符开始，<br>把自己打到第 100 波。</h2>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="flex:1.05">
+      <p>《Baka！》是一款俯视角弹幕生存游戏。你的武器<b>自动开火</b>，你只需要做一件事：
+        在敌群和弹幕之间活着走过去，冲刺穿过空隙，捡起经验，把武器一张张叠强。</p>
+      <p style="margin-top:4mm">白天 20 波，黑夜 20 波，来回两轮多，最后一段仍是白天。
+        每一段结束都换一张地图、换一批敌人。撑到第 100 波，终局首领会把 13 张符卡一次性全部打出来。</p>
+      <p style="margin-top:4mm">可以一个人打，也可以和朋友在<b>局域网</b>组队。
+        倒下不是结束 —— 只要还有队友站着，10 秒后你会以半血回到场上。</p>
+    </div>
+    <div class="col" style="flex:.95">
+      <img class="shot" src="Screenshots/02-upgrade-choice.png" alt="">
+      <div class="cap">局内三选一：每次升级从卡池抽三张</div>
+      <img class="shot" src="Screenshots/13-player-cast.png" alt="" style="margin-top:6mm">
+      <div class="cap">八种武器各有专属强化方向</div>
+    </div>
+  </div>
+  <div class="points">
+    <div class="point"><div class="no">01</div><h3>不弹窗的肉鸽</h3>
+      <p>升级只累计次数，按 Q 才开卡。收起保留，确认才消耗 —— 战斗从不打断。</p></div>
+    <div class="point"><div class="no">02</div><h3>一局 100 波</h3>
+      <p>五段昼夜、四张切图，一局是一场长跑，不是五分钟一把。</p></div>
+    <div class="point"><div class="no">03</div><h3>倒下了还能被拉回来</h3>
+      <p>10 秒濒死窗口，队友撑住你就回来。四个人一起躺下才算团灭。</p></div>
+  </div>
+  <div class="pnum">01</div>
+</section>
+
+<!-- ============ P3 一局怎么走 ============ -->
+<section class="page">
+  <div class="kicker">02 <span>/ 一局怎么走</span></div>
+  <h2>清波、捡经验、<br>按 Q 变强，然后继续往前。</h2>
+  <div class="rule"></div>
+  <div class="flow">
+    <div class="step"><em>01</em><b>进图</b><span>从白天地图池随机抽一张开局</span></div>
+    <div class="step"><em>02</em><b>清波</b><span>本波名额刷完、场上清空，才进下一波</span></div>
+    <div class="step"><em>03</em><b>拾取</b><span>经验球自动吸，金币留给商店</span></div>
+    <div class="step"><em>04</em><b>升级</b><span>只累计待选次数，不弹窗不打断</span></div>
+    <div class="step"><em>05</em><b>按 Q 选卡</b><span>1 / 2 / 3 选一张，确认才扣一次</span></div>
+    <div class="step"><em>06</em><b>商店</b><span>靠近按 E，每人独立货架与价格</span></div>
+    <div class="step"><em>07</em><b>Boss</b><span>每 10 波一只，一局共 10 只</span></div>
+    <div class="step"><em>08</em><b>切昼夜</b><span>20 / 40 / 60 / 80 波清场后切图</span></div>
+    <div class="step"><em>09</em><b>终局</b><span>第 100 波首领 + 清场 = 胜利结算</span></div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="kicker" style="margin-bottom:2mm">五段昼夜 · 一局 100 波</div>
+  <div class="timeline">
+    <div class="seg day"><b>1–20</b>白天</div>
+    <div class="seg night"><b>21–40</b>黑夜</div>
+    <div class="seg day"><b>41–60</b>白天</div>
+    <div class="seg night"><b>61–80</b>黑夜</div>
+    <div class="seg day"><b>81–100</b>白天</div>
+  </div>
+  <div class="tl-note"><span>▲ 切图</span><span>▲ 切图</span><span>▲ 切图</span><span>▲ 切图</span><span>第 100 波终局首领 ▲</span></div>
+
+  <div class="cols" style="margin-top:7mm">
+    <div class="col">
+      <img class="shot" src="Screenshots/03-day-forest.png" alt="">
+      <div class="cap">白天 · 神社</div>
+    </div>
+    <div class="col">
+      <img class="shot" src="Screenshots/04-night-forest.png" alt="">
+      <div class="cap">夜晚 · 同一张图，敌人更密更快</div>
+    </div>
+  </div>
+  <p style="margin-top:6mm;font-size:9.5pt;color:var(--grey)">
+    黑夜不是单纯换个色调：怪更多、刷得更快、近战占比更高，走近身就是找死。
+    白天的打法在夜里通常要重学一遍。</p>
+  <div class="pnum">02</div>
+</section>
+
+<!-- ============ P4 怎么玩 ============ -->
+<section class="page">
+  <div class="kicker">03 <span>/ 怎么玩</span></div>
+  <h2>武器自己打，<br>你只负责走位。</h2>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="flex:1.1">
+      <table>
+        <tr><th>操作</th><th>键位</th></tr>
+        <tr><td class="k">移动</td><td class="v">W / A / S / D</td></tr>
+        <tr><td class="k">转向</td><td class="v">移动鼠标</td></tr>
+        <tr><td class="k">缩放</td><td class="v">鼠标滚轮</td></tr>
+        <tr><td class="k">冲刺</td><td class="v">左 Shift（带无敌帧）</td></tr>
+        <tr><td class="k">打开选卡</td><td class="v">Q</td></tr>
+        <tr><td class="k">选择</td><td class="v">1 / 2 / 3 或鼠标点击</td></tr>
+        <tr><td class="k">收起选卡</td><td class="v">Q / Esc</td></tr>
+        <tr><td class="k">交互</td><td class="v">E（靠近商店）</td></tr>
+        <tr><td class="k">菜单</td><td class="v">Esc</td></tr>
+      </table>
+      <p style="margin-top:5mm;font-size:9pt;color:var(--grey)">
+        试玩提示：贴着敌群外沿走，等弹幕之间露出空隙再冲刺。先捡两轮经验，
+        找个安全的角落按 Q，把冰弹做成多发。</p>
+    </div>
+    <div class="col" style="flex:.9">
+      <img class="shot" src="Screenshots/14-weapon-spells.jpg" alt="">
+      <div class="cap">八种武器可以同时装备、同时开火</div>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="points">
+    <div class="point" style="border-top-color:var(--ink)"><div class="no" style="color:var(--ink)">注意</div>
+      <h3>没有跳跃</h3><p>俯视角设计，空格不映射任何动作。</p></div>
+    <div class="point" style="border-top-color:var(--ink)"><div class="no" style="color:var(--ink)">注意</div>
+      <h3>选卡和逛店不暂停</h3><p>世界照常推进，站在原地读卡会被打。</p></div>
+    <div class="point" style="border-top-color:var(--ink)"><div class="no" style="color:var(--ink)">注意</div>
+      <h3>冲刺会被打断</h3><p>冲刺中撞墙提前结束，但无敌帧保留。</p></div>
+  </div>
+  <div class="pnum">03</div>
+</section>
+
+<!-- ============ P5 八种武器 ============ -->
+<section class="page">
+  <div class="kicker">04 <span>/ 八种武器</span></div>
+  <h2>八种武器，<br>八种对付敌人的方式。</h2>
+  <div class="rule"></div>
+  <img class="shot" src="Screenshots/16-spellbook.png" alt="">
+  <div class="cap">游戏内逐种演示（右下为同屏形态）</div>
+
+  <div class="wgrid">
+    <div class="w"><b>冰符 · 寒弹</b><span>开局武器，多发冰弹自动索敌</span></div>
+    <div class="w"><b>银刃</b><span>环绕刀阵，贴身切割；可加大、可吸血</span></div>
+    <div class="w"><b>冰焰 · 陨星</b><span>砸向落点，范围爆炸</span></div>
+    <div class="w"><b>星符 · 流光</b><span>直线贯通，一发打穿一串</span></div>
+    <div class="w"><b>月符 · 凝辉</b><span>蓝紫激光锁定目标，伤害逐跳递增</span></div>
+    <div class="w"><b>冰符 · 霜玉</b><span>落点迫击，圈内齐爆</span></div>
+    <div class="w"><b>灵符 · 归心</b><span>绕场一周再飞回来，来回两次伤害</span></div>
+    <div class="w"><b>冰刀 · 霜月</b><span>近身横斩，剑气向外扩散</span></div>
+  </div>
+  <p style="margin-top:5mm;font-size:9.5pt;color:var(--grey)">
+    八把武器同时装备、同时开火。每把都有 2–4 张专属卡，抽到哪把就把哪把做厚 ——
+    一局的强度曲线，本质上是"把哪两把武器堆到离谱"的选择。</p>
+  <div class="pnum">04</div>
+</section>
+
+<!-- ============ P5 怎么变强 ============ -->
+<section class="page">
+  <div class="kicker">05 <span>/ 怎么变强</span></div>
+  <h2>两层成长：<br>这一局靠抽卡，下一局靠冰砖。</h2>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="border-right:1px solid var(--rule);padding-right:9mm">
+      <div class="no" style="font-size:9pt;font-weight:700;color:var(--verm);letter-spacing:.12em">局内</div>
+      <h3 style="font-size:16pt;margin:2mm 0 3mm 0">33 张升级卡</h3>
+      <p style="font-size:9.5pt">每次升级从卡池里抽三张，选一张。每张卡有<b>选取上限</b>，抽空了就会被移出卡池。
+        八种武器各有 2–4 张<b>专属卡</b>，只有拿到那把武器才会出现。</p>
+      <p style="font-size:9.5pt;margin-top:3mm">升级优先改武器：多发、更快、更大范围、更大的弹体。
+        数量类加成有上限，堆到顶就只能靠别的方向继续变强。</p>
+      <img class="shot" src="Screenshots/14-weapon-spells.jpg" alt="" style="margin-top:5mm">
+      <div class="cap">八种武器同屏开火</div>
+    </div>
+    <div class="col">
+      <div class="no" style="font-size:9pt;font-weight:700;color:var(--verm);letter-spacing:.12em">局外</div>
+      <h3 style="font-size:16pt;margin:2mm 0 3mm 0">永久升级树</h3>
+      <p style="font-size:9.5pt">每打完一只 Boss 会掉<b>冰砖</b>，带回升级树永久点亮节点：解锁新武器、永久加属性、开新卡进卡池。</p>
+      <p style="font-size:9.5pt;margin-top:3mm">冰砖和存档都在<b>每个玩家自己的机器上</b>。一起开黑，各自的解锁互不影响 ——
+        房主全解锁了，也不会让新玩家突然多出几张卡。</p>
+      <div style="margin-top:6mm;border:1px solid var(--rule);background:#faf6ee;padding:5mm">
+        <div style="font-size:9pt;color:var(--grey);letter-spacing:.08em">示例：冰刀 · 霜月</div>
+        <div style="font-size:9.5pt;line-height:1.9;margin-top:2mm">
+          5 个节点依次点亮 → 解锁武器 → 开局自带 → 再解锁三张专属卡</div>
+        <div style="margin-top:3mm;font-size:9pt;color:var(--verm);font-weight:700">共需 25 冰砖 · 一局满打 10 只 Boss 可获得 30 块</div>
+      </div>
+      <img class="shot" src="Screenshots/17-victory.jpg" alt="" style="margin-top:6mm">
+      <div class="cap">通关结算：把冰砖带回升级树</div>
+    </div>
+  </div>
+  <div class="pnum">05</div>
+</section>
+
+<!-- ============ P6 内容体量 ============ -->
+<section class="page">
+  <div class="kicker">06 <span>/ 内容体量</span></div>
+  <h2>八种武器，十八种妖怪，<br>十三张符卡。</h2>
+  <div class="rule"></div>
+  <div class="numbers">
+    <div class="num"><b>8</b><span>玩家武器</span></div>
+    <div class="num"><b>33</b><span>升级卡</span></div>
+    <div class="num"><b>18</b><span>敌人类型</span></div>
+    <div class="num"><b>13</b><span>首领符卡</span></div>
+    <div class="num"><b>100</b><span>波 / 局</span></div>
+    <div class="num"><b>4</b><span>联机人数</span></div>
+  </div>
+
+  <div class="cols" style="margin-top:7mm">
+    <div class="col">
+      <div class="kicker" style="margin-bottom:2mm">敌人</div>
+      <p style="font-size:9.5pt">13 种地面攻击手 × 3 种低空飞行（月蝶 / 风镰 / 星灯）× 2 种治疗（青叶灵 / 祈愿妖精）。
+        治疗怪会互相补血，飞行怪从上方压制，地藏会放整圈弹幕 —— 每一类都得换一种处理方式。</p>
+      <img class="shot" src="Screenshots/07-night-sakura.png" alt="" style="margin-top:4mm">
+      <div class="cap">夜樱 · 敌群与弹幕</div>
+    </div>
+    <div class="col">
+      <div class="kicker" style="margin-bottom:2mm">首领</div>
+      <p style="font-size:9.5pt">每 10 波一只，一共 10 只。第几只 Boss 就多打一张符卡：
+        第一只 3 张，往后递增，第 100 波的终局首领会把 <b>13 张全部打出来</b>，血量 4,999,999。</p>
+      <img class="shot" src="Screenshots/10-boss-astral.png" alt="" style="margin-top:4mm">
+      <div class="cap">结界中的符卡战</div>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col">
+      <img class="shot" src="Screenshots/09-octagram.png" alt="">
+      <div class="cap">八芒星法阵 · 环形弹幕</div>
+    </div>
+    <div class="col">
+      <img class="shot" src="Screenshots/11-barrier-arena.png" alt="">
+      <div class="cap">结界战场 · 中央法阵</div>
+    </div>
+  </div>
+  <div class="pnum">06</div>
+</section>
+
+<!-- ============ P7 联机 ============ -->
+<section class="page">
+  <div class="kicker">07 <span>/ 联机</span></div>
+  <h2>合作，但互不绑架。</h2>
+  <div class="rule"></div>
+  <p class="lead">局域网四人合作（默认 4 人，可配到 8）。全员准备后由房主开局，开局后房间停止进人。
+    四人共用一张地图和一波敌人，但<b>各带各的永久进度、各抽各的卡、各逛各的商店</b>。</p>
+
+  <div class="grid2">
+    <div class="cell"><b>濒死</b><p>生命耗尽不立刻死，进入濒死：关碰撞、不再被敌人锁定，界面收起。</p></div>
+    <div class="cell"><b>复活</b><p>只要还有队友活着，等 10 秒，以 50% 生命在原处复活，并获得 1.5 秒保护。</p></div>
+    <div class="cell"><b>团灭</b><p>全员同时处于濒死，整局立即结束，所有复活定时器取消。</p></div>
+    <div class="cell"><b>单人</b><p>自己倒下就直接结束 —— 没有队友可以等你 10 秒。</p></div>
+  </div>
+
+  <div style="margin-top:8mm" class="cols">
+    <div class="col" style="flex:1.25">
+      <img class="shot" src="Screenshots/12-boss-wave100-hud.jpg" alt="">
+      <div class="cap">第 100 波终局：Boss 双血条 4,999,999、波次、背包、冲刺环、经验条
+        <span style="color:#b23a34">（此图为单机演示，联机画面待补拍）</span></div>
+    </div>
+    <div class="col" style="flex:.75;display:flex;flex-direction:column;justify-content:center">
+      <div style="border-left:3px solid var(--verm);padding-left:5mm">
+        <p style="font-size:10pt;line-height:1.85">四个人不是绑在一起的一条命：
+          谁先躺下谁等 10 秒，剩下的人要不要冒险守尸，是当场要做的判断。</p>
+        <p style="font-size:10pt;line-height:1.85;margin-top:3mm">而成长完全独立 ——
+          不存在“房主解锁了所以你也有了”。</p>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">07</div>
+</section>
+
+<!-- ============ P8 封底 ============ -->
+<section class="page back">
+  <div class="back-img">
+    <img src="KeyArt/Baka-Key-Art-Dusk.png" alt="">
+    <div class="back-txt">
+      <h2>用冰符开路，<br>和队友一起撑过黑夜。</h2>
+      <p>现场可试玩 · 单人 / 双人合作 · 约 3 分钟一局体验</p>
+      <div class="ln"></div>
+      <div class="meta">演示视频　B 站　BV1qmWM61ETm　｜　Unreal Engine 5.9</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

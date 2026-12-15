@@ -5,6 +5,8 @@
 #include "UI/Widgets/RogueUpgradeTreePaintSpace.h"
 
 #include "Components/Button.h"
+#include "Components/Image.h"
+#include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/SizeBox.h"
@@ -28,10 +30,12 @@ void URogueUpgradeTreeWidgetBase::NativeConstruct()
 	Super::NativeConstruct();
 	URogueMusicSubsystem::BindWidgetButtonSounds(this);
 	SetIsFocusable(true);
-	if (UTextBlock* Footer = Cast<UTextBlock>(GetWidgetFromName(TEXT("FooterText"))))
+	if (ConfirmButton)
 	{
-		Footer->SetText(FText::FromString(Footer->GetText().ToString().Replace(TEXT("滚轮可查看上方分支"), TEXT("滚轮可查看下方分支"))));
+		ConfirmButton->OnPressed.AddUniqueDynamic(this, &URogueUpgradeTreeWidgetBase::BeginConfirmation);
+		ConfirmButton->OnClicked.AddUniqueDynamic(this, &URogueUpgradeTreeWidgetBase::FinishConfirmation);
 	}
+	if (JumpButton) JumpButton->OnClicked.AddUniqueDynamic(this, &URogueUpgradeTreeWidgetBase::JumpToPrerequisite);
 	if (WeaponsTabButton != nullptr) WeaponsTabButton->OnClicked.AddUniqueDynamic(this, &URogueUpgradeTreeWidgetBase::ShowWeaponTree);
 	if (AttributesTabButton != nullptr) AttributesTabButton->OnClicked.AddUniqueDynamic(this, &URogueUpgradeTreeWidgetBase::ShowAttributeTree);
 	if (CloseButton != nullptr) CloseButton->OnClicked.AddUniqueDynamic(this, &URogueUpgradeTreeWidgetBase::CloseTree);
@@ -64,170 +68,356 @@ URogueProgressionSubsystem* URogueUpgradeTreeWidgetBase::ResolveProgression()
 	return LocalProgression;
 }
 
-void URogueUpgradeTreeWidgetBase::RefreshTree()
+namespace
 {
-	URogueProgressionSubsystem* LocalProgression = ResolveProgression();
-	const URogueUpgradeTreeDefinition* Definition = LocalProgression != nullptr ? LocalProgression->GetDefinition() : nullptr;
-	if (Definition == nullptr || TreeCanvas == nullptr || NodeWidgetClass == nullptr)
+	bool IsAttribute(const FRogueUpgradeTreeNode& Node)
 	{
-		if (StatusText != nullptr) StatusText->SetText(FText::FromString(TEXT("升级树暂不可用：请检查节点 WBP 和升级树配置。")));
-		return;
+		return Node.Kind == ERogueMetaNodeKind::BaseStat || Node.Kind == ERogueMetaNodeKind::ArmorUnlock;
 	}
 
-	const FRogueProgressionSnapshot Snapshot = LocalProgression->GetSnapshot();
-	const int32 IceBricks = LocalProgression->GetIceBricks();
-	const bool bSaveWritable = LocalProgression->IsSaveWritable();
-	if (StatusText != nullptr && LocalProgression->GetPendingBossRewardCount() > 0)
+	ERogueUpgradeType IconTypeFor(const FRogueUpgradeTreeNode& Node)
 	{
-		StatusText->SetText(FText::FromString(FString::Printf(TEXT("有 %d 个冰砖等待保存，系统会自动重试。%s"), LocalProgression->GetPendingBossRewardCount(), *LocalProgression->GetSaveError().ToString())));
-	}
-	else if (!LocalProgression->GetSaveError().IsEmpty() && StatusText != nullptr) StatusText->SetText(LocalProgression->GetSaveError());
-	if (IceBricksText != nullptr) IceBricksText->SetText(FText::FromString(FString::Printf(TEXT("冰砖  %d"), IceBricks)));
-	if (PageSubtitle != nullptr)
-	{
-		int32 BossIceBrickReward = 1;
-		if (const URogueGameBalanceAsset* Balance = URogueGameBalanceAsset::GetDefaultGameBalance())
+		if (Node.Kind == ERogueMetaNodeKind::ArmorUnlock) return ERogueUpgradeType::ArmorCapacity;
+		if (Node.Kind != ERogueMetaNodeKind::BaseStat) return Node.UpgradeType;
+		switch (Node.Stat)
 		{
-			BossIceBrickReward = FMath::Max(Balance->Rewards.BossIceBrickReward, 0);
+		case ERogueMetaStat::AttackPower: return ERogueUpgradeType::AttackPower;
+		case ERogueMetaStat::MaxHealth: return ERogueUpgradeType::MaxHealth;
+		case ERogueMetaStat::ArmorCapacity: return ERogueUpgradeType::ArmorCapacity;
+		case ERogueMetaStat::MoveSpeed: return ERogueUpgradeType::MoveSpeed;
+		case ERogueMetaStat::PickupRadius: return ERogueUpgradeType::PickupRadius;
+		case ERogueMetaStat::HealthRegen: return ERogueUpgradeType::Recovery;
+		case ERogueMetaStat::AttackSpeed: return ERogueUpgradeType::AttackSpeed;
+		case ERogueMetaStat::ExperienceGain: return ERogueUpgradeType::ExperienceGain;
+		default: return Node.UpgradeType;
 		}
-		PageSubtitle->SetText(FText::FromString(FString::Printf(
-			TEXT("每击败一位 Boss，本局每位玩家获得 %d 冰砖。解锁进度保存在自己的本地存档。"),
-			BossIceBrickReward)));
-	}
-	if (SectionText != nullptr) SectionText->SetText(FText::FromString(bAttributeTree
-		? TEXT("基础属性 · 每级 3 冰砖 · 每项最多 5 级")
-		: TEXT("武器与专属卡 · 每个节点 5 冰砖 · 沿箭头逐步解锁")));
-	if (WeaponsTabButton != nullptr) WeaponsTabButton->SetIsEnabled(bAttributeTree);
-	if (AttributesTabButton != nullptr) AttributesTabButton->SetIsEnabled(!bAttributeTree);
-
-	TreeCanvas->ClearChildren();
-	NodeWidgets.Reset();
-	NodePositions.Reset();
-	NodeSizes.Reset();
-	NodePrerequisites.Reset();
-	PurchasedNodes.Reset();
-	TArray<const FRogueUpgradeTreeNode*> VisibleNodes;
-	TArray<FRogueUpgradeTreeNode> LayoutNodes;
-	for (const FRogueUpgradeTreeNode& Node : Definition->GetNodes())
-	{
-		const bool bAttributeNode = Node.Kind == ERogueMetaNodeKind::BaseStat || Node.Kind == ERogueMetaNodeKind::ArmorUnlock;
-		if (bAttributeNode != bAttributeTree) continue;
-		VisibleNodes.Add(&Node);
-		LayoutNodes.Add(Node);
 	}
 
-	for (const FRogueUpgradeTreeNode* Node : VisibleNodes)
+	FString StatTotal(const FRogueUpgradeTreeNode& Node, int32 Rank)
 	{
-		URogueUpgradeTreeNodeWidgetBase* Widget = CreateWidget<URogueUpgradeTreeNodeWidgetBase>(GetOwningPlayer(), NodeWidgetClass);
-		if (Widget == nullptr) continue;
-		NodeWidgets.Add(Widget);
-		Widget->OnNodePressed.AddUniqueDynamic(this, &URogueUpgradeTreeWidgetBase::PurchaseNode);
-		if (UCanvasPanelSlot* NodeSlot = TreeCanvas->AddChildToCanvas(Widget))
+		float Value = FMath::Max(0.f, Node.BonusPerRank) * Rank;
+		FString Unit;
+		switch (Node.Stat)
 		{
-			NodeSlot->SetSize(NodeSize);
+		case ERogueMetaStat::ExperienceGain: Value *= 100.f; Unit = TEXT("%"); break;
+		case ERogueMetaStat::MoveSpeed: Unit = TEXT(" 厘米/秒"); break;
+		case ERogueMetaStat::PickupRadius: Unit = TEXT(" 厘米"); break;
+		case ERogueMetaStat::AttackSpeed: Unit = TEXT(" 秒"); break;
+		case ERogueMetaStat::HealthRegen: Unit = TEXT(" 点/秒"); break;
+		default: break;
 		}
+		return TEXT("+") + FText::AsNumber(Value).ToString() + Unit;
+	}
 
-		NodePrerequisites.Add(Node->NodeId, Node->Prerequisites);
-
+	FRogueUpgradeTreeNodeViewData DescribeNode(const FRogueUpgradeTreeNode& Node, const URogueUpgradeTreeDefinition& Definition,
+		const FRogueProgressionSnapshot& Snapshot, int32 Balance, bool bWritable)
+	{
 		FRogueUpgradeTreeNodeViewData Data;
-		Data.NodeId = Node->NodeId;
-        Data.IconType = Node->UpgradeType;
-        Data.bWeaponIcon = Node->Kind == ERogueMetaNodeKind::Weapon;
-        if(Node->Kind==ERogueMetaNodeKind::ArmorUnlock)Data.IconType=ERogueUpgradeType::ArmorCapacity;
-        if(Node->Kind==ERogueMetaNodeKind::BaseStat)
-        {
-            switch(Node->Stat)
-            {
-            case ERogueMetaStat::AttackPower:Data.IconType=ERogueUpgradeType::AttackPower;break;
-            case ERogueMetaStat::MaxHealth:Data.IconType=ERogueUpgradeType::MaxHealth;break;
-            case ERogueMetaStat::ArmorCapacity:Data.IconType=ERogueUpgradeType::ArmorCapacity;break;
-            case ERogueMetaStat::MoveSpeed:Data.IconType=ERogueUpgradeType::MoveSpeed;break;
-            case ERogueMetaStat::PickupRadius:Data.IconType=ERogueUpgradeType::PickupRadius;break;
-            case ERogueMetaStat::HealthRegen:Data.IconType=ERogueUpgradeType::Recovery;break;
-            case ERogueMetaStat::AttackSpeed:Data.IconType=ERogueUpgradeType::AttackSpeed;break;
-            case ERogueMetaStat::ExperienceGain:Data.IconType=ERogueUpgradeType::ExperienceGain;break;
-            default:break;
-            }
-        }
-		Data.Title = Node->Title;
-		Data.Description = Node->Description;
-		Data.CurrentRank = Definition->GetNodeRank(Snapshot, Node->NodeId);
-		Data.MaximumRank = Definition->GetMaximumRank(*Node);
-		const FText Failure = Definition->GetPurchaseFailure(Snapshot, IceBricks, Node->NodeId);
-		Data.bCanPurchase = Failure.IsEmpty() && bSaveWritable;
-		bool bPrerequisitesMet = true;
-		TArray<FString> MissingPrerequisites;
-		for (const FName ParentId : Node->Prerequisites)
+		Data.NodeId = Node.NodeId;
+		Data.IconType = IconTypeFor(Node);
+		Data.bWeaponIcon = Node.Kind == ERogueMetaNodeKind::Weapon;
+		Data.Title = Node.Title;
+		Data.Description = Node.Description;
+		Data.CurrentRank = Definition.GetNodeRank(Snapshot, Node.NodeId);
+		Data.MaximumRank = Definition.GetMaximumRank(Node);
+		Data.Price = FMath::Max(1, Node.Cost);
+		Data.bCanPurchase = bWritable && Definition.GetPurchaseFailure(Snapshot, Balance, Node.NodeId).IsEmpty();
+		TArray<FString> Missing;
+		for (const FName ParentId : Node.Prerequisites)
 		{
-			if (Definition->GetNodeRank(Snapshot, ParentId) <= 0)
-			{
-				bPrerequisitesMet = false;
-				const FRogueUpgradeTreeNode* Parent = Definition->FindNode(ParentId);
-				MissingPrerequisites.Add(Parent != nullptr ? Parent->Title.ToString() : ParentId.ToString());
-			}
+			if (Definition.GetNodeRank(Snapshot, ParentId) > 0) continue;
+			const FRogueUpgradeTreeNode* Parent = Definition.FindNode(ParentId);
+			Missing.Add(Parent ? Parent->Title.ToString() : ParentId.ToString());
 		}
-		if (Data.CurrentRank > 0) PurchasedNodes.Add(Node->NodeId);
+		Data.Prerequisites = FText::FromString(FString::Join(Missing, TEXT("、")));
 		if (Data.CurrentRank >= Data.MaximumRank)
 		{
 			Data.State = ERogueUpgradeTreeNodeState::Maxed;
 			Data.StateLabel = FText::FromString(Data.MaximumRank > 1 ? TEXT("已满级") : TEXT("已解锁"));
-			Data.Cost = FText::FromString(Node->bInitiallyUnlocked ? TEXT("初始开放") : TEXT("永久生效"));
+			Data.Cost = FText::FromString(Node.bInitiallyUnlocked ? TEXT("初始") : TEXT("永久"));
 		}
 		else
 		{
-			Data.Cost = FText::FromString(FString::Printf(TEXT("%d 冰砖 / 次"), Node->Cost));
-			Data.State = !bPrerequisitesMet ? ERogueUpgradeTreeNodeState::Locked
-				: (Data.bCanPurchase ? (Data.CurrentRank > 0 ? ERogueUpgradeTreeNodeState::Unlocked : ERogueUpgradeTreeNodeState::Available)
-					: ERogueUpgradeTreeNodeState::Unaffordable);
-			Data.StateLabel = FText::FromString(!bPrerequisitesMet ? TEXT("前置未解锁")
-				: (!bSaveWritable ? TEXT("存档不可写") : (Data.bCanPurchase ? (Data.CurrentRank > 0 ? TEXT("可升级") : TEXT("待解锁")) : TEXT("冰砖不足"))));
+			Data.Cost = FText::FromString(FString::Printf(TEXT("%d 冰砖"), Data.Price));
+			Data.State = !Missing.IsEmpty() ? ERogueUpgradeTreeNodeState::Locked
+				: !Data.bCanPurchase ? ERogueUpgradeTreeNodeState::Unaffordable
+				: Data.CurrentRank > 0 ? ERogueUpgradeTreeNodeState::Unlocked : ERogueUpgradeTreeNodeState::Available;
+			Data.StateLabel = FText::FromString(!Missing.IsEmpty() ? TEXT("需前置")
+				: !bWritable ? TEXT("只读") : !Data.bCanPurchase ? TEXT("冰砖不足")
+				: Data.MaximumRank > 1 ? TEXT("可升级") : TEXT("可解锁"));
 		}
-		Data.Prerequisites = MissingPrerequisites.IsEmpty() ? FText::GetEmpty()
-			: FText::FromString(TEXT("需要：") + FString::Join(MissingPrerequisites, TEXT("、")));
-		if (Data.MaximumRank > 1)
+		if (Node.Kind == ERogueMetaNodeKind::BaseStat)
 		{
-			FString Pips;
-			for (int32 Rank = 0; Rank < Data.MaximumRank; ++Rank) Pips += Rank < Data.CurrentRank ? TEXT("● ") : TEXT("○ ");
-			Data.Rank = FText::FromString(FString::Printf(TEXT("%s %d/%d"), *Pips, Data.CurrentRank, Data.MaximumRank));
+			Data.Rank = FText::FromString(FString::Printf(TEXT("%d / %d 级"), Data.CurrentRank, Data.MaximumRank));
+			const FString Total = StatTotal(Node, Data.CurrentRank);
+			Data.Bonus = FText::FromString(Data.CurrentRank >= Data.MaximumRank ? TEXT("累计  ") + Total
+				: Total + TEXT("  →  ") + StatTotal(Node, Data.CurrentRank + 1));
 		}
-		Widget->SetViewData(Data);
-		Widget->ForceLayoutPrepass();
-		NodeSizes.Add(Node->NodeId, Widget->GetPreferredLayoutSize(NodeSize));
+		else if (Node.Kind == ERogueMetaNodeKind::ArmorUnlock)
+		{
+			Data.Bonus = FText::FromString(TEXT("开启护甲与专属卡"));
+		}
+		return Data;
 	}
-	const FRogueUpgradeTreeLayout FullLayout = RogueUpgradeTreeLayout::Build(LayoutNodes, NodeSizes, NodeSize, NodeSpacing, CanvasPadding);
-	int32& CurrentPage = bAttributeTree ? AttributePageIndex : WeaponPageIndex;
-	const FRogueUpgradeTreePage Page = RogueUpgradeTreeLayout::Paginate(FullLayout, CurrentPage);
-	CurrentPage = Page.PageIndex;
+}
+
+void URogueUpgradeTreeWidgetBase::RefreshTree()
+{
+	URogueProgressionSubsystem* Local = ResolveProgression();
+	const URogueUpgradeTreeDefinition* Definition = Local ? Local->GetDefinition() : nullptr;
+	if (!Definition || !TreeCanvas || !NodeWidgetClass)
+	{
+		if (StatusText) StatusText->SetText(FText::FromString(TEXT("升级树暂不可用，请检查节点和升级树配置。")));
+		if (ConfirmButton) ConfirmButton->SetIsEnabled(false);
+		return;
+	}
+
+	TreeCanvas->ClearChildren();
+	NodeWidgets.Reset();
+	NodePrerequisites.Reset();
+	TArray<FRogueUpgradeTreeNode> Nodes;
+	TMap<FName, FVector2D> Sizes;
+	const FVector2D FixedSize = NodeWidgetClass.GetDefaultObject()->LayoutSizeOverride;
+	const bool bFixed = FixedSize.X > 0 && FixedSize.Y > 0;
+	const FVector2D CardSize = bFixed && bAttributeTree ? FVector2D(390, 190) : FixedSize;
+	// Custom WBP nodes without a fixed footprint can still be measured individually.
+	TMap<FName, URogueUpgradeTreeNodeWidgetBase*> Measured;
+	for (const FRogueUpgradeTreeNode& Node : Definition->GetNodes())
+	{
+		if (IsAttribute(Node) != bAttributeTree) continue;
+		Nodes.Add(Node);
+		if (bFixed) Sizes.Add(Node.NodeId, CardSize);
+		else if (auto* Card = CreateWidget<URogueUpgradeTreeNodeWidgetBase>(GetOwningPlayer(), NodeWidgetClass))
+		{
+			TreeCanvas->AddChildToCanvas(Card);
+			Card->SetViewData(DescribeNode(Node, *Definition, Local->GetSnapshot(), Local->GetIceBricks(), Local->IsSaveWritable()));
+			Card->ForceLayoutPrepass();
+			Sizes.Add(Node.NodeId, Card->GetPreferredLayoutSize(NodeSize));
+			Measured.Add(Node.NodeId, Card);
+		}
+	}
+
+	FVector2D Spacing = NodeSpacing;
+	if (bFixed && bAttributeTree) Spacing.Y = 54;
+	const FRogueUpgradeTreeLayout Full = RogueUpgradeTreeLayout::Build(Nodes, Sizes, NodeSize, Spacing, CanvasPadding);
+	int32& Index = bAttributeTree ? AttributePageIndex : WeaponPageIndex;
+	const FRogueUpgradeTreePage Page = bAttributeTree && bFixed
+		? RogueUpgradeTreeLayout::ArrangeAttributes(Full, Index) : RogueUpgradeTreeLayout::Paginate(Full, Index);
+	Index = Page.PageIndex;
 	PageCount = Page.PageCount;
-	const FRogueUpgradeTreeLayout& Layout = Page.Layout;
-	if (!Layout.InvalidPrerequisites.IsEmpty() && StatusText != nullptr)
+	bLayoutInvalid = !Page.Layout.InvalidPrerequisites.IsEmpty();
+	NodePositions = Page.Layout.Positions;
+	NodeSizes = Page.Layout.Sizes;
+	for (const FRogueUpgradeTreeNode& Node : Nodes)
 	{
-		StatusText->SetText(FText::FromString(TEXT("部分节点的前置不存在、不在当前分区或存在循环，请检查 DA_UpgradeTree。")));
-	}
-	NodePositions = Layout.Positions;
-	NodeSizes = Layout.Sizes;
-	for (int32 Index = NodeWidgets.Num() - 1; Index >= 0; --Index)
-	{
-		URogueUpgradeTreeNodeWidgetBase* Widget = NodeWidgets[Index];
-		if (!NodePositions.Contains(Widget->ViewData.NodeId))
+		auto* Card = Measured.FindRef(Node.NodeId);
+		if (!NodePositions.Contains(Node.NodeId))
 		{
-			TreeCanvas->RemoveChild(Widget);
-			NodeWidgets.RemoveAt(Index);
+			if (Card) TreeCanvas->RemoveChild(Card);
 			continue;
 		}
-		if (UCanvasPanelSlot* NodeSlot = Cast<UCanvasPanelSlot>(Widget->Slot))
+		if (!Card)
 		{
-			NodeSlot->SetPosition(NodePositions.FindRef(Widget->ViewData.NodeId));
-			NodeSlot->SetSize(NodeSizes.FindRef(Widget->ViewData.NodeId));
+			Card = CreateWidget<URogueUpgradeTreeNodeWidgetBase>(GetOwningPlayer(), NodeWidgetClass);
+			if (!Card) continue;
+			TreeCanvas->AddChildToCanvas(Card);
+		}
+		NodeWidgets.Add(Card);
+		NodePrerequisites.Add(Node.NodeId, Node.Prerequisites);
+		Card->ViewData.NodeId = Node.NodeId;
+		Card->OnNodePressed.AddUniqueDynamic(this, &URogueUpgradeTreeWidgetBase::SelectNode);
+		if (UCanvasPanelSlot* NodeSlot = Cast<UCanvasPanelSlot>(Card->Slot))
+		{
+			NodeSlot->SetPosition(NodePositions.FindRef(Node.NodeId));
+			NodeSlot->SetSize(NodeSizes.FindRef(Node.NodeId));
 		}
 	}
-	if (TreeContentSize != nullptr)
+	if (TreeContentSize)
 	{
-		TreeContentSize->SetWidthOverride(FMath::Max(Layout.ContentSize.X, 1.0));
-		TreeContentSize->SetHeightOverride(FMath::Max(Layout.ContentSize.Y, 1.0));
+		TreeContentSize->SetWidthOverride(FMath::Max(Page.Layout.ContentSize.X, 1.0));
+		TreeContentSize->SetHeightOverride(FMath::Max(Page.Layout.ContentSize.Y, 1.0));
 	}
+
+	SelectedId = (bAttributeTree ? AttributeSelections : WeaponSelections).FindRef(Index);
 	UpdatePageControls();
-	OnTreeRefreshed(IceBricks, bAttributeTree);
+	RefreshCards();
+}
+
+void URogueUpgradeTreeWidgetBase::RefreshCards()
+{
+	URogueProgressionSubsystem* Local = Progression.Get();
+	const URogueUpgradeTreeDefinition* Definition = Local ? Local->GetDefinition() : nullptr;
+	if (!Definition) return;
+	const FRogueProgressionSnapshot Snapshot = Local->GetSnapshot();
+	const int32 Balance = Local->GetIceBricks();
+	FText Status = Local->GetSaveError();
+	if (Local->GetPendingBossRewardCount() > 0)
+	{
+		Status = FText::FromString(FString::Printf(TEXT("有 %d 个冰砖等待保存，系统会自动重试。%s"),
+			Local->GetPendingBossRewardCount(), *Status.ToString()));
+	}
+	else if (bLayoutInvalid)
+	{
+		Status = FText::FromString(TEXT("部分前置关系无效，请检查升级树配置。"));
+	}
+	if (StatusText) StatusText->SetText(Status);
+	if (IceBricksText) IceBricksText->SetText(FText::FromString(FString::Printf(TEXT("冰砖   %d"), Balance)));
+	if (PageSubtitle)
+	{
+		const auto* Config = URogueGameBalanceAsset::GetDefaultGameBalance();
+		PageSubtitle->SetText(FText::FromString(FString::Printf(TEXT("每击败一位首领获得 %d 冰砖   ·   进度自动保存在本机"),
+			Config ? FMath::Max(Config->Rewards.BossIceBrickReward, 0) : 1)));
+	}
+	int32 Owned = 0, Total = 0;
+	for (const auto& Node : Definition->GetNodes())
+	{
+		if (IsAttribute(Node) != bAttributeTree) continue;
+		Owned += Definition->GetNodeRank(Snapshot, Node.NodeId);
+		Total += Definition->GetMaximumRank(Node);
+	}
+	if (SectionText) SectionText->SetText(FText::FromString(FString::Printf(TEXT("%s    %d / %d"),
+		bAttributeTree ? TEXT("强化进度") : TEXT("已解锁"), Owned, Total)));
+	PurchasedNodes.Reset();
+	FName Preferred;
+	for (URogueUpgradeTreeNodeWidgetBase* Card : NodeWidgets)
+	{
+		const auto* Node = Definition->FindNode(Card->ViewData.NodeId);
+		if (!Node) continue;
+		Card->SetViewData(DescribeNode(*Node, *Definition, Snapshot, Balance, Local->IsSaveWritable()));
+		if (Card->ViewData.CurrentRank > 0) PurchasedNodes.Add(Node->NodeId);
+		if (Preferred.IsNone() && (Card->ViewData.bCanPurchase || Card->ViewData.State == ERogueUpgradeTreeNodeState::Unaffordable))
+			Preferred = Node->NodeId;
+	}
+	if (!NodePositions.Contains(SelectedId))
+		SelectedId = Preferred.IsNone() && !NodeWidgets.IsEmpty() ? NodeWidgets[0]->ViewData.NodeId : Preferred;
+	UpdateSelection();
+	OnTreeRefreshed(Balance, bAttributeTree);
+}
+
+void URogueUpgradeTreeWidgetBase::SelectNode(FName NodeId)
+{
+	if (!NodePositions.Contains(NodeId) || NodeId == SelectedId) return;
+	SelectedId = NodeId;
+	if (StatusText && Progression.IsValid() && Progression->GetSaveError().IsEmpty()
+		&& !bLayoutInvalid && !Progression->GetPendingBossRewardCount()) StatusText->SetText(FText::GetEmpty());
+	UpdateSelection();
+}
+
+void URogueUpgradeTreeWidgetBase::UpdateSelection()
+{
+	MissingParentId = NAME_None;
+	URogueUpgradeTreeNodeWidgetBase* Selected = nullptr;
+	for (URogueUpgradeTreeNodeWidgetBase* Card : NodeWidgets)
+	{
+		const bool bSelected = Card->ViewData.NodeId == SelectedId;
+		Card->SetSelected(bSelected);
+		if (bSelected) Selected = Card;
+	}
+	const auto* Definition = Progression.IsValid() ? Progression->GetDefinition() : nullptr;
+	const auto* Node = Definition ? Definition->FindNode(SelectedId) : nullptr;
+	if (JumpButton) JumpButton->SetVisibility(ESlateVisibility::Collapsed);
+	if (!Selected || !Node)
+	{
+		if (ConfirmButton) ConfirmButton->SetIsEnabled(false);
+		if (DetailTitle) DetailTitle->SetText(FText::FromString(TEXT("暂无节点")));
+		for (FName Name : {FName(TEXT("DetailDisc")), FName(TEXT("ActionNotice"))})
+			if (auto* Decoration = GetWidgetFromName(Name)) Decoration->SetVisibility(ESlateVisibility::Hidden);
+		if (DetailIcon) DetailIcon->SetVisibility(ESlateVisibility::Hidden);
+		for (UTextBlock* Label : {DetailKind.Get(), DetailDescription.Get(), DetailRank.Get(), DetailCost.Get(), DetailHint.Get(), ConfirmLabel.Get()})
+			if (Label) Label->SetText(FText::GetEmpty());
+		return;
+	}
+
+	(bAttributeTree ? AttributeSelections : WeaponSelections).Add(GetCurrentPageNumber() - 1, SelectedId);
+	const auto& Data = Selected->ViewData;
+	Selected->ApplyIcon(DetailIcon, Cast<UBorder>(GetWidgetFromName(TEXT("DetailDisc"))));
+	if (DetailTitle) DetailTitle->SetText(Data.Title);
+	if (DetailDescription) DetailDescription->SetText(Data.Description);
+	if (DetailKind) DetailKind->SetText(FText::FromString(Data.bWeaponIcon ? TEXT("武器")
+		: Node->Kind == ERogueMetaNodeKind::UpgradeCard ? TEXT("专属卡")
+		: Node->Kind == ERogueMetaNodeKind::ArmorUnlock ? TEXT("护甲") : TEXT("基础属性")));
+	const bool bComplete = Data.State == ERogueUpgradeTreeNodeState::Maxed;
+	const int32 Balance = Progression->GetIceBricks();
+	const bool bLevel = Data.MaximumRank > 1;
+	FString Rank = bLevel ? TEXT("等级   ") + Data.Rank.ToString() : Node->bInitiallyUnlocked ? TEXT("初始开放")
+		: bComplete ? TEXT("永久解锁") : TEXT("未解锁");
+	if (DetailRank) DetailRank->SetText(FText::FromString(Rank));
+	if (DetailCost) DetailCost->SetText(bComplete ? Data.StateLabel : Data.Cost);
+	FString Action, Hint;
+	if (bComplete)
+	{
+		Action = Data.StateLabel.ToString();
+		if (bLevel) Hint = Data.Bonus.ToString();
+	}
+	else if (!Data.Prerequisites.IsEmpty())
+	{
+		Action = TEXT("前置未解锁");
+		Hint = TEXT("需要  ") + Data.Prerequisites.ToString();
+		for (FName Id : Node->Prerequisites)
+		{
+			const auto* Parent = Definition->FindNode(Id);
+			if (!Parent || !NodePositions.Contains(Id) || PurchasedNodes.Contains(Id)) continue;
+			MissingParentId = Id;
+			Action = TEXT("需先解锁「") + Data.Prerequisites.ToString() + TEXT("」");
+			Hint.Reset();
+			if (JumpLabel) JumpLabel->SetText(FText::FromString(TEXT("查看前置  →")));
+			if (JumpButton) JumpButton->SetVisibility(ESlateVisibility::Visible);
+			break;
+		}
+	}
+	else if (!Progression->IsSaveWritable())
+	{
+		Action = TEXT("存档不可写");
+	}
+	else if (!Data.bCanPurchase)
+	{
+		Action = FString::Printf(TEXT("还差 %d 冰砖"), FMath::Max(0, Data.Price - Balance));
+	}
+	else
+	{
+		Action = FString::Printf(TEXT("%s    ·    %d 冰砖"), bLevel ? TEXT("升级") : TEXT("解锁"), Data.Price);
+		Hint = FString::Printf(TEXT("购买后剩余 %d 冰砖"), Balance - Data.Price);
+	}
+	if (DetailHint) DetailHint->SetText(FText::FromString(Hint));
+	if (ConfirmButton)
+	{
+		ConfirmButton->SetIsEnabled(Data.bCanPurchase);
+		ConfirmButton->SetVisibility(Data.bCanPurchase ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	}
+	if (auto* Notice = Cast<UTextBlock>(GetWidgetFromName(TEXT("ActionNotice"))))
+	{
+		Notice->SetText(FText::FromString(Action));
+		Notice->SetColorAndOpacity(FLinearColor(FColor::FromHex(bComplete ? TEXT("206767") : TEXT("942E42"))));
+		Notice->SetVisibility(!Data.bCanPurchase ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	}
+	if (ConfirmLabel) ConfirmLabel->SetText(FText::FromString(Action));
+}
+
+void URogueUpgradeTreeWidgetBase::BeginConfirmation()
+{
+	PressedNodeId = SelectedId;
+	const auto* Definition = Progression.IsValid() ? Progression->GetDefinition() : nullptr;
+	PressedRank = Definition ? Definition->GetNodeRank(Progression->GetSnapshot(), PressedNodeId) : INDEX_NONE;
+}
+
+void URogueUpgradeTreeWidgetBase::FinishConfirmation()
+{
+	// Never apply a release to a different selection or a rank changed while holding the mouse.
+	const auto* Definition = Progression.IsValid() ? Progression->GetDefinition() : nullptr;
+	const bool bSamePurchase = PressedNodeId == SelectedId && Definition
+		&& PressedRank == Definition->GetNodeRank(Progression->GetSnapshot(), SelectedId);
+	PressedNodeId = NAME_None;
+	if (bSamePurchase) ConfirmSelection();
+}
+
+void URogueUpgradeTreeWidgetBase::ConfirmSelection()
+{
+	if (ConfirmButton && ConfirmButton->GetIsEnabled() && !SelectedId.IsNone()) PurchaseNode(SelectedId);
+}
+
+void URogueUpgradeTreeWidgetBase::JumpToPrerequisite()
+{
+	if (!MissingParentId.IsNone()) SelectNode(MissingParentId);
 }
 
 void URogueUpgradeTreeWidgetBase::UpdatePageControls()
@@ -235,7 +425,22 @@ void URogueUpgradeTreeWidgetBase::UpdatePageControls()
 	const int32 Index = GetCurrentPageNumber() - 1;
 	if (PreviousPageButton) PreviousPageButton->SetIsEnabled(Index > 0);
 	if (NextPageButton) NextPageButton->SetIsEnabled(Index + 1 < PageCount);
-	if (PageNumberText) PageNumberText->SetText(FText::FromString(FString::Printf(TEXT("%d / %d"), Index + 1, PageCount)));
+	if (PageNumberText) PageNumberText->SetText(FText::FromString(FString::Printf(TEXT("%d  /  %d"), Index + 1, PageCount)));
+	if (auto* Shore = GetWidgetFromName(TEXT("ToriiShore")))
+		Shore->SetVisibility(bAttributeTree ? ESlateVisibility::Hidden : ESlateVisibility::HitTestInvisible);
+	if (auto* Footer = Cast<UTextBlock>(GetWidgetFromName(TEXT("FooterText"))))
+		Footer->SetText(FText::FromString(PageCount > 1 ? TEXT("方向键  选择      Tab  切换分类      Enter  确认      滚轮  翻页")
+			: TEXT("方向键  选择      Tab  切换分类      Enter  确认")));
+	if (auto* Pager = GetWidgetFromName(TEXT("PaginationCanvas")))
+		Pager->SetVisibility(PageCount > 1 ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+	for (UButton* Tab : {WeaponsTabButton.Get(), AttributesTabButton.Get()})
+	{
+		if (!Tab) continue;
+		const bool bActive = (Tab == AttributesTabButton) == bAttributeTree;
+		Tab->SetBackgroundColor(bActive ? FColor::FromHex(TEXT("AA3544")) : FColor::FromHex(TEXT("293049")));
+		if (auto* Label = Cast<UTextBlock>(Tab->GetChildAt(0)))
+			Label->SetColorAndOpacity(FLinearColor(FColor::FromHex(bActive ? TEXT("FFF4D9") : TEXT("D3D6E7"))));
+	}
 }
 
 void URogueUpgradeTreeWidgetBase::PreviousPage() { ChangePage(-1); }
@@ -245,47 +450,49 @@ void URogueUpgradeTreeWidgetBase::ChangePage(int32 Delta)
 {
 	int32& CurrentPage = bAttributeTree ? AttributePageIndex : WeaponPageIndex;
 	const int32 NewPage = FMath::Clamp(CurrentPage + Delta, 0, FMath::Max(0, PageCount - 1));
-	if (NewPage == CurrentPage) { return; }
+	if (NewPage == CurrentPage) return;
 	CurrentPage = NewPage;
-	if (StatusText) StatusText->SetText(FText::GetEmpty());
 	RefreshTree();
 	if (TreeScrollBox) TreeScrollBox->ScrollToStart();
-	SetKeyboardFocus();
 }
 
-void URogueUpgradeTreeWidgetBase::ShowWeaponTree()
-{
-	bAttributeTree = false;
-	if (StatusText != nullptr) StatusText->SetText(FText::GetEmpty());
-	RefreshTree();
-	if (TreeScrollBox != nullptr) TreeScrollBox->ScrollToStart();
-}
+void URogueUpgradeTreeWidgetBase::ShowWeaponTree() { SetCategory(false); }
+void URogueUpgradeTreeWidgetBase::ShowAttributeTree() { SetCategory(true); }
 
-void URogueUpgradeTreeWidgetBase::ShowAttributeTree()
+void URogueUpgradeTreeWidgetBase::SetCategory(bool bShowAttributes)
 {
-	bAttributeTree = true;
-	if (StatusText != nullptr) StatusText->SetText(FText::GetEmpty());
+	if (bAttributeTree == bShowAttributes) return;
+	bAttributeTree = bShowAttributes;
 	RefreshTree();
-	if (TreeScrollBox != nullptr) TreeScrollBox->ScrollToStart();
+	if (TreeScrollBox) TreeScrollBox->ScrollToStart();
 }
 
 void URogueUpgradeTreeWidgetBase::HandleProgressionChanged()
 {
-	// Recompute save status after a retry commits; do not leave the old pending/error text visible.
-	if (StatusText != nullptr) { StatusText->SetText(FText::GetEmpty()); }
-	RefreshTree();
+	// CommitCandidate broadcasts synchronously. Keep the existing cards, focus and scroll position.
+	if (IsVisible()) RefreshCards();
 }
 
 void URogueUpgradeTreeWidgetBase::PurchaseNode(FName NodeId)
 {
 	FText Message;
-	URogueProgressionSubsystem* LocalProgression = ResolveProgression();
-	const bool bSucceeded = LocalProgression != nullptr && LocalProgression->TryPurchaseNode(NodeId, Message);
-	if (LocalProgression == nullptr) Message = FText::FromString(TEXT("本地玩家存档尚未就绪。"));
-	if (bSucceeded) Message = FText::FromString(TEXT("升级成功，进度已保存在本机。"));
-	if (StatusText != nullptr) StatusText->SetText(Message);
-	RefreshTree();
-	SetKeyboardFocus();
+	URogueProgressionSubsystem* Local = ResolveProgression();
+	const bool bSucceeded = Local && Local->TryPurchaseNode(NodeId, Message);
+	if (!Local) Message = FText::FromString(TEXT("本地玩家存档尚未就绪。"));
+	else if (bSucceeded)
+	{
+		const auto* Definition = Local->GetDefinition();
+		const auto* Node = Definition ? Definition->FindNode(NodeId) : nullptr;
+		if (Node)
+		{
+			const int32 Level = Definition->GetNodeRank(Local->GetSnapshot(), NodeId);
+			Message = FText::FromString(Node->Kind == ERogueMetaNodeKind::BaseStat
+				? FString::Printf(TEXT("%s已升至 %d 级，已保存"), *Node->Title.ToString(), Level)
+				: FString::Printf(TEXT("已解锁「%s」，已保存"), *Node->Title.ToString()));
+		}
+	}
+	else RefreshCards();
+	if (StatusText) StatusText->SetText(Message);
 	OnPurchaseResult(NodeId, bSucceeded, Message);
 }
 
@@ -294,14 +501,59 @@ void URogueUpgradeTreeWidgetBase::CloseTree()
 	if (ARogueHUD* HUD = OwningRogueHUD.Get()) HUD->CloseUpgradeTree();
 }
 
-FReply URogueUpgradeTreeWidgetBase::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+void URogueUpgradeTreeWidgetBase::MoveSelection(FVector2D Direction)
 {
-	if (InKeyEvent.GetKey() == EKeys::Escape)
+	if (!NodePositions.Contains(SelectedId)) return;
+	const FVector2D Origin = NodePositions.FindRef(SelectedId) + NodeSizes.FindRef(SelectedId) * .5;
+	double Best = TNumericLimits<double>::Max();
+	URogueUpgradeTreeNodeWidgetBase* Target = nullptr;
+	for (URogueUpgradeTreeNodeWidgetBase* Card : NodeWidgets)
 	{
-		CloseTree();
-		return FReply::Handled();
+		const FName Id = Card->ViewData.NodeId;
+		const FVector2D Offset = NodePositions.FindRef(Id) + NodeSizes.FindRef(Id) * .5 - Origin;
+		const double Along = Offset | Direction;
+		if (Along <= 1.) continue;
+		const double Score = Along + FMath::Abs(Offset ^ Direction) * 3.;
+		if (Score < Best) { Best = Score; Target = Card; }
 	}
-	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
+	if (!Target) return;
+	SelectNode(Target->ViewData.NodeId);
+	if (TreeScrollBox && TreeScrollBox->GetScrollOffsetOfEnd() > 1.f)
+		TreeScrollBox->ScrollWidgetIntoView(Target, true);
+}
+
+FReply URogueUpgradeTreeWidgetBase::NativeOnMouseWheel(const FGeometry& Geometry, const FPointerEvent& Event)
+{
+	if (PageCount <= 1 || (TreeScrollBox && TreeScrollBox->GetScrollOffsetOfEnd() > 1.f))
+		return Super::NativeOnMouseWheel(Geometry, Event);
+	ChangePage(Event.GetWheelDelta() < 0.f ? 1 : -1);
+	return FReply::Handled();
+}
+
+FReply URogueUpgradeTreeWidgetBase::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
+{
+	const FKey Key = Event.GetKey();
+	if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right) CloseTree();
+	else if (Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left) MoveSelection({-1, 0});
+	else if (Key == EKeys::Right || Key == EKeys::Gamepad_DPad_Right) MoveSelection({1, 0});
+	else if (Key == EKeys::Up || Key == EKeys::Gamepad_DPad_Up) MoveSelection({0, -1});
+	else if (Key == EKeys::Down || Key == EKeys::Gamepad_DPad_Down) MoveSelection({0, 1});
+	else if (Key == EKeys::Q || Key == EKeys::PageUp || Key == EKeys::Gamepad_LeftShoulder) PreviousPage();
+	else if (Key == EKeys::E || Key == EKeys::PageDown || Key == EKeys::Gamepad_RightShoulder) NextPage();
+	else if (Key == EKeys::Tab || Key == EKeys::Gamepad_FaceButton_Top)
+	{
+		if (!Event.IsRepeat()) SetCategory(!bAttributeTree);
+	}
+	else if (Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom)
+	{
+		if (!Event.IsRepeat() && !(ConfirmButton && ConfirmButton->IsPressed()))
+		{
+			if (!MissingParentId.IsNone()) JumpToPrerequisite();
+			else ConfirmSelection();
+		}
+	}
+	else return Super::NativeOnPreviewKeyDown(Geometry, Event);
+	return FReply::Handled();
 }
 
 int32 URogueUpgradeTreeWidgetBase::NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,

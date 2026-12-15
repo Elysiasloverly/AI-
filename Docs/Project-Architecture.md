@@ -1,6 +1,6 @@
-# Baka 当前项目结构图
+# 运行时对象、联机与跨地图关系图
 
-核对日期：2026-11-05。工程：`F:/AI_WorkSpeace/baka/Baka.uproject`，UE 5.5。
+本图整理于 UE 5.5 阶段，适合追踪运行时对象和跨图数据流。现行源码目录见 [类文件索引](Class-Organization.md)，终局流程见 [昼夜与最终战](Battle-Day-Night.md)。
 
 项目以 UE Gameplay Framework 组织对象与整局流程，GAS 承担能力、属性和效果；刷怪、地图、永久成长、商店、联机大厅、界面与音频有各自实现。
 

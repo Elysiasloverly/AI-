@@ -8,6 +8,7 @@
 class URoguePresentationTheme;
 class UBorder;
 class UButton;
+class UImage;
 class UTextBlock;
 
 UENUM(BlueprintType)
@@ -30,6 +31,8 @@ struct AI_API FRogueUpgradeTreeNodeViewData
 	UPROPERTY(BlueprintReadOnly) FText Title;
 	UPROPERTY(BlueprintReadOnly) FText Description;
 	UPROPERTY(BlueprintReadOnly) FText Cost;
+	UPROPERTY(BlueprintReadOnly) FText Bonus;
+	UPROPERTY(BlueprintReadOnly) int32 Price = 0;
 	UPROPERTY(BlueprintReadOnly) FText Rank;
 	UPROPERTY(BlueprintReadOnly) FText StateLabel;
 	UPROPERTY(BlueprintReadOnly) FText Prerequisites;
@@ -41,7 +44,7 @@ struct AI_API FRogueUpgradeTreeNodeViewData
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FRogueUpgradeTreeNodePressed, FName, NodeId);
 
-/** 单张节点的排版、字体、按钮、动画都保存在 WBP；此类只应用状态和转发购买意图。 */
+/** 单张节点的排版、字体、按钮、动画都保存在 WBP；此类只应用状态和转发节点选择。 */
 UCLASS(Abstract, Blueprintable)
 class AI_API URogueUpgradeTreeNodeWidgetBase : public UUserWidget
 {
@@ -50,6 +53,8 @@ public:
     UPROPERTY(EditDefaultsOnly,BlueprintReadWrite,Category="Rogue|美术") TObjectPtr<URoguePresentationTheme> PresentationTheme;
 	UFUNCTION(BlueprintCallable, Category = "Rogue|升级树")
 	void SetViewData(const FRogueUpgradeTreeNodeViewData& InViewData);
+	void SetSelected(bool bInSelected);
+	void ApplyIcon(UImage* Icon, UBorder* Disc) const;
 
 	/** 优先采用设计器自定义尺寸或根 SizeBox 的实际期望尺寸。 */
 	UFUNCTION(BlueprintPure, Category = "Rogue|布局")
@@ -100,7 +105,15 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> PrerequisiteText;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> PurchaseLabel;
 
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ArtIcon;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UBorder> IconDisc;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UBorder> SelectionFrame;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UBorder> StateMark;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> BonusText;
+
 private:
+	bool bSelected = false;
 	UFUNCTION() void HandlePurchaseClicked();
+	void ApplyStyle();
 	void ApplyViewData();
 };

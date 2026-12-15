@@ -156,6 +156,10 @@ void ARogueCharacter::ApplyUpgrade(const FRogueUpgradeOption& Upgrade)
 	case ERogueUpgradeType::ProjectileBurst:
 	case ERogueUpgradeType::RocketBlastRadius:
 	case ERogueUpgradeType::HellTowerDamageRamp:
+	case ERogueUpgradeType::RocketGroundSlow:
+	case ERogueUpgradeType::LaserRefractionRetention:
+	case ERogueUpgradeType::HellTowerLifesteal:
+	case ERogueUpgradeType::MortarSplashCount:
 	case ERogueUpgradeType::TalismanCount:
 	case ERogueUpgradeType::TalismanPierce:
 	case ERogueUpgradeType::TalismanRepeat:

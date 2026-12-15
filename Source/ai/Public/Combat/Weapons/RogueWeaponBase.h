@@ -137,7 +137,7 @@ struct AI_API FRogueWeaponTableRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "冰符·霜玉爆炸半径范围加成倍率"))
 	float MortarExplosionRadiusRangeBonusScale = 0.35f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "焰符·灼光范围加成倍率"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "月符·凝辉范围加成倍率"))
 	float HellTowerRangeBonusScale = 0.70f;
 
 	UPROPERTY()
@@ -146,13 +146,13 @@ struct AI_API FRogueWeaponTableRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "多重射击角度步长"))
 	float SpreadStepDegrees = 9.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "焰符·灼光基础伤害加成倍率"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "月符·凝辉基础伤害加成倍率"))
 	float BaseDamageBonusScale = 0.125f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "焰符·灼光每跳伤害加成倍率"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "月符·凝辉每跳伤害加成倍率"))
 	float DamageRampBonusScale = 0.0625f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "焰符·灼光伤害间隔缩减倍率"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "公式", meta = (DisplayName = "月符·凝辉伤害间隔缩减倍率"))
 	float DamageTickIntervalReductionScale = 0.08f;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="弹体战斗", meta=(DisplayName="命中与存活"))
@@ -171,9 +171,9 @@ struct AI_API FRogueWeaponTableRow : public FTableRowBase
     FRogueMortarFlightSettings MortarFlight = FRogueMortarFlightSettings();
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="灵符·归心", meta=(DisplayName="归心符战斗"))
     FRogueTalismanCombatSettings TalismanCombat = FRogueTalismanCombatSettings();
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="焰符·灼光", meta=(DisplayName="伤害跳最短间隔", ClampMin="0.01", Units="s"))
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="月符·凝辉", meta=(DisplayName="伤害跳最短间隔", ClampMin="0.01", Units="s"))
     float HellTowerMinTickInterval = .03f;
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="焰符·灼光", meta=(DisplayName="最低起跳伤害", ClampMin="0"))
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="月符·凝辉", meta=(DisplayName="最低起跳伤害", ClampMin="0"))
     float HellTowerMinDamage = 1.f;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="星符·流光", meta=(DisplayName="折射伤害停止阈值", ClampMin="0"))
     float LaserRefractionMinDamage = 1.f;
@@ -236,7 +236,7 @@ struct AI_API FRogueWeaponTableRow : public FTableRowBase
 
 	// ---- 星符·流光武器专属 ----
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "光束共用", meta = (DisplayName = "光束蓝图类", ToolTip = "星符·流光与焰符·灼光可分别指定光束蓝图；留空使用原生默认光束。"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "光束共用", meta = (DisplayName = "光束蓝图类", ToolTip = "星符·流光与月符·凝辉可分别指定光束蓝图；留空使用原生默认光束。"))
 	TSubclassOf<ARogueLaserBeam> BeamClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "星符·流光", meta = (DisplayName = "折射次数"))
@@ -245,24 +245,24 @@ struct AI_API FRogueWeaponTableRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "星符·流光", meta = (DisplayName = "折射范围"))
 	float RefractionRange = 950.0f;
 
-	// ---- 焰符·灼光武器专属 ----
+	// ---- 月符·凝辉武器专属 ----
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "焰符·灼光", meta = (DisplayName = "每跳基础伤害"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "月符·凝辉", meta = (DisplayName = "每跳基础伤害"))
 	float BaseDamage = 1.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "焰符·灼光", meta = (DisplayName = "每跳伤害递增"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "月符·凝辉", meta = (DisplayName = "每跳伤害递增"))
 	float DamageRampPerTick = 0.5f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "焰符·灼光", meta = (DisplayName = "伤害跳间隔"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "月符·凝辉", meta = (DisplayName = "伤害跳间隔"))
 	float DamageTickInterval = 0.10f;
 
 	UPROPERTY()
 	float BeamRefreshInterval = 0.16f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "焰符·灼光", meta = (DisplayName = "更新间隔"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "月符·凝辉", meta = (DisplayName = "更新间隔"))
 	float UpdateInterval = 0.05f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "焰符·灼光", meta = (DisplayName = "高负载更新间隔"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "月符·凝辉", meta = (DisplayName = "高负载更新间隔"))
 	float HeavyCombatUpdateInterval = 0.08f;
 
 	UPROPERTY()
@@ -309,10 +309,10 @@ public:
 	/** 是否"未解锁就不开火"。默认要求生效数量 > 0。 */
 	virtual bool CanFireNow() const { return GetEffectiveCount() > 0; }
 
-	/** 开火节拍由**目标选择**驱动（事件型武器），还是武器自己内部的持续模拟（地狱塔）。
+	/** 开火节拍由**目标选择**驱动（事件型武器），还是武器自己内部的持续模拟（月符·凝辉）。
 	 *
 	 *  · true （默认，子弹/火箭/迫击炮/激光）：能力每帧问一次"有目标吗"，有就开一发。
-	 *  · false（地狱塔）：它维护自己的锁定列表，每个目标各有独立的伤害跳与光束刷新间隔，
+	 *  · false（月符·凝辉）：它维护自己的锁定列表，每个目标各有独立的伤害跳与光束刷新间隔，
 	 *    没有"某一发"这种事件。能力只提供逐帧心跳，节拍在武器内部。
 	 */
 	virtual bool UsesTargetedFireLoop() const { return true; }

@@ -32,18 +32,19 @@ void URogueUpgradeSelectionWidgetBase::UpdateUpgradeSelectionView(const FRogueUp
 
 void URogueUpgradeSelectionWidgetBase::ApplyManagedUpgradeSelectionView(const FRogueUpgradeSelectionViewData& InViewData)
 {
-	RogueMenuWidgetHelpers::SetManagedText(Text_Title, InViewData.TitleText);
-
-	EnsureUpgradeCardWidgets(InViewData.Cards.Num());
+	if (InViewData.bVisible)
+	{
+		RogueMenuWidgetHelpers::SetManagedText(Text_Title, InViewData.TitleText);
+		PrepareUpgradeCards(InViewData.Cards.Num());
+	}
 
 	for (int32 Index = 0; Index < ManagedUpgradeCardWidgets.Num(); ++Index)
 	{
 		if (URogueUpgradeCardWidgetBase* CardWidget = ManagedUpgradeCardWidgets[Index])
 		{
-			if (InViewData.Cards.IsValidIndex(Index))
+			if (InViewData.bVisible && InViewData.Cards.IsValidIndex(Index))
 			{
 				CardWidget->SetVisibility(ESlateVisibility::Visible);
-				CardWidget->InitializeUpgradeCard(OwningRogueHUD.Get(), Index);
 				CardWidget->UpdateUpgradeCardView(InViewData.Cards[Index]);
 			}
 			else
@@ -54,7 +55,7 @@ void URogueUpgradeSelectionWidgetBase::ApplyManagedUpgradeSelectionView(const FR
 	}
 }
 
-void URogueUpgradeSelectionWidgetBase::EnsureUpgradeCardWidgets(int32 DesiredCount)
+void URogueUpgradeSelectionWidgetBase::PrepareUpgradeCards(int32 DesiredCount)
 {
 	if (HorizontalBox_Cards == nullptr)
 	{
@@ -81,6 +82,7 @@ void URogueUpgradeSelectionWidgetBase::EnsureUpgradeCardWidgets(int32 DesiredCou
 		}
 
 		CardWidget->InitializeUpgradeCard(OwningRogueHUD.Get(), ManagedUpgradeCardWidgets.Num());
+		CardWidget->SetVisibility(ESlateVisibility::Collapsed);
 		HorizontalBox_Cards->AddChildToHorizontalBox(CardWidget);
 
 		if (UHorizontalBoxSlot* HorizontalSlot = Cast<UHorizontalBoxSlot>(CardWidget->Slot))

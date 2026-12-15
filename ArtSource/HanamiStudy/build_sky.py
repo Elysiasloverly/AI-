@@ -142,7 +142,12 @@ def build(refresh=False):
     dome.set_cast_shadow(False)
     sun.modify()
     sun.set_editor_property('atmosphere_sun_light',True)
-    sun.set_editor_property('light_function_material',mask)
+    # A baked map already folds the cloud mask into its own light function.
+    if 'Baka.BakedSun' in map(str,sun.get_editor_property('component_tags')):
+        mask=sun.get_editor_property('light_function_material')
+        assert mask and mask.get_name()=='MI_Static_SakuraShrine_Hanami_Day'
+    else:
+        sun.set_editor_property('light_function_material',mask)
     fog.modify()
     fog.set_editor_properties(dict(fog_density=.012,start_distance=1350.,fog_cutoff_distance=90000.,fog_max_opacity=.86,
          fog_inscattering_luminance=ue.LinearColor(.605,.359,.545,1.),directional_inscattering_luminance=ue.LinearColor(.34,.146,.062,1.)))

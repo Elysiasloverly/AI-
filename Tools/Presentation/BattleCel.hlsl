@@ -64,8 +64,8 @@ w.y += rel.z * .36;
 float sky, stripe, light;
 float3 reflectedSky = float3(1.,1.,1.);
 {
-    // Project onto a canopy in world space. The large clearings stay still while
-    // only the tips of the foliage move. Lengths here are in units of 26 m.
+    // Keep the original painted day, moon and twilight patterns anchored in
+    // world space. Freeze the old leaf motion at the reference shot's phase.
     float2 slope = SunDir.xy / max(.38,SunDir.z);
     float2 p = rel.xy + (.29 - clamp(rel.z,-.12,.5))*slope;
     float2 warp = float2(brush.noise(p*1.42+19.62),brush.noise(p*1.63-7.7))-.5;
@@ -75,7 +75,7 @@ float3 reflectedSky = float3(1.,1.,1.);
     float grove = brush.noise(crosswind*float2(2.71,3.22)-11.35);
     float airGap = lerp(.49,.53*clearing+.47*grove,.81);
     // Clustered penumbrae with a sharper leaf edge at close range.
-    float clock = View.GameTime;
+    const float clock = 1.0;
     float2 flutter = float2(sin(clock*.82 + q.y*4.3),cos(clock*.61 + q.x*6.7));
     float2 tips = q + flutter*.0024;
     float clumps = brush.noise(q*6.4+12.53);

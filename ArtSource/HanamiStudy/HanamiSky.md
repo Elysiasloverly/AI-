@@ -5,7 +5,7 @@
 ## 关卡中的分工
 
 - `Sky_Backdrop_NoCollision` 使用 `M_HanamiCloudscape`。天空球根据世界视线采样云层，低云、云丝和高空薄云分别漂移。可见日轮的仰角经过压缩，适配角色俯视镜头。地面主光方向仍由游戏按波次控制。
-- `Sun_Day` 使用 `M_HanamiSunbreaks` 投射缓慢移动的软阴影。它和天上的云共享纹理，使用独立的世界坐标投影。
+- `Sun_Day` 通过 `MI_Static_SakuraShrine_Hanami_Day` 读取静态遮挡，云影采样与天上的云共享纹理，位置固定。重新构建天空会保留烘焙结果。移动场景物件后按 `../SeasonAtlas/README.md` 的静态阴影步骤重新烘焙。
 - `Hanami_Airlight` 是本图专用的后处理体积。它在战斗滤镜之后校正天空色调，按深度增加空气透视。角色与红色预警保留原来的主要颜色。
 - `M_HanamiMirrorWater` 只赋给锦鲤池。它按视线与波纹法线采样天空云层，保留水底的锦鲤和池岸。它不会镜像周围的角色或建筑。
 - `Rogue.BattleLight 2` 可在开发环境预览黄昏，`Rogue.BattleLight -1` 回到随波次变化的光照。以运行时的色彩为准。

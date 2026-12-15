@@ -235,6 +235,26 @@ public:
     UPROPERTY(BlueprintReadOnly,Replicated,Category="Rogue|武器加成") FGameplayAttributeData FrostBladeWaveSizeBonus;
     ATTRIBUTE_ACCESSORS(URogueAttributeSet,FrostBladeWaveSizeBonus);
 
+	/** 额外减速比例，0.05 表示减速增强 5 个百分点。 */
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Rogue|武器加成")
+	FGameplayAttributeData RocketGroundSlowBonus;
+	ATTRIBUTE_ACCESSORS(URogueAttributeSet, RocketGroundSlowBonus);
+
+	/** 每跳额外保留的伤害比例，0.05 表示每跳少衰减 5 个百分点。 */
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Rogue|武器加成")
+	FGameplayAttributeData LaserRefractionRetentionBonus;
+	ATTRIBUTE_ACCESSORS(URogueAttributeSet, LaserRefractionRetentionBonus);
+
+	/** 凝辉伤害转化为自身生命的比例，0.01 表示回复 1%。 */
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Rogue|武器加成")
+	FGameplayAttributeData HellTowerLifestealBonus;
+	ATTRIBUTE_ACCESSORS(URogueAttributeSet, HellTowerLifestealBonus);
+
+	/** 每颗主霜玉落地后额外弹出的小霜玉数量，按整数取值。 */
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Rogue|武器加成")
+	FGameplayAttributeData MortarSplashCountBonus;
+	ATTRIBUTE_ACCESSORS(URogueAttributeSet, MortarSplashCountBonus);
+
 private:
     const FGameplayEffectSpec* ExecutingDamageSpec=nullptr;
 	/** 血量归零时给自己施加死亡效果（授予 State.Dead）。幂等：已死则直接返回。 */

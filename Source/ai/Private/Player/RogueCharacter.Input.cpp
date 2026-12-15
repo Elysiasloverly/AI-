@@ -449,7 +449,8 @@ void ARogueCharacter::SetMenuInteractionInput(bool bEnabled)
 	}
 
 	APlayerController* PlayerController = Cast<APlayerController>(GetController());
-	if (PlayerController == nullptr)
+	// 连续选卡不需要在每次发牌时重新释放当前鼠标捕获。远端玩家由自己的 HUD 处理。
+	if (!PlayerController || !PlayerController->IsLocalController() || ARogueHUD::HasMenuInteractionInput(*PlayerController))
 	{
 		return;
 	}

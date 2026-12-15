@@ -201,36 +201,36 @@
   },
   {
    "key": "HellTower",
-   "label": "焰符 · 灼光",
+   "label": "月符 · 凝辉",
    "name": "SFX_Onbashira_FlameBeam_01",
    "group": "Player",
    "take": 1,
    "duration": 0.39,
-   "peak": -12.21,
-   "rms": -27.51,
-   "sha256": "18a861e0d3d0f0f2e2f9c23bd5bfcf24ca447bcbe0142043fb7e88bdf0753127"
+   "peak": -12.66,
+   "rms": -28.16,
+   "sha256": "a482a705cec7c16d1786164e41674f9493d9f3a0a8637eff7cbc355837bbeedb"
   },
   {
    "key": "HellTower",
-   "label": "焰符 · 灼光",
+   "label": "月符 · 凝辉",
    "name": "SFX_Onbashira_FlameBeam_02",
    "group": "Player",
    "take": 2,
    "duration": 0.39,
-   "peak": -11.63,
-   "rms": -26.67,
-   "sha256": "bcdd20a63bbf15373c20139749122e8d5c2629b9933bcb7e110509eceb386a39"
+   "peak": -12.24,
+   "rms": -28.14,
+   "sha256": "a28831bb27e8e4dedbc2be3fb068acf2f4005d641bce8de5d83da5ca8cb88a2d"
   },
   {
    "key": "HellTower",
-   "label": "焰符 · 灼光",
+   "label": "月符 · 凝辉",
    "name": "SFX_Onbashira_FlameBeam_03",
    "group": "Player",
    "take": 3,
    "duration": 0.39,
-   "peak": -11.01,
-   "rms": -26.65,
-   "sha256": "19a759af55e5a7bc6878c2e9552680361a42ef7286e2d6a275f2903ea951fdcb"
+   "peak": -13.49,
+   "rms": -28.24,
+   "sha256": "e53cc0837e1c6f574da796e28fb1e5344fb1ad0e036beb9542470bc869804907"
   },
   {
    "key": "Enemy_Danmaku",

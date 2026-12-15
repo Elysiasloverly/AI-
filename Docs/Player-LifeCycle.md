@@ -68,8 +68,6 @@ HUD 每帧独立更新 UMG 状态，画布绘制不作为界面刷新的前提�
 - `Source/ai/Private/UI/RogueHUD.cpp` 及复活/结算 Widget 基类：本地界面与输入互斥。
 - `Source/ai/Private/Debug/Tests/RoguePlayerLifeCycleTests.cpp`：生命周期与复制顺序回归用例。
 
-历史迁移过程见 [GAS-Main-Architecture-Plan.md](GAS-Main-Architecture-Plan.md)；其中 Phase 4 的 GE 到期复活与三个驱动方案已被本流程取代。
-
 ## 本次真实联机记录
 
 - 服务端实际复活等待：10.018 秒（目标十秒，受帧调度影响）。

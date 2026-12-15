@@ -24,6 +24,7 @@ public class aiEditor : ModuleRules
 			"AssetRegistry",
 			"EditorScriptingUtilities",
 			"Slate",
+			"ToolMenus",
 			"PropertyEditor",
 			"SlateCore", "Json", "InputCore", "Niagara"
 		});

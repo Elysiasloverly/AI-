@@ -165,27 +165,30 @@ void ARogueHUD::OpenMainMenuTutorial()
 	UE_LOG(LogTemp, Log, TEXT("[Rogue] 主菜单点击：教程"));
 	CloseUpgradeTree();
 	CloseMainMenuSettings();
+	if (!TutorialWidget) return;
 	bMainMenuTutorialOpen = true;
-	if (TutorialWidget != nullptr)
-	{
-		TutorialWidget->SetVisibility(ESlateVisibility::Visible);
-		TutorialWidget->SetKeyboardFocus();
-	}
+	if (MainMenuWidget) MainMenuWidget->SetVisibility(ESlateVisibility::Collapsed);
+	TutorialWidget->SetVisibility(ESlateVisibility::Visible);
+	TutorialWidget->SetKeyboardFocus();
 }
 
 void ARogueHUD::CloseMainMenuTutorial()
 {
+	const bool bWasOpen = bMainMenuTutorialOpen;
 	bMainMenuTutorialOpen = false;
-	if (TutorialWidget != nullptr)
+	if (TutorialWidget) TutorialWidget->SetVisibility(ESlateVisibility::Collapsed);
+	if (bWasOpen && MainMenuWidget)
 	{
-		TutorialWidget->SetVisibility(ESlateVisibility::Collapsed);
+		MainMenuWidget->SetVisibility(ESlateVisibility::Visible);
+		MainMenuWidget->SetKeyboardFocus();
 	}
 }
 
 void ARogueHUD::OpenUpgradeTree()
 {
 	if (!bMainMenuMode) return;
-	if (UpgradeTreeWidget == nullptr)
+	const bool bReopening = UpgradeTreeWidget != nullptr;
+	if (!bReopening)
 	{
 		if (UpgradeTreeWidgetClassPath.IsNull())
 		{
@@ -203,8 +206,8 @@ void ARogueHUD::OpenUpgradeTree()
 	CloseMainMenuTutorial();
 	bMainMenuUpgradeTreeOpen = true;
 	if (MainMenuWidget != nullptr) MainMenuWidget->SetVisibility(ESlateVisibility::Collapsed);
-	UpgradeTreeWidget->RefreshTree();
 	UpgradeTreeWidget->SetVisibility(ESlateVisibility::Visible);
+	if (bReopening) UpgradeTreeWidget->RefreshTree();
 	UpgradeTreeWidget->SetKeyboardFocus();
 	UE_LOG(LogTemp, Log, TEXT("[RogueProgression] OpenUpgradeTree LocalPlayer=%s"), *GetNameSafe(GetOwningPlayerController()));
 }
@@ -242,12 +245,12 @@ const ARogueGameState* ARogueHUD::GetRogueGameState() const
 	return GetWorld() != nullptr ? GetWorld()->GetGameState<ARogueGameState>() : nullptr;
 }
 
-void ARogueHUD::RequestReturnToMainMenuAfterDeath()
+void ARogueHUD::RequestReturnToMainMenu()
 {
 	APlayerController* Controller = GetOwningPlayerController();
-	if (Controller == nullptr || !Controller->IsLocalController()) return;
+	if (bMainMenuMode || !Controller || !Controller->IsLocalController()) return;
 	ClosePauseMenu();
-	UGameplayStatics::SetGamePaused(this, false);
+	if (UGameplayStatics::IsGamePaused(this)) UGameplayStatics::SetGamePaused(this, false);
 	// The engine leaves the current network session and returns to GameDefaultMap.
 	// A joining client leaves locally; a departing listen host closes its hosted game.
 	if (UGameInstance* Instance = GetGameInstance()) Instance->ReturnToMainMenu();

@@ -7,6 +7,8 @@
 class ARogueEnemyEffectVisual;
 class UMeshComponent;
 class UMaterialInterface;
+class UStaticMesh;
+class UStaticMeshComponent;
 UCLASS(ClassGroup=(Enemy),meta=(BlueprintSpawnableComponent,DisplayName="敌人辨识表现"))
 class AI_API URogueEnemyPresentationComponent : public UActorComponent
 {
@@ -68,6 +70,14 @@ private:
     float AttackAge=10.f,HitAge=10.f,HitSign=1.f;
     bool bPoseApplied=false;
     void CacheVisualRoots();
+    bool bHasBillboard = false;
+    // Each enemy reuses its two optional, local-only casters across spawns.
+    UPROPERTY() TObjectPtr<UStaticMesh> BroomShadowMesh;
+    UPROPERTY() TObjectPtr<UStaticMesh> BodyShadowMesh;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> BroomCaster;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> BodyCaster;
+    void StartShadowProxy(UStaticMeshComponent& Source, int32 Mask);
+    void StopShadowProxies();
     void RestoreVisualPose();
     void UpdateVisualMotion(float Delta);
     void SetCrowdShade(bool bEnable);

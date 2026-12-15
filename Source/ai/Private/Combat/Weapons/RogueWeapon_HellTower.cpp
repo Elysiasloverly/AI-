@@ -142,6 +142,7 @@ void ARogueWeapon_HellTower::WeaponTick(float DeltaSeconds)
 	const FVector BeamOriginBase = PlayerLocation + FVector(0.0f, 0.0f, 62.0f);
 	const float EffectiveBeamRefresh = FMath::Max(.01f, GetBeamVisualDefaults()->RefreshInterval) + (bHeavy ? FMath::Max(0.f, GetBeamVisualDefaults()->HeavyCombatRefreshPenalty) : 0.0f);
 	bool bAudioTagged = false;
+	float TotalDamageDealt = 0.0f;
 
 	for (int32 TowerIndex = 0; TowerIndex < EffectiveCount; ++TowerIndex)
 	{
@@ -162,7 +163,9 @@ void ARogueWeapon_HellTower::WeaponTick(float DeltaSeconds)
 		{
 			HellTowerDamageTickTimers[TowerIndex] -= SafeDamageTickInterval;
 			// 地狱塔是持续光束伤害，Tag 用 Damage.Source.Beam
-			RogueAbilitySystem::ApplyDamageToTarget(OwnerChar, TargetEnemy, HellTowerCurrentDamages[TowerIndex], RogueGameplayTags::Damage_Source_Beam);
+			float DamageDealt = 0.0f;
+			RogueAbilitySystem::ApplyDamageToTarget(OwnerChar, TargetEnemy, HellTowerCurrentDamages[TowerIndex], RogueGameplayTags::Damage_Source_Beam, &DamageDealt);
+			TotalDamageDealt += DamageDealt;
 			HellTowerCurrentDamages[TowerIndex] += GetEffectiveDamageRampPerTick();
 		}
 
@@ -181,6 +184,22 @@ void ARogueWeapon_HellTower::WeaponTick(float DeltaSeconds)
         SpawnLaserBeam(BeamOrigin, TargetLocation, true, false, EffectiveBeamRefresh + FMath::Max(0.f, GetBeamVisualDefaults()->LifetimePadding), !bAudioTagged,Lock);
 		bAudioTagged = true;
 		HellTowerBeamTimers[TowerIndex] = EffectiveBeamRefresh;
+	}
+
+	// 同次更新的所有凝辉光束合并一次回血，免疫与溢出伤害均不计入。
+	if (TotalDamageDealt <= 0.0f || !IsValid(OwnerChar))
+	{
+		return;
+	}
+	const float Lifesteal = FMath::Clamp(GetWeaponBonusValues().HellTowerLifesteal, 0.0f, 1.0f);
+	if (Lifesteal <= 0.0f || !OwnerChar->IsAuthoritySide() || !OwnerChar->IsAlive())
+	{
+		return;
+	}
+	URogueAttributeSet* Attributes = OwnerChar->GetRogueAttributeSet();
+	if (Attributes && Attributes->GetHealth() > 0.0f && Attributes->GetHealth() < Attributes->GetMaxHealth())
+	{
+		Attributes->SetHealth(FMath::Min(Attributes->GetHealth() + TotalDamageDealt * Lifesteal, Attributes->GetMaxHealth()));
 	}
 }
 

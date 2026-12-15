@@ -17,9 +17,9 @@ Player,冰符 · 霜玉,Mortar,3,WAV/Player/SFX_YinYang_IceMortar_03.wav,0.45,-1
 Player,星符 · 流光,Laser,1,WAV/Player/SFX_MasterSpark_Laser_01.wav,0.46,-10.41,-26.15
 Player,星符 · 流光,Laser,2,WAV/Player/SFX_MasterSpark_Laser_02.wav,0.46,-11.26,-26.13
 Player,星符 · 流光,Laser,3,WAV/Player/SFX_MasterSpark_Laser_03.wav,0.46,-8.4,-26.43
-Player,焰符 · 灼光,HellTower,1,WAV/Player/SFX_Onbashira_FlameBeam_01.wav,0.39,-12.21,-27.51
-Player,焰符 · 灼光,HellTower,2,WAV/Player/SFX_Onbashira_FlameBeam_02.wav,0.39,-11.63,-26.67
-Player,焰符 · 灼光,HellTower,3,WAV/Player/SFX_Onbashira_FlameBeam_03.wav,0.39,-11.01,-26.65
+Player,月符 · 凝辉,HellTower,1,WAV/Player/SFX_Onbashira_FlameBeam_01.wav,0.39,-12.66,-28.16
+Player,月符 · 凝辉,HellTower,2,WAV/Player/SFX_Onbashira_FlameBeam_02.wav,0.39,-12.24,-28.14
+Player,月符 · 凝辉,HellTower,3,WAV/Player/SFX_Onbashira_FlameBeam_03.wav,0.39,-13.49,-28.24
 Enemies,敌方 · 通用弹幕,Enemy_Danmaku,1,WAV/Enemies/SFX_Enemy_Danmaku.wav,0.225,-11.36,-28.26
 Enemies,敌方 · 突进,Enemy_Assault,1,WAV/Enemies/SFX_Enemy_Assault_01.wav,0.225,-11.05,-28.77
 Enemies,敌方 · 突进,Enemy_Assault,2,WAV/Enemies/SFX_Enemy_Assault_02.wav,0.225,-10.7,-28.45

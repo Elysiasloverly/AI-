@@ -28,7 +28,7 @@ protected:
 };
 
 // ===================================================================
-//  22 个子类 —— 一种升级一个。
+//  每种升级使用独立子类。
 //  命名与 ERogueUpgradeType 一一对应（映射见 RogueUpgradeEffectMap）。
 //  每个子类的 .cpp 里只有一行：ConfigureUpgrade(对应的属性访问器)。
 // ===================================================================
@@ -231,6 +231,38 @@ class AI_API URogueUpgradeEffect_HellTowerDamageRamp : public URogueAttributeUpg
 	GENERATED_BODY()
 public:
 	URogueUpgradeEffect_HellTowerDamageRamp();
+};
+
+UCLASS()
+class AI_API URogueUpgradeEffect_RocketGroundSlow : public URogueAttributeUpgradeEffect
+{
+	GENERATED_BODY()
+public:
+	URogueUpgradeEffect_RocketGroundSlow();
+};
+
+UCLASS()
+class AI_API URogueUpgradeEffect_LaserRefractionRetention : public URogueAttributeUpgradeEffect
+{
+	GENERATED_BODY()
+public:
+	URogueUpgradeEffect_LaserRefractionRetention();
+};
+
+UCLASS()
+class AI_API URogueUpgradeEffect_HellTowerLifesteal : public URogueAttributeUpgradeEffect
+{
+	GENERATED_BODY()
+public:
+	URogueUpgradeEffect_HellTowerLifesteal();
+};
+
+UCLASS()
+class AI_API URogueUpgradeEffect_MortarSplashCount : public URogueAttributeUpgradeEffect
+{
+	GENERATED_BODY()
+public:
+	URogueUpgradeEffect_MortarSplashCount();
 };
 
 UCLASS()

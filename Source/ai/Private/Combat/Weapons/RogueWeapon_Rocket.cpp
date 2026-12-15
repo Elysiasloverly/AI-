@@ -52,6 +52,13 @@ float ARogueWeapon_Rocket::GetExplosionRadius() const
 	return FMath::Max(0.0f, WeaponConfig.ExplosionRadius + RangeBonus * WeaponConfig.RocketExplosionRadiusRangeBonusScale + Bonuses.RocketBlastRadius);
 }
 
+float ARogueWeapon_Rocket::GetEffectiveGroundSlow() const
+{
+	// 只限制卡片能加到的上限，保留关卡自定义的更高基础减速。
+	const float BaseSlow = Config.IceFlame.SlowFraction;
+	return FMath::Clamp(BaseSlow + GetWeaponBonusValues().RocketGroundSlow, 0.0f, FMath::Max(BaseSlow, MaxGroundSlow));
+}
+
 void ARogueWeapon_Rocket::FireRocketVolley(const TArray<ARogueEnemy*>& Enemies)
 {
 	ARogueCharacter* OwnerChar = GetOwnerCharacter();
@@ -62,6 +69,8 @@ void ARogueWeapon_Rocket::FireRocketVolley(const TArray<ARogueEnemy*>& Enemies)
 
     const float ExplosionRadius = GetExplosionRadius();
     const float VisualScale = ExplosionRadius / FMath::Max(1.f, Config.ExplosionRadius);
+	FRogueIceFlameCombatSettings GroundFlame = Config.IceFlame;
+	GroundFlame.SlowFraction = GetEffectiveGroundSlow();
 	const int32 EffectiveCount = GetEffectiveCount();
 	URogueCombatPoolSubsystem* Pools = GetWorld() ? GetWorld()->GetSubsystem<URogueCombatPoolSubsystem>() : nullptr;
 
@@ -106,7 +115,7 @@ void ARogueWeapon_Rocket::FireRocketVolley(const TArray<ARogueEnemy*>& Enemies)
             VolleyTargets.Add(TargetEnemy);
 			Rocket->ActivatePooledRocket(OwnerChar, OwnerChar, SpawnLocation, Direction.Rotation(), Direction, FinalRocketSpeed, GetEffectiveDamage(), ExplosionRadius, Config.ProjectileCombat);
             Rocket->SetExplosionVisualScale(VisualScale);
-            Rocket->ConfigureGroundFlame(Config.IceFlame);
+			Rocket->ConfigureGroundFlame(GroundFlame);
 
             // 下坠路径、爆炸半径和模型倍率均使用服务端这一发的结果，客户端不重复随机。
 			FRogueWeaponCosmeticFire Fire;

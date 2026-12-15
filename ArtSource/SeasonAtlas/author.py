@@ -83,10 +83,17 @@ def shader(name,source,code):
     nodes[0].modify()
     nodes[0].set_editor_property('code',code)
     return commit(m)
+def night_source(name):
+    # The dome and the print pass must place the disc at exactly the same bearing.
+    return (src/'NightArc.hlsl').read_text(encoding='utf-8')+'\n'+(src/name).read_text(encoding='utf-8')
+
+def night_sky():
+    return shader('M_Nocturne','M_HanamiCloudscape',night_source('Nocturne.hlsl'))
+
 def grade(theme,night):
     mist,grade,moon=palettes[theme]
     if night:
-        code=(src/'NightPrint.hlsl').read_text().replace('SKY_TINT','float3'+str(moon)).replace('GROUND_TINT','float3'+str(grade)).replace('AURORA',str(theme=='MistyIceLake').lower())
+        code=night_source('NightPrint.hlsl').replace('SKY_TINT','float3'+str(moon)).replace('GROUND_TINT','float3'+str(grade)).replace('AURORA',str(theme=='MistyIceLake').lower())
     else:
         if theme=='SakuraShrine':return load(han+'M_HanamiAirlight')
         code=(src.parent/'HanamiStudy/HanamiAirlight.hlsl').read_text(encoding='utf-8-sig')
@@ -109,10 +116,12 @@ def paint(theme):
             n.set_editor_property('code',n.get_editor_property('code').replace('Eye.z-273.','Eye.z-%d.'%(height+99)).replace('216.,287.','%d.,%d.'%(height+48,height+110)))
     return commit(m)
 def level(theme,night,air,sky):
+    import shadow_casters
     time='Night' if night else 'Day'
     path='/Game/Map/'+time+'/Battle_'+theme+'_'+time
     assert levels.load_level(path)
     assert editor.get_editor_world().get_path_name().startswith(path+'.')
+    shadow_casters.detach()
     old=[a for a in actors.get_all_level_actors() if a.actor_has_tag(mark)]
     if old:assert actors.destroy_actors(old)
     original=actors.get_all_level_actors()
@@ -128,7 +137,13 @@ def level(theme,night,air,sky):
     dome.set_cast_shadow(False)
     sun.modify()
     sun.set_editor_property('atmosphere_sun_light',True)
-    sun.set_editor_property('light_function_material',load(han+'M_HanamiSunbreaks'))
+    if 'Baka.BakedSun' in map(str,sun.get_editor_property('component_tags')):
+        # Preserve the existing bake until the updated layout is exported again.
+        mask=sun.get_editor_property('light_function_material')
+        assert mask and mask.get_name()=='MI_Static_'+theme+'_'+time
+        u.log('Rebake StaticLight after a layout change in '+path)
+    else:
+        sun.set_editor_property('light_function_material',load(han+'M_HanamiSunbreaks'))
     fog.modify()
     color=palettes[theme][2 if night else 0]
     fog.set_editor_properties(dict(fog_density=.013 if night else .010,start_distance=1375.,fog_cutoff_distance=90000.,fog_max_opacity=.84,
@@ -166,9 +181,11 @@ def level(theme,night,air,sky):
         if floating or detail or model in ('SunDial','Waves','Brass','Rime','InlaidCrest','MirrorPool'):comp.set_cast_shadow(False)
         comp.set_material(0,water if model=='MirrorPool' else pigment)
         a.set_actor_scale3d(u.Vector(*([sc]*3 if isinstance(sc,(float,int)) else sc)))
+    casters=shadow_casters.place(theme)
     assert editor.get_editor_world().get_path_name().startswith(path+'.')
     assert levels.save_current_level()
     assert levels.load_level(path)
+    assert shadow_casters.check(theme)==casters
     check=[a for a in actors.get_all_level_actors() if a.actor_has_tag(mark)]
     assert starts()==spawn,(starts(),spawn)
     u.log("ATLAS checked "+str(spawn))
@@ -184,9 +201,12 @@ def build(actions=('light','props','worlds'),themes=None):
         models=set(v[0] for theme in themes if theme!='SakuraShrine' for v in layout(theme))
         import_meshes(models,load(han+'M_HanamiPigment'),'refresh' in actions)
     if 'worlds' in actions or 'grade' in actions:
-        night_sky=shader('M_Nocturne','M_HanamiCloudscape',(src/'Nocturne.hlsl').read_text())
+        if 'worlds' in actions:
+            import shadow_casters
+            shadow_casters.import_proxies()
+        moon_sky=night_sky()
         for night in (False,True):
-            sky=night_sky if night else load(han+'M_HanamiCloudscape')
+            sky=moon_sky if night else load(han+'M_HanamiCloudscape')
             for theme in themes:
                 air=grade(theme,night)
                 if 'worlds' in actions:level(theme,night,air,sky)

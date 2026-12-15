@@ -5,6 +5,7 @@
 #include "AbilitySystem/RogueAttributeSet.h"
 #include "AbilitySystem/RogueGameplayTags.h"
 #include "Combat/Projectiles/RogueProjectile.h"
+#include "Combat/Projectiles/RogueEnemyProjectile.h"
 #include "Combat/Projectiles/RogueReturningTalisman.h"
 #include "Combat/Weapons/RogueWeapon_Projectile.h"
 #include "Combat/Weapons/RogueWeapon_Talisman.h"
@@ -100,9 +101,23 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueAuditPostDefeat,"Rogue.Audit.EndState.InF
 bool FRogueAuditPostDefeat::RunTest(const FString&)
 {
     RogueDeepAudit::FFixture F;if(!F.Init())return false;auto* E=F.Enemy(FVector(600,0,200),true);
+    auto* Idle = F.W->SpawnActor<ARogueProjectile>();
+    if (!TestNotNull(TEXT("Pool fixture"), Idle)) return false;
+    Idle->DeactivateToPool();
+    auto* EnemyShot = F.W->SpawnActor<ARogueEnemyProjectile>();
+    if (!TestNotNull(TEXT("Enemy shot fixture"), EnemyShot)) return false;
+    EnemyShot->ActivatePooledProjectile(E, E, FVector(400, 500, 200), FRotator::ZeroRotator,
+        FVector::ForwardVector, 500.f, 10.f, false, 5.f);
+    TestFalse(TEXT("Enemy shot is active before defeat"), EnemyShot->IsAvailableInPool());
     auto* Shot=F.W->SpawnActor<ARogueProjectile>();Shot->ActivatePooledProjectile(F.P,F.P,FVector(100,0,200),FRotator::ZeroRotator,FVector::ForwardVector,1000,100000);
     auto* Source=F.W->SpawnActor<AActor>();RogueAbilitySystem::ApplyDamageToTarget(Source,F.P,F.P->GetMaxHealth()*10,RogueGameplayTags::Damage_Source_Contact);F.Step(.05f);
     if(!TestTrue(TEXT("The match has genuinely ended in defeat"),F.Mode->IsGameOver()))return false;
+    TestTrue(TEXT("Local shots return to the pool on defeat"), IsValid(Shot) && Shot->IsAvailableInPool());
+    TestTrue(TEXT("Enemy shot cannot advance or collide after defeat"), IsValid(EnemyShot)
+        && EnemyShot->IsAvailableInPool() && !EnemyShot->IsUsingBatchedMovement()
+        && EnemyShot->IsHidden() && !EnemyShot->GetActorEnableCollision());
+    TestTrue(TEXT("An idle shot stays dormant until world teardown"),
+        IsValid(Idle) && Idle->IsAvailableInPool() && Idle->IsHidden() && !Idle->GetActorEnableCollision() && !Idle->IsActorTickEnabled());
     const int Bricks=F.PS->GetBossIceBricksEarnedThisRun(),Kills=F.Mode->GetEnemiesDefeated();F.Step(1.f);
     AddInfo(FString::Printf(TEXT("After defeat: reward %d -> %d, kills %d -> %d, boss retired=%d"),Bricks,F.PS->GetBossIceBricksEarnedThisRun(),Kills,F.Mode->GetEnemiesDefeated(),!IsValid(E)));
     TestEqual(TEXT("Ended match must not grant new boss currency"),F.PS->GetBossIceBricksEarnedThisRun(),Bricks);

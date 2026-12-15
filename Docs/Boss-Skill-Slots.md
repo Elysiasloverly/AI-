@@ -1,12 +1,12 @@
 # Boss 技能插槽
 
-当前实现采用“怪物原有攻击 + Boss 追加技能”。普通攻击保持现有配置与执行通路。九种正式符卡、抽取规则、图标和配置入口见 [Boss 符卡](Boss-Spellcards.md)，本页保留可复用的插槽框架说明。
+当前实现采用“怪物原有攻击 + Boss 追加技能”。普通攻击保持现有配置与执行通路。正式符卡、抽取规则、图标和配置入口见 [Boss 符卡](Boss-Spellcards.md)，本页保留可复用的插槽框架说明。
 
 ## 编辑入口
 
 打开 `/Game/BP/Enemy/Common/BP_EnemyBase`，选择继承的 **BossSkills / Boss技能插槽** 组件。在“技能插槽”数组里添加数据表行引用。基类配置会被子蓝图继承，子蓝图可覆盖自己的列表。
 
-配置表为 `/Game/Data/Enemies/DT_BossSkills`，行结构 `FRogueBossSkillRow`。表内包含九条正式技能。三条默认禁用的时间线模板保存在 `/Game/Data/Enemies/Templates/DT_BossSkillTemplates`。基类的显式插槽留空，因此从配置好的目录随机抽取；最终波使用完整目录。
+配置表为 `/Game/Data/Enemies/DT_BossSkills`，行结构 `FRogueBossSkillRow`。可抽取的技能以表内已启用的行及运行时筛选为准。三条默认禁用的时间线模板保存在 `/Game/Data/Enemies/Templates/DT_BossSkillTemplates`。基类的显式插槽留空，因此从配置好的目录随机抽取；最终波使用完整目录。
 
 制作具体技能时，先创建继承 `RogueBossSkillAbility` 的 Gameplay Ability 蓝图，将其指定到表行“技能能力类”，实现 `OnSkillPulse`，再开启表行并添加到敌人的技能列表。原生能力类本身只执行时间线，不产生弹体或伤害。
 

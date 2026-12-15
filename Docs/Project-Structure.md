@@ -2,8 +2,8 @@
 
 > 本文反映按玩法职责整理后的目录。类文件索引与新增文件约定见 [Class-Organization.md](Class-Organization.md)。
 > 本次整理保留类名、反射类型、蓝图接口和原有方法体；大类只拆分函数实现文件，运行时对象关系保持。
-> GAS 的历史迁移过程和验证记录见 [GAS-Main-Architecture-Plan.md](GAS-Main-Architecture-Plan.md)、
-> [Attribute-System-Migration.md](Attribute-System-Migration.md)。历史文档中的旧路径以当前组织说明为准。
+> 局内属性与联机对象见下文。查跨地图承接可读 [系统关系图](Project-Architecture.md)。
+
 > 玩家濒死/复活已改为 `LifeState` 原子复制与单服务端定时器；当前规则见 [Player-LifeCycle.md](Player-LifeCycle.md)，历史 Phase 4 的 GE 到期复活方案已被取代。
 
 ---
@@ -211,7 +211,7 @@ graph LR
 | 选卡 / 商店操作 / 重开 | `ARoguePlayerState::Server_Request*` | `Server, Reliable`（带 Validate） |
 
 > `GetNetMode()` 判断世界的网络模式，`HasAuthority()` 判断当前 Actor 的本地角色，`IsLocallyControlled()` 判断本地控制关系。正常由服务器复制的自控 Pawn 在客户端是 `AutonomousProxy`，不因拥有关系变成 Authority；客户端本地创建的非复制 Actor 可以拥有本地 Authority。
-> 本项目的 `IsAuthoritySide()` 用于排除客户端世界的伤害/广播逻辑；这不是禁止其他代码使用 `HasAuthority()` 的引擎规则。核验依据见 [Comment-Verification.md](Comment-Verification.md)。
+> 本项目的 `IsAuthoritySide()` 用于排除客户端世界的伤害/广播逻辑；这不是禁止其他代码使用 `HasAuthority()` 的引擎规则。
 
 ---
 
@@ -416,14 +416,12 @@ Rogue.SelfTest.EnemyStress 200                 # 刷 200 只"很硬、伤害 0"�
 Rogue.SelfTest.DisableEnemyAttackAbilities 1   # 对照：不授予敌人攻击能力
 ```
 
-历史文档记录了 199 只敌人在场时 2.95 与 2.92 ms/帧的两组均值，差值为 0.03 ms。该记录未在本轮复测，也不足以单独证明差值完全来自 GAS；当前版本应固定硬件、构建、地图、攻击负载和采样窗口后重新对照。历史出处见 [GAS-Main-Architecture-Plan.md](GAS-Main-Architecture-Plan.md) 的 Phase 3。
+性能对照应固定硬件、构建、地图、攻击负载和采样窗口，详见 [性能测试](Performance-Benchmark.md)。
 
 ---
 
-## 12. 已知的待清理项（结构无关，但影响观感）
+## 12. 兼容与维护边界
 
-- 旧扫描曾把外层 `StarterContent/` 与 `GameAssets/StarterContent/` 记为完全重复；这一结论已过期，不能作为删除依据。本次美术目录整理保留两份资产：原有游戏引用版本仍在 `GameAssets/StarterContent/`，原外层包的美术资产收进 `GameAssets/Library/StarterContent/`，示例地图及构建数据仍留在原 `StarterContent/Maps/`。其它同名包也按此原则保留，结构与范围见 [Content-Organization.md](Content-Organization.md)。
-- `Content/BP/` 下仍有疑似废弃资产：`BP_AIController`、`NewBlueprint`（2026-10 核对）；旧的 `BP_EnemyHunter` 重定向器已在怪物重命名时删除。
 - 数据表里曾经的 `MuzzleEffectLifetime` 字段已随武器配置整理移除（枪口特效回收时长一直使用 cue 里的常数）。
 - `ARogueEnemy::PerformContactDamage` / `FireProjectileAtPlayer` 是**行为树/蓝图的兼容入口**，
   语义是"立刻结算、不走能力"（基类默认行为走能力）。当前没有蓝图重写 `OnBehaviorTick`，所以这条入口没被用到；
@@ -432,8 +430,5 @@ Rogue.SelfTest.DisableEnemyAttackAbilities 1   # 对照：不授予敌人攻击�
   其余都是有意保留的 `BlueprintPure/BlueprintCallable` 取值器（给蓝图用，蓝图引用不在源码里）。
 - 敌人 BP（如 `BP_EnemyRifleman`）没有配置 `EnemyArchetypeDataTable` 时，原型会回退到硬编码
   （`RogueEnemyArchetypes::BuildEnemyArchetype`）；数据表仍是首选来源，改动只在 `DT_*`。
-- 代码侧已清理：旧的三个"授予标签" GE 文件、`URogueGameplayCueManager`、`FRogueUpgradeEffectApplier`、
-  旧 PlayerState 的独立 `ReviveServerTime`（现合并到角色 `LifeState`）、`TickReviveInvulnerability`、`GetServerTimeSeconds`、
-  未使用的 `Effect.Upgrade.Weapon` 标签 —— 均已删除（见 §1 的结构即当前真实状态）。
 
 当前多人和永久成长流程分别见 [Multiplayer-Lobby.md](Multiplayer-Lobby.md) 与 [UpgradeTreeGuide.md](UpgradeTreeGuide.md)。HUD 主菜单职责单独放在 RogueHUD.MainMenu.cpp，存储实现单独放在 RogueProgressionStorage.cpp，类名与 WBP 继承保持不变。

@@ -12,6 +12,7 @@
 #include "Player/RogueCharacter.h"
 #include "GameFramework/WorldSettings.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/App.h"
 #include "Tests/AutomationCommon.h"
 
 namespace RogueEnemyCollisionTests
@@ -150,6 +151,61 @@ bool FRogueEnemyCollisionPoolReuseTest::RunTest(const FString& Parameters)
 	Enemy->GetCharacterMovement()->GravityScale = 1.5f;
 	Enemy->DeactivateToPool(); Enemy->ActivatePooledEnemy(nullptr, FVector(0, 0, 300), FRotator::ZeroRotator);
 	TestEqual(TEXT("A valid authored positive gravity is retained"), Enemy->GetCharacterMovement()->GravityScale, 1.5f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueEnemyShadowPoolTest,
+	"Rogue.Gameplay.EnemyCollision.ShadowProxySurvivesReuseAndSkipsBoss", RogueEnemyCollisionTests::Flags)
+bool FRogueEnemyShadowPoolTest::RunTest(const FString&)
+{
+	using namespace RogueEnemyCollisionTests;
+	FTestConsoleVariable ShadowMask(TEXT("Rogue.EnemyShadowProxy"));
+	ShadowMask.Set(TEXT("7"));
+	FFixture F;
+	if (!F.Initialize()) return false;
+	UClass* Class = LoadClass<ARogueEnemy>(nullptr, *RogueEnemyAssetPaths::EnemyClassPath(TEXT("Rifleman")));
+	if (!TestNotNull(TEXT("Authored rifleman"), Class)) return false;
+	const FVector Spawn(0, 0, 300);
+	ARogueEnemy* Enemy = F.Enemy(Spawn, Class);
+	FRogueEnemyProfile Profile;
+	Profile.Health = 100.f;
+	Enemy->InitializeEnemy(Profile);
+	auto Casters = [Enemy]()
+	{
+		TArray<UStaticMeshComponent*> Result;
+		for (auto* Mesh : TInlineComponentArray<UStaticMeshComponent*>(Enemy))
+			if (Mesh->ComponentHasTag(TEXT("Rogue.ShadowProxy"))) Result.Add(Mesh);
+		return Result;
+	};
+	const auto Initial = Casters();
+	if (!FApp::CanEverRender())
+		return TestTrue(TEXT("Headless actors need no proxies"), Initial.IsEmpty());
+	if (!TestEqual(TEXT("One body and one broom"), Initial.Num(), 2)) return false;
+	for (auto* Caster : Initial)
+	{
+		auto* Source = Cast<UStaticMeshComponent>(Caster->GetAttachParent());
+		if (!TestNotNull(TEXT("Authored mesh owns the shadow pose"), Source)) return false;
+		TestTrue(TEXT("Only proxy casts"), !Source->CastShadow && Caster->CastShadow && Caster->bCastHiddenShadow);
+		TestTrue(TEXT("Proxy stays out of color and stencil"), Caster->bHiddenInGame &&
+			!Caster->bRenderInMainPass && !Caster->bRenderInDepthPass && !Caster->bRenderCustomDepth);
+		TestTrue(TEXT("Cosmetic only"), Caster->GetCollisionEnabled() == ECollisionEnabled::NoCollision &&
+			!Caster->GetIsReplicated() && Caster->ComponentHasTag(TEXT("NoHitFlash")));
+	}
+	for (bool bBoss : {true, false})
+	{
+		Enemy->DeactivateToPool();
+		for (auto* Caster : Initial) TestFalse(TEXT("No pooled shadow"), Caster->CastShadow);
+		Enemy->ActivatePooledEnemy(nullptr, Spawn, FRotator::ZeroRotator);
+		Profile.bIsBoss = bBoss;
+		Enemy->InitializeEnemy(Profile);
+		TestEqual(TEXT("No duplicate proxy allocation"), Casters().Num(), 2);
+		for (auto* Caster : Initial)
+		{
+			auto* Source = Cast<UStaticMeshComponent>(Caster->GetAttachParent());
+			TestTrue(TEXT("Boss keeps authored shadows, normal reuse reactivates the same proxies"),
+				Source && bool(Source->CastShadow) == bBoss && bool(Caster->CastShadow) != bBoss);
+		}
+	}
 	return true;
 }
 

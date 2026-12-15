@@ -1,6 +1,6 @@
 # 教程维护与事实核对
 
-更新：2026-11-09。
+教程界面与首领图鉴于 2026-12-15 更新。
 
 主维护入口见 [维护与扩展指南](Maintenance-Extension-Guide.md)。本页说明教程内容如何同步、哪些事实已经对照源码和保存资产核验。
 
@@ -8,40 +8,34 @@
 
 | 内容 | 位置 | 作用 |
 |---|---|---|
-| 制作源 | `SourceArt/UI/tutorial_chapters.json` | 六章导航、标题与说明卡文字 |
+| 制作源 | `SourceArt/UI/tutorial_chapters.json` | 章节、分组、按键、图标和说明卡文字 |
 | 游戏内教程 | `/Game/UMG/Menus/MainMenu/WBP_Tutorial` | 运行时实际显示的内容与样式 |
 | Markdown 玩家指南 | `Docs/Player-Guide.md` | 可直接阅读的玩法说明 |
 
 运行时不读取 JSON，也不会自动把资产数值插入教程。只改 JSON 不会改变游戏内文字；只改 WBP 会使下次制作源重建时恢复旧内容。
 
-WBP 左侧六章导航，右侧各自滚动。`Chapter0Button`～`Chapter5Button` 与 `ChapterSwitcher` 由原生类切换；`CloseButton` 返回主菜单。普通说明卡正文名为 `ChapterXCardYBody`；敌人/Boss 图鉴使用独立控件名，见下表。
+左侧用 `Chapter0Button` 至 `Chapter5Button` 选择章节，右侧用 `ChapterXPages` 切换同章各页。共 6 章、11 页、43 张卡。按数字键或上下键选章，会保留每章上次的页码。按 Q / E、左右键、滚轮或页脚按钮依次翻页，可以跨章。按 Esc 或点 `CloseButton` 回主菜单。阅读位置仅在当前主菜单实例中保留。
 
-### 自定义图鉴的文字映射
+### 制作源与控件对应关系
 
-| 制作源中的卡片 | 当前实际控件 |
-|---|---|
-| 第五章 cards[4]～[7] | EnemyBestiaryText0～3；标题为 EnemyBestiaryTitle0～3 |
-| 第五章 cards[8]～[16] | BossGuideText + 技能键；标题为 BossGuideTitle + 技能键 |
-
-九个技能键依次为 Octagram、RollingSuns、JudgmentRay、LastBloom、ScarletRain、FlameCrescents、EndlessRing、DiamondReversal、FrostPursuit。
-
-JSON 的 `body_widget` / `heading_widget` 已记录这 13 张自定义图鉴卡的映射，供精确文字维护使用。通用 BuildTutorialFromJson 不读取这两个附加字段，重建时仍会按普通卡名创建控件，不能用它恢复当前图鉴的人工排版。读取通用卡名返回空字符串，不代表当前界面缺少该段说明。
-
-本轮按实际控件映射核对全部 6 章、37 张卡，并把制作源中残留的旧“火丸”文字同步为已经保存的冰焰·陨星说明。未重建图鉴布局。
+- 首章 `controls` 为 7 行按键速查，右侧是 3 张开局提示。其他章节按每页 4 张卡分组，`sections` 决定页签文字，每章最多 5 个页签。
+- 普通卡片使用 `ChapterXCardYBody`。制作源可用 `heading_widget`、`body_widget` 和 `icon_widget` 指定控件名，`BuildTutorialFromJson` 会读取这些字段。
+- 第五章前 4 张卡使用 `EnemyBestiaryTitle0` 至 `EnemyBestiaryTitle3` 和对应的 `EnemyBestiaryText` 编号。14 张首领符卡按技能键识别，另有两张走位与奖励提示。示例为 `BossGuideTitleAstralBarrage`、`BossGuideTextAstralBarrage`、`BossGuideIconAstralBarrage`。对照 `DT_BossSkills` 检查启用状态、名称和图标。
+- 通用图示由 [GuideMarks.cjs](../Tools/UI/GuideMarks.cjs) 绘制。将输出目录设为 `Content/GameAssets/UI/Tutorial/Source`，在编辑器中重新导入 `T_GuideMarks`。JSON 的 `cell` 按从左到右、从上到下的顺序指定图示，编号 0 至 15。武器和首领卡使用各自的游戏图标。
 
 ## 2. 更新步骤
 
 1. 对照实际调用链判断行为，再检查关卡/BP 引用的资产。不要只读头文件默认值。
 2. 改 JSON 的对应卡片，同步玩家指南。
-3. 少量文案使用 `RogueWidgetBuilder.UpdateTextBlock` 精确修改已有 `ChapterXCardYBody`，保留自定义控件树、字体和间距。
+3. 少量文案可以用 `RogueWidgetBuilder.UpdateTextBlock` 精确修改已有文本控件。分组或图标有变化时，用 `BuildTutorialFromJson` 更新教程蓝图。
 4. 编译并保存目标 WBP，读取文字回查，确认三份表述一致。
-5. 修改段落长度或布局时，再在实际窗口检查换行、滚动与按钮可达性。
+5. 修改段落长度或布局时，再在实际窗口检查换行、分组翻页与按钮可达性。
 
 `BuildTutorial` / `BuildTutorialFromJson` 会重建布局。仅在明确需要整页重建且已经备份时调用；`UpdateTutorialText` 面向早期单正文页面，不适用于当前分章页。日常 UI 验证入口见 [Tools/UI/README.md](../Tools/UI/README.md)。
 
 ## 3. 当前玩法事实
 
-以下保存值在 2026-11-09 读取自 `DA_GameBalance`、`DA_PlayerBalance`；行为同时对照当前源码。用户调整资产后应重新更新，不能把这张表当作永久常量。
+基础数值来自 2026-11-09 读取的 `DA_GameBalance` 和 `DA_PlayerBalance`。2026-12-15 另行核对了首领技能表、出场顺序、奖励与最终决战流程。用户调整资产后应重新更新，不能把这张表当作永久常量。
 
 | 项目 | 当前规则 / 保存值 |
 |---|---|
@@ -52,10 +46,10 @@ JSON 的 `body_widget` / `heading_widget` 已记录这 13 张自定义图鉴卡�
 | 菜单与伤害 | 商店、选卡正常承伤；暂停/设置的保护、冲刺保护和复活保护独立保留，世界不暂停 |
 | 普通波推进 | 白天与黑夜都要求本波名额生成完且清场，波间休整 3 秒 |
 | 昼夜切图 | 20 / 40 / 60 / 80 波清场后，倒计时 30 秒，全体进入对应昼夜随机地图；各池 5 张 |
-| 通关 | 第 100 波仍完整战斗；生成完并清掉终局 Boss 和场上敌人后结算，结算仅返回主菜单 |
+| 通关 | 第 100 波清掉小怪，倒计时 10 秒进入天空之境，打败最终首领后结算 |
 | 普通怪总量 | 第一波 45，每波增加 5，每波累计总量封顶 0（不限）；类型限制保留 |
 | 黑夜强化 | 数量倍率 3、生成倍率 2；近战占比 90%，近战移速 1.8 倍、伤害 2 倍；Boss 另计 |
-| Boss | 间隔 10 波，额外选卡 3 次，每名参与玩家获 3 冰砖 |
+| Boss | 每 10 波清完小怪后出场。首位 3 技能，逐场增加 1 个，最终首领使用全部启用技能。存活玩家额外选卡 3 次，每名参与者获 3 冰砖 |
 | 商店 | 6 张商品，基础价 24、刷新基础价 16、自动刷新 60 秒；实际价仍受购买/刷新累计影响 |
 | 商店终端 | 波次清场后落到玩家附近；监听服优先房主，个人商店全部关闭后蓄力离场 |
 | 复活 | 濒死 10 秒、恢复 50% 生命、保护 1.5 秒；全员濒死失败 |
@@ -86,7 +80,8 @@ JSON 的 `body_widget` / `heading_widget` 已记录这 13 张自定义图鉴卡�
 
 - 纯 Markdown：查来源、链接和表述，不需要重编 C++。
 - 仅改已有 TextBlock：核对改前/改后文字、编译目标蓝图、保存；没有必要重建全部 UI。
-- 字体/布局：检查六章导航、各自滚动、返回按钮、小窗口换行。
+- 字体/布局：检查六章导航、跨章翻页、阅读位置、返回按钮和小窗口换行。
+- 运行 `Rogue.UI.Tutorial` 自动化测试，核对保存的教程页码边界与技能表条目。
 - 行为变化：使用隔离测试存档，验证房主和加入者各自的选卡、承伤、旅行、胜负与奖励；结果页不能叠出商店、选卡或复活界面。
 - 数值变化：记录读取日期、资产路径和实际引用；资产值不等于 C++ 默认值。
 

@@ -89,6 +89,8 @@ public:
 	/** 本机 Esc 入口，UMG 按钮有焦点时也能关闭菜单。 */
 	bool HandlePauseMenuKey();
     bool HandleUpgradeSelectionKey();
+	/** 角色与 HUD 只在本机视口尚未进入菜单交互状态时切换输入模式。 */
+	static bool HasMenuInteractionInput(const APlayerController& PlayerController);
 	void OpenPauseMenu();
 	void ClosePauseMenu();
 	void RequestSelectOfferFromShop(int32 OfferIndex, const FGuid& QuoteId = FGuid(), int32 QuotedCost = INDEX_NONE);
@@ -107,9 +109,13 @@ public:
 	void RequestFrameLimitAdjustFromSettingsMenu(bool bIncrease);
 	void RequestToggleDisplayModeFromSettingsMenu();
 	void RequestToggleFrameRateFromSettingsMenu();
+	void RequestToggleDamagePerSecondFromSettingsMenu();
+	void RequestToggleSkillIconsFromSettingsMenu();
+	bool ShouldShowDamagePerSecond() const { return bShowDamagePerSecond; }
+	bool ShouldShowSkillIcons() const { return bShowSkillIcons; }
 	void RequestRestartAfterDeath();
 	void RequestQuitAfterDeath();
-	void RequestReturnToMainMenuAfterDeath();
+	void RequestReturnToMainMenu();
 
 	// ---- 主菜单模式（由 ARogueMainMenuHUD 打开）----
 	/** 主菜单模式：只创建主菜单 / 教程 / 设置，不跑战斗 HUD 的 Tick/DrawHUD 逻辑。 */
@@ -209,9 +215,13 @@ private:
 	 *  对真正需要切光标的客户端一点用都没有（这就是"鼠标还在转视角、点不了卡片"的原因）。 */
 	void UpdateInteractionInputMode(const ARogueCharacter* PlayerCharacter);
 	void RefreshPauseSettings();
+	void LoadHudPreferences();
+	void ToggleHudPreference(const TCHAR* Key, bool& Value);
 	void SyncFrameRateOverlay();
 	void RemoveFrameRateOverlay();
 	bool bShowFrameRate = false;
+	bool bShowDamagePerSecond = true;
+	bool bShowSkillIcons = true;
 	TSharedPtr<class SWidget> FrameRateOverlay;
 	TWeakObjectPtr<class ULocalPlayer> FrameRatePlayer;
 	TWeakObjectPtr<class UGameViewportClient> FrameRateViewport;
@@ -236,7 +246,7 @@ private:
 	ERoguePauseMenuPage PauseMenuPage = ERoguePauseMenuPage::None;
 	float SoundEffectsVolume = 1.0f;
 	float MusicVolume = 1.0f;
-	float FrameRateLimitValue = 0.0f;
+	float FrameRateLimitValue = 60.0f;
 	float NextHealthBarCacheRefreshTime = 0.0f;
 	float NextDamageNumberProjectionRefreshTime = 0.0f;
 	int32 GraphicsQualityLevel = 2;
@@ -250,7 +260,10 @@ private:
 	FString LastShopWidgetSignature;
 	FGuid PresentedUpgradeSelectionId;
 	TArray<FRogueShopOffer> PresentedShopOffers;
-	FString LastUpgradeWidgetSignature;
+	// 同一组候选共用 SelectionId。标题变化、等待服务器确认与换组分别决定刷新。
+	int32 PresentedUpgradeCount = INDEX_NONE;
+	int32 PresentedUpgradeCardCount = INDEX_NONE;
+	bool bPresentedUpgradeSubmitting = false;
 	FString LastPauseWidgetSignature;
 	FString LastSettingsWidgetSignature;
 	FString LastDeathWidgetSignature;

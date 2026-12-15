@@ -51,9 +51,14 @@ protected:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UProjectileMovementComponent> ProjectileMovement;
 
-private:
     UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="攻击笔触"))
     FRogueNiagaraStroke SpellStroke;
+
+	/** 霜玉的小球只复用范围伤害和爆炸表现，不能再次触发主弹命中。 */
+	void ResolveBlast(const FVector& Location, float BaseDamage, float Radius);
+	virtual void FinishImpact(const FVector& Location, float BaseDamage, float Radius) { DeactivateToPool(); }
+
+private:
     void RefreshFlightArt();
 
 	UFUNCTION()

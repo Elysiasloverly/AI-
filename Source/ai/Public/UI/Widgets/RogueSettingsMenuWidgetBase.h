@@ -58,6 +58,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Rogue|Settings")
 	void RequestToggleFrameRate();
 
+	UFUNCTION(BlueprintCallable, Category = "Rogue|Settings")
+	void RequestToggleDamagePerSecond();
+
+	UFUNCTION(BlueprintCallable, Category = "Rogue|Settings")
+	void RequestToggleSkillIcons();
+
 protected:
 	virtual void NativeConstruct() override;
 	UFUNCTION(BlueprintImplementableEvent, Category = "Rogue|Settings")

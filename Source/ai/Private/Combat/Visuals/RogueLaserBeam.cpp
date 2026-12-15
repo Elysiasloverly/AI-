@@ -96,19 +96,20 @@ ARogueLaserBeam::ARogueLaserBeam()
 		EndRingMesh->SetMaterial(0, PlayerRingMaterial);
 	}
 
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> InfernoBeamMaterialAsset(TEXT("/Game/GameAssets/StarterContent/Materials/M_Metal_Copper.M_Metal_Copper"));
+	// The sustained lunar beam keeps the original asset IDs for existing Blueprints.
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> InfernoBeamMaterialAsset(TEXT("/Game/GameAssets/Combat/BeamFX/MI_Flame_Core.MI_Flame_Core"));
 	if (InfernoBeamMaterialAsset.Succeeded())
 	{
 		InfernoBeamMaterial = InfernoBeamMaterialAsset.Object;
 	}
 
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> InfernoGlowMaterialAsset(TEXT("/Game/GameAssets/Realistic_Starter_VFX_Pack_Vol2/Materials/M_Glow_A.M_Glow_A"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> InfernoGlowMaterialAsset(TEXT("/Game/GameAssets/Combat/BeamFX/MI_Flame_Glow.MI_Flame_Glow"));
 	if (InfernoGlowMaterialAsset.Succeeded())
 	{
 		InfernoGlowMaterial = InfernoGlowMaterialAsset.Object;
 	}
 
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> InfernoRingMaterialAsset(TEXT("/Game/GameAssets/HologramShader/Materials/HologramShader/MI/MI_Hologram_3.MI_Hologram_3"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> InfernoRingMaterialAsset(TEXT("/Game/GameAssets/Combat/BeamFX/MI_Flame_Endpoint.MI_Flame_Endpoint"));
 	if (InfernoRingMaterialAsset.Succeeded())
 	{
 		InfernoRingMaterial = InfernoRingMaterialAsset.Object;

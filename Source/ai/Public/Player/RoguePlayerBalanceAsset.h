@@ -80,7 +80,7 @@ struct AI_API FRoguePlayerBaseStatConfig
 };
 
 /**
- * 14 个**武器加成属性**的上限。
+ * 武器加成属性的上限。
  *
  * ## 语义
  *
@@ -92,11 +92,10 @@ struct AI_API FRoguePlayerBaseStatConfig
  *
  * ## 为什么要限制
  *
- * `PreAttributeChange` 里这 14 个属性原本**只有下限 0、没有上限**，
- * 也就是升级卡买多少次就叠多少。想给某种加成封顶就在这里填。
+ * 这里控制升级卡在属性层累加的上限，具体生效值还会受到武器配置约束。
  *
  * 数量类（ProjectileCount、ScytheCount、RocketCount、LaserCount、HellTowerCount、
- * LaserRefraction、MortarCount）在属性层取整，建议填整数；MortarBlastRadius 为连续半径。
+ * LaserRefraction、MortarCount、MortarSplashCount 等）在属性层取整，建议填整数；MortarBlastRadius 为连续半径。
  */
 USTRUCT(BlueprintType)
 struct AI_API FRogueWeaponBonusCaps
@@ -129,7 +128,7 @@ struct AI_API FRogueWeaponBonusCaps
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "激光数量加成上限(-1=不限)"))
 	float LaserCount = -1.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "地狱塔数量加成上限(-1=不限)"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "月符·凝辉锁定目标数加成上限(-1=不限)"))
 	float HellTowerCount = -1.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "折射加成上限(-1=不限)"))
@@ -148,7 +147,7 @@ struct AI_API FRogueWeaponBonusCaps
 	float ProjectileBurst = -1.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "冰焰扩散加成上限(-1=不限)"))
 	float RocketBlastRadius = -1.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "焰心递燃加成上限(-1=不限)"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "月华汇聚加成上限(-1=不限)"))
 	float HellTowerDamageRamp = -1.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="武器加成上限", meta=(DisplayName="灵符·归心数量加成上限(-1=不限)"))
 	float TalismanCount = -1.0f;
@@ -167,6 +166,18 @@ struct AI_API FRogueWeaponBonusCaps
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "镰刀吸血上限(-1=不限)", ToolTip = "限制镰刀吸血比例；0.5 表示最多 50%。无论怎么配，最终都会钳制在 100%。"))
 	float ScytheLifesteal = -1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "冰焰凝滞加成上限(-1=不限)", ToolTip = "额外减速比例，0.05 表示减速增强 5 个百分点。"))
+	float RocketGroundSlow = -1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "星辉续映加成上限(-1=不限)", ToolTip = "每跳额外保留的伤害比例，0.05 表示每跳少衰减 5 个百分点。"))
+	float LaserRefractionRetention = -1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "月华回生加成上限(-1=不限)", ToolTip = "凝辉伤害转化为自身生命的比例，0.01 表示回复 1%。"))
+	float HellTowerLifesteal = -1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "武器加成上限", meta = (DisplayName = "霜玉飞溅加成上限(-1=不限)", ToolTip = "每颗主霜玉落地后额外弹出的小霜玉数量，按整数取值。"))
+	float MortarSplashCount = -1.0f;
 };
 
 /** 开局写入 GAS 的角色武器加成，仍受下方武器加成上限及武器表最终上限限制。 */
@@ -199,7 +210,7 @@ struct AI_API FRogueInitialWeaponBonusConfig
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "初始武器加成", meta = (DisplayName = "激光数量加成", ToolTip = "增加的激光数量；可使原本数量为零的激光在开局解锁。", ClampMin = "0", UIMin = "0"))
 	int32 LaserCount = 0;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "初始武器加成", meta = (DisplayName = "地狱塔数量加成", ToolTip = "增加的地狱塔数量，不是最终数量。", ClampMin = "0", UIMin = "0"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "初始武器加成", meta = (DisplayName = "月符·凝辉锁定目标数加成", ToolTip = "额外增加的锁定目标数。", ClampMin = "0", UIMin = "0"))
 	int32 HellTowerCount = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "初始武器加成", meta = (DisplayName = "激光折射次数加成", ToolTip = "增加的折射次数；是否生效还取决于武器本身的配置。", ClampMin = "0", UIMin = "0"))

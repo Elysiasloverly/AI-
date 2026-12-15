@@ -17,6 +17,7 @@ class AI_API URogueUpgradeSelectionWidgetBase : public UUserWidget
 
 public:
 	void SetOwningRogueHUD(ARogueHUD* InOwningHUD);
+	void PrepareUpgradeCards(int32 DesiredCount);
 	void UpdateUpgradeSelectionView(const FRogueUpgradeSelectionViewData& InViewData);
     const UWidget* GetUpgradeCard(int32 Index) const
     { return ManagedUpgradeCardWidgets.IsValidIndex(Index) ? ManagedUpgradeCardWidgets[Index].Get() : nullptr; }
@@ -32,7 +33,6 @@ protected:
 
 private:
 	void ApplyManagedUpgradeSelectionView(const FRogueUpgradeSelectionViewData& InViewData);
-	void EnsureUpgradeCardWidgets(int32 DesiredCount);
 	TSubclassOf<URogueUpgradeCardWidgetBase> ResolveUpgradeCardWidgetClass();
 
 	UPROPERTY(BlueprintReadOnly, Category = "Rogue|Upgrade", meta = (BindWidgetOptional, AllowPrivateAccess = "true"))

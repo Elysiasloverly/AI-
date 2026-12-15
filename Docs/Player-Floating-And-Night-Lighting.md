@@ -1,6 +1,6 @@
 # 玩家漂浮与神社夜景
 
-白天与夜晚战斗地图现位于 `/Game/Map/Battle_Day` 和 `/Game/Map/Battle_Night`，默认战斗入口为白天。两张地图场景与玩法配置相同，白天副本仅调整环境灯光。详见 [昼夜地图](Battle-Day-Night.md)。
+主菜单入口为 `/Game/Map/MainMenu`。常规战斗地图在 `/Game/Map/Day` 与 `/Game/Map/Night`，最终决战使用 `/Game/Map/Final/Battle_SkyMirror`。详见 [地图集合](Map-Collection.md)。
 
 ## 玩家漂浮组件
 
@@ -31,7 +31,7 @@ Sphere 等模型挂在 Visuals 下。FloatingMotion 只给目标增加相对位�
 
 ### 原夜景参数
 
-地图：`/Game/Map/Battle_Night`。以当前森林、鸟居、灯笼和宝箱布局配置蓝紫色月光及暖色局部光，保留中央战斗区的可读性。
+地图：`/Game/Map/Night/Battle_Forest_Night`。以当前森林、鸟居、灯笼和宝箱布局配置蓝紫色月光及暖色局部光，保留中央战斗区的可读性。
 
 在关卡大纲「灯光/夜晚」调整：
 

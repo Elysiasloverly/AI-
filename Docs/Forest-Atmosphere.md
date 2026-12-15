@@ -1,6 +1,6 @@
 # 森林昼夜氛围
 
-2026-10-28 第二版：地图仍为 /Game/Map/Battle_Day 与 /Game/Map/Battle_Night。重点是林间明暗、低空流雾、萤火和战斗视野。
+2026-10-28 第二版：地图仍为 /Game/Map/Day/Battle_Forest_Day 与 /Game/Map/Night/Battle_Forest_Night。重点是林间明暗、低空流雾、萤火和战斗视野。
 
 ## 编辑入口
 

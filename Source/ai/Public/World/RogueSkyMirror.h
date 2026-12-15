@@ -7,10 +7,11 @@
 class UBoxComponent;
 class UMaterialInstanceDynamic;
 class USceneCaptureComponent2D;
+class USpringArmComponent;
 class UStaticMeshComponent;
 
 /** Only placed in Sky Mirror. Collision is present on the server and clients.
- * The water renders the shared sky analytically and captures just the local view's combatants. */
+ * The water renders the sky analytically and reflects the gates and local combatants. */
 UCLASS()
 class AI_API ARogueSkyMirror : public AActor
 {
@@ -18,6 +19,7 @@ class AI_API ARogueSkyMirror : public AActor
 public:
     ARogueSkyMirror();
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void Tick(float DeltaSeconds) override;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Mirror")
@@ -32,6 +34,10 @@ private:
     float OpeningAge = 0.f;
     FRotator OpeningRotation = FRotator::ZeroRotator;
     bool bOpening = true;
+    TWeakObjectPtr<USpringArmComponent> OpeningArm;
+    FVector OriginalOffset = FVector::ZeroVector;
+    float OriginalArmLength = 0.f;
+    void RestoreOpeningArm();
     TWeakObjectPtr<class ARogueEnemy> Boss;
     double NextBossLookup = 0.;
     UPROPERTY(VisibleAnywhere, Category="Mirror")

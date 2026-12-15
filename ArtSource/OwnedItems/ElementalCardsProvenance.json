@@ -1,0 +1,12 @@
+{
+  "tool": "built-in image generation",
+  "file": "T_ElementalCards.png",
+  "grid": "2x2",
+  "rows": [
+    "RocketGroundSlow",
+    "LaserRefractionRetention",
+    "HellTowerLifesteal",
+    "MortarSplashCount"
+  ],
+  "prompt": "One square RGBA UI ICON ATLAS for a Japanese fantasy bullet-hell game. Four separate hand-painted emblems on fully transparent background in a precise 2x2 grid of equal square cells, four independent subjects with centers exactly at (25%,25%), (75%,25%), (25%,75%), (75%,75%) of the canvas respectively. Each emblem fits into the central 76% of its cell, with a margin of completely transparent empty space on every side. No visible frames, dividers, labels, tile backgrounds, text, glyphs or numbers. There must be a clear gap between the symbols. Production art in a consistent elegant gouache and cel-shaded enamel style, dynamic iconic silhouettes, strong deep indigo ink outlines, creamy ivory highlights, rich colors with tiny antique-gold edge details. Readable at 48 pixels. Strictly these four designs, in reading order: TOP LEFT: one curling cobalt blue magical flame, vivid glacial aqua edges, inset large white six-armed snowflake for icy slowing magic. TOP RIGHT: a brilliant gold four-pointed star casting a thick angular violet and lavender zigzag laser through two small opalescent prismatic diamonds, dynamic angular Z silhouette. BOTTOM LEFT: one luminous amethyst crescent moon with thin gold rims cradling one vivid red camellia heart with an ivory glint, for moonlight healing. BOTTOM RIGHT: a large round glossy blue ice pearl at the bottom-center of its cell striking a splash, a fan of three smaller clearly separate icy-blue pearls arcing up and out on short curved sapphire water ribbons like a fountain, for splash damage. Crisp normal opacity, no background haze, no giant shadows, no red fire. Exquisite but simple, clean silhouette."
+}

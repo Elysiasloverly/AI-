@@ -90,6 +90,7 @@ void ARogueWeapon_Mortar::FireMortarVolley(const TArray<ARogueEnemy*>& Enemies)
 		? Config.MortarProjectileClass.Get()
 		: (Config.RocketClass ? Config.RocketClass.Get() : ARogueMortarProjectile::StaticClass());
 	const int32 EffectiveCount = GetEffectiveCount();
+	const int32 SplashCount = FMath::Max(0, FMath::RoundToInt(GetWeaponBonusValues().MortarSplashCount));
 	const float LateralSpacing = 18.0f;
 	const int32 HalfCount = EffectiveCount / 2;
 	const FVector LateralDirection = GetOwnerCameraRightVector();
@@ -137,7 +138,7 @@ void ARogueWeapon_Mortar::FireMortarVolley(const TArray<ARogueEnemy*>& Enemies)
 				TargetLocation,
 				GetEffectiveDamage(),
 				GetExplosionRadius(),
-				GetProjectileSpeed(), Config.ProjectileCombat, Config.MortarFlight);
+				GetProjectileSpeed(), Config.ProjectileCombat, Config.MortarFlight, SplashCount);
 		}
 		else if (Projectile != nullptr)
 		{
@@ -176,6 +177,8 @@ void ARogueWeapon_Mortar::FireMortarVolley(const TArray<ARogueEnemy*>& Enemies)
 			Fire.Direction = Direction;
 			Fire.Speed = CosmeticSpeed;
 			Fire.Param = GetExplosionRadius();
+			// 主弹一次广播。小霜玉从本次落点等角散开，不逐颗发 RPC。
+			Fire.MortarSplashCount = SplashCount;
 			BroadcastCosmeticFire(Fire);
 		}
 	}
@@ -224,7 +227,7 @@ void ARogueWeapon_Mortar::PlayCosmeticFire(const FRogueWeaponCosmeticFire& Fire)
 			Fire.End,
 			/*InDamage=*/0.0f,
 			Fire.Param,
-			Fire.Speed, Config.ProjectileCombat, Config.MortarFlight);
+			Fire.Speed, Config.ProjectileCombat, Config.MortarFlight, Fire.MortarSplashCount);
 	}
 	else
 	{

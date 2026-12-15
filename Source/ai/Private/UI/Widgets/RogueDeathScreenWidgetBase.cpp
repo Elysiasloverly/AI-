@@ -68,7 +68,7 @@ void URogueDeathScreenWidgetBase::RequestReturnToMainMenu()
 	{
 		bReturnToMenuRequested = true;
 		if (MainMenuButton != nullptr) MainMenuButton->SetIsEnabled(false);
-		HUD->RequestReturnToMainMenuAfterDeath();
+		HUD->RequestReturnToMainMenu();
 	}
 }
 

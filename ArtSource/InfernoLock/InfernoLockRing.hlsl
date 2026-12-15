@@ -1,12 +1,19 @@
-float2 p=(UV-.5)*2;float r=length(p),a=atan2(p.y,p.x);
- float progress=saturate((T-Birth)/max(.1,Duration));float radius=.8*lerp(1,EndRatio,smoothstep(0,1,progress));
- // Screen-space lower bound preserves a clear stroke at the normal combat camera distance.
- float aa=max(fwidth(r),.004);float width=max(Width,aa*1.3);
- float axis=smoothstep(.96,.99,cos(a*4));float cut=1-axis*.85;
- float d=abs(r-radius);float main=(1-smoothstep(width,width+aa,d))*cut;
- float edge=(1-smoothstep(width+aa*1.3,width+aa*2.3,d))*cut;
- float tick=axis*smoothstep(radius+.035,radius+.045,r)*(1-smoothstep(radius+.12,radius+.13,r));
- float outer=(1-smoothstep(width*.8,width*.8+aa,abs(r-radius-.075)))*axis;
- float ink=max(main,max(tick,outer));float alpha=max(edge,ink)*Opacity;
- float3 tint=float3(Red,Green,Blue)*1.3;
- return float4(lerp(float3(.035,.055,.08),tint,saturate(ink)),alpha);
+// 月符·凝辉. CPD keeps the lock age through a cosmetic refresh.
+float2 p=(UV-.5)*2;
+float r=length(p),a=atan2(p.y,p.x+.00001);
+float progress=saturate((T-Birth)/max(.1,Duration));
+float radius=.8*lerp(1.,EndRatio,smoothstep(0.,1.,progress));
+float aa=max(fwidth(r),.004), width=max(Width,aa*1.22);
+float d=abs(r-radius);
+float axis=cos(4.*a);
+float cut=1.-smoothstep(.89,.98,axis);
+float ring=(1.-smoothstep(width,width+aa,d))*cut;
+float edge=(1.-smoothstep(width+aa,width+2.*aa,d))*cut;
+// Four diamond marks stay on the target's axes. Crescent arcs close around them.
+float2 q=float2(max(abs(p.x),abs(p.y))-radius-.039,min(abs(p.x),abs(p.y)));
+float tick=1.-smoothstep(.039,.039+aa,abs(q.x)*.60+abs(q.y));
+float orbit=cos(2.*a+1.28*(T-Birth));
+float arc=(1.-smoothstep(.009,.009+aa,abs(r-radius-.084)))*smoothstep(.06,.84,orbit);
+float3 tint=lerp(float3(Red,Green,Blue)*2.25,float3(.09,.72,2.15),.45+.42*sin(a+T*.72));
+float3 c=lerp(float3(.033,.016,.17),tint,ring)+float3(.50,.66,1.97)*arc+float3(1.12,1.75,2.85)*tick;
+return float4(c,saturate(max(edge,max(tick,arc))*Opacity));

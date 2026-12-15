@@ -10,6 +10,15 @@ namespace RogueTreePaginationTests
 	{
 		return RogueUpgradeTreeLayout::Build(Nodes, Sizes, FVector2D(288,204), FVector2D(42,56), FVector2D(36,36));
 	}
+
+	TArray<FRogueUpgradeTreeNode> AttributeNodes()
+	{
+		const auto* Definition = NewObject<URogueUpgradeTreeDefinition>();
+		return Definition->GetNodes().FilterByPredicate([](const FRogueUpgradeTreeNode& Node)
+		{
+			return Node.Kind == ERogueMetaNodeKind::BaseStat || Node.Kind == ERogueMetaNodeKind::ArmorUnlock;
+		});
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueTreeActualPagesTest, "Rogue.UI.UpgradeTree.Pagination.ActualTreesKeepEachChainTogether", RogueTreePaginationTests::Flags)
@@ -27,7 +36,7 @@ bool FRogueTreeActualPagesTest::RunTest(const FString& Parameters)
 		const auto Full=RogueTreePaginationTests::Build(Nodes);
 		const int32 Count=RogueUpgradeTreeLayout::Paginate(Full,0).PageCount;
 		const double PageWidth=RogueUpgradeTreeLayout::Paginate(Full,0).Layout.ContentSize.X;
-		TestEqual(TEXT("Current default weapon and attribute trees each need two pages"),Count,2);
+		TestEqual(TEXT("Standard four-column pagination splits eight branches into two pages"),Count,2);
 		TSet<FName> Seen;
 		for (int32 Index=0;Index<Count;++Index)
 		{
@@ -53,6 +62,57 @@ bool FRogueTreeActualPagesTest::RunTest(const FString& Parameters)
 		}
 		TestEqual(TEXT("Every configured node is reachable by paging"),Seen.Num(),Nodes.Num());
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueTreeAttributeGridTest, "Rogue.UI.UpgradeTree.Pagination.SingleAttributePageKeepsArmorChain", RogueTreePaginationTests::Flags)
+bool FRogueTreeAttributeGridTest::RunTest(const FString& Parameters)
+{
+	const auto Full = RogueUpgradeTreeLayout::Build(RogueTreePaginationTests::AttributeNodes(), {},
+		FVector2D(390, 170), FVector2D(24, 42), FVector2D(10, 10));
+	const auto Page = RogueUpgradeTreeLayout::ArrangeAttributes(Full, 1);
+	TestEqual(TEXT("The old second page now opens the whole tree"), Page.PageIndex, 0);
+	TestEqual(TEXT("All attributes fit one page"), Page.PageCount, 1);
+	TestEqual(TEXT("The grid has three columns"), Page.Layout.ColumnCount, 3);
+	TestEqual(TEXT("Grid includes both margins and gaps"), Page.Layout.ContentSize, FVector2D(1238, 614));
+	const FName Expected[] = {
+		TEXT("Armor.Unlock"), TEXT("Stat.AttackPower"), TEXT("Stat.MaxHealth"),
+		TEXT("Stat.ArmorCapacity"), TEXT("Stat.MoveSpeed"), TEXT("Stat.PickupRadius"),
+		TEXT("Stat.HealthRegen"), TEXT("Stat.AttackSpeed"), TEXT("Stat.ExperienceGain")
+	};
+	TestEqual(TEXT("Every node is included"), Page.Layout.Positions.Num(), 9);
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Expected); ++Index)
+	{
+		const int32 Column = Index % 3;
+		const FName Id = Expected[Index];
+		TestEqual(*Id.ToString(), Page.Layout.Positions.FindRef(Id), FVector2D(10 + 414 * Column, 10 + 212 * (Index / 3)));
+		TestEqual(TEXT("The node is not shrunk"), Page.Layout.Sizes.FindRef(Id), FVector2D(390, 170));
+		TestEqual(TEXT("Column metadata matches the new position"), Page.Layout.ColumnSpans.FindRef(Id), FIntPoint(Column, Column + 1));
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueTreeAttributeFallbackTest, "Rogue.UI.UpgradeTree.Pagination.CustomAttributesKeepOriginalPages", RogueTreePaginationTests::Flags)
+bool FRogueTreeAttributeFallbackTest::RunTest(const FString& Parameters)
+{
+	auto Nodes = RogueTreePaginationTests::AttributeNodes();
+	for (auto& Node : Nodes)
+	{
+		if (Node.Stat == ERogueMetaStat::ArmorCapacity) Node.Prerequisites.Add(TEXT("Stat.MaxHealth"));
+	}
+	// The primary chain still occupies the same lane, but a second prerequisite makes folding unsafe.
+	const auto Full = RogueTreePaginationTests::Build(Nodes);
+	const auto Expected = RogueUpgradeTreeLayout::Paginate(Full, 1);
+	const auto Page = RogueUpgradeTreeLayout::ArrangeAttributes(Full, 1);
+	TestEqual(TEXT("Custom topology keeps both pages"), Page.PageCount, 2);
+	TestEqual(TEXT("The requested page is preserved"), Page.PageIndex, 1);
+	TestEqual(TEXT("The original content bounds are preserved"), Page.Layout.ContentSize, Expected.Layout.ContentSize);
+	TestTrue(TEXT("No custom node moves or disappears"), Page.Layout.Positions.OrderIndependentCompareEqual(Expected.Layout.Positions));
+
+	Nodes.AddDefaulted_GetRef().NodeId = TEXT("ExtraStat");
+	const auto Extended = RogueUpgradeTreeLayout::ArrangeAttributes(RogueTreePaginationTests::Build(Nodes), 99);
+	TestEqual(TEXT("Additional branches remain reachable"), Extended.PageCount, 3);
+	TestTrue(TEXT("The last page contains the extra attribute"), Extended.Layout.Positions.Contains(TEXT("ExtraStat")));
 	return true;
 }
 

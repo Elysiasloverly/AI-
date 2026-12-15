@@ -37,6 +37,7 @@ void URogueUpgradeCardWidgetBase::NativeConstruct()
 
 	if (Button_Select != nullptr)
 	{
+		Button_Select->OnPressed.AddUniqueDynamic(this, &URogueUpgradeCardWidgetBase::HandleSelectButtonPressed);
 		Button_Select->OnClicked.RemoveAll(this);
 		Button_Select->OnClicked.AddDynamic(this, &URogueUpgradeCardWidgetBase::HandleSelectButtonClicked);
 	}
@@ -44,10 +45,14 @@ void URogueUpgradeCardWidgetBase::NativeConstruct()
 
 void URogueUpgradeCardWidgetBase::UpdateUpgradeCardView(const FRogueUpgradeCardViewData& InViewData)
 {
+	// 一组候选在同一回执下内容固定。联机等待确认、待选次数变化时只刷新可用性。
+	const bool bSameCard = SelectionId.IsValid() && SelectionId == InViewData.SelectionId;
+	const bool bEnabledChanged = bCanSelect != InViewData.bCanSelect;
 	SelectionId = InViewData.SelectionId;
 	bCanSelect = InViewData.bCanSelect;
-	if (Button_Select) Button_Select->SetIsEnabled(bCanSelect);
-	ApplyManagedUpgradeCardView(InViewData);
+	if (Button_Select && Button_Select->GetIsEnabled() != bCanSelect) Button_Select->SetIsEnabled(bCanSelect);
+	if (!bSameCard) ApplyManagedUpgradeCardView(InViewData);
+	else if (bEnabledChanged) RogueMenuWidgetHelpers::SetCardSeal(this, bCanSelect ? 1.f : 0.f);
 	OnUpgradeCardViewUpdated(InViewData);
 }
 
@@ -60,8 +65,16 @@ void URogueUpgradeCardWidgetBase::RequestSelectUpgrade()
 	}
 }
 
+void URogueUpgradeCardWidgetBase::HandleSelectButtonPressed()
+{
+	PressedSelectionId = SelectionId;
+}
+
 void URogueUpgradeCardWidgetBase::HandleSelectButtonClicked()
 {
+	// 按住鼠标时数字键可能已提交并复用了同一个按钮，松开不能接着选下一组。
+	if (PressedSelectionId != SelectionId) return;
+	PressedSelectionId.Invalidate();
 	RequestSelectUpgrade();
 }
 

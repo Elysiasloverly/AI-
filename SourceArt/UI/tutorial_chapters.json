@@ -1,251 +1,422 @@
 {
-  "title": "Baka 的幻想乡挑战手记",
-  "updated": "2026-11-09",
+  "title": "幻想乡手记",
   "chapters": [
     {
-      "nav": "01  入门与操作",
-      "title": "出发篇 · 先从弹幕里穿过去",
+      "nav": "入门操作",
+      "title": "第一波",
+      "hint": "我按了整整一波鼠标左键，才发现松开也能打。　——Baka",
+      "sections": [
+        "入门"
+      ],
       "cards": [
         {
-          "heading": "Baka 的出发宣言",
-          "body": "我是 Baka。今天就带着我的冰符，在幻想乡打一圈！白天出发，夜里接着打，打过第 100 波的终局首领，才算闯过幻想乡。\n单人可以直接出发，想结伴就去多人房间。第一站会从白天地图里选。"
+          "heading": "寒弹与经验球",
+          "tag": "开局的寒弹会自己瞄准",
+          "body": "怪都围在经验球旁边？兜个圈，把它们引开再回来。靠近经验球，它就会自己飞过来。",
+          "icon": "/Game/GameAssets/ArtDirection/Completion/Materials/MI_Icon_00.MI_Icon_00"
         },
         {
-          "heading": "操作速查",
-          "body": "W / A / S / D 移动　左 Shift 冲刺\n移动鼠标转动视角，滚轮拉近或拉远。\n商店按 E；升级选卡按 Q，再按 1 / 2 / 3 或点击卡片。\nQ / Esc 收起选卡并保留次数，平时 Esc 打开战斗菜单。\n选卡和购物时仍会受伤，敌人不会暂停行动。"
+          "heading": "冲刺",
+          "tag": "往想去的方向跑，按左 Shift",
+          "body": "等子弹快碰到你时再冲。画面一慢，说明躲得正好，冷却减半。右手边那道弧线消失，就能再冲了。",
+          "icon": "/Game/GameAssets/ArtDirection/OwnedItems/Materials/MI_Card_DashCooldown.MI_Card_DashCooldown"
         },
         {
-          "heading": "第一波怎么打",
-          "body": "开局的冰符·寒弹会自动攻击。先沿着敌群边缘走，找弹幕之间的空隙。冲刺就绪时，用左 Shift 穿过包围。起步瞬间闪过敌方攻击可触发完美闪避，短暂慢动作并返还一半总冷却。\n捡经验球升级后，待选次数会累积在状态栏上方，不会自动弹窗。安全时按 Q 选卡，确认一张才消耗一次；还有次数会继续显示下一组。"
+          "heading": "升级选卡",
+          "tag": "按 Q 看牌，选卡时照样会挨打",
+          "body": "来不及挑就按 Q 或 Esc 收起来。等跑远了再看，牌没换，次数也没少。血条上方写着还能选几次。",
+          "icon": "/Game/GameAssets/ArtDirection/OwnedItems/Materials/MI_Card_ExperienceGain.MI_Card_ExperienceGain"
+        }
+      ],
+      "controls": [
+        {
+          "key": "W A S D",
+          "action": "移动"
         },
         {
-          "heading": "出发前认一认状态条",
-          "body": "底部中央显示等级、生命、护甲和经验。有未选升级时，状态栏上方会出现淡蓝色呼吸提示，按 Q 打开。角色右侧圆弧仅在冲刺充能时显示；充满后隐藏，表示可以再次冲刺。\n生命耗尽会濒死；解锁护甲后优先承伤，脱离受击一段时间会恢复。右下角图标记录本局武器和升级。"
+          "key": "左 Shift",
+          "action": "冲刺"
+        },
+        {
+          "key": "鼠标 / 滚轮",
+          "action": "转动视角 / 缩放"
+        },
+        {
+          "key": "Q",
+          "action": "打开或收起选卡"
+        },
+        {
+          "key": "1   2   3",
+          "action": "选卡，也可以直接点"
+        },
+        {
+          "key": "E",
+          "action": "打开或关闭商店"
+        },
+        {
+          "key": "Esc",
+          "action": "收起面板 / 打开菜单"
         }
       ]
     },
     {
-      "nav": "02  波次与通关",
-      "title": "挑战路线 · 从白天打到第 100 波",
+      "nav": "波次通关",
+      "title": "从白天打到夜里",
+      "hint": "小怪分批出现。剩下最后 5 只时，找找金色的菱形标记。怪跑出画面了，就跟着屏幕边上的箭头走。",
+      "sections": [
+        "路线"
+      ],
       "cards": [
         {
-          "heading": "一波一波清过去",
-          "body": "白天和黑夜都要等本波敌人出齐，再清掉场上所有敌人和 Boss，下一波才开始。\n按当前规则，第 20、40、60、80 波清场后各有 30 秒休整倒计时。倒计时结束，全队一起切换昼夜，进入随机选出的对应地图。"
+          "heading": "第 10 波的首领",
+          "tag": "每隔 10 波来一位",
+          "body": "最后一只小怪倒下，首领才登场。第一位会用 3 张符卡，第二位会用 4 张，往后每位再多一张。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 0
         },
         {
-          "heading": "入夜前给自己留条退路",
-          "body": "第 21–40 波和第 61–80 波是黑夜。按当前规则，同波普通怪数量为基础值的 3 倍，生成速度为 2 倍。普通怪约九成是近战，近战怪的移速为 1.8 倍、接触伤害为 2 倍，Boss 单独计算。\n入夜后多留一条退路，避免被跑得更快的近战怪堵住。"
+          "heading": "换地图",
+          "tag": "第 20、40、60、80 波打完，休息 30 秒",
+          "body": "倒计时结束，全队换图，白天和黑夜交替。没挑完的牌也会跟着你走，到那边按 Q 接着选就行。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 1
         },
         {
-          "heading": "打完第 100 波，赢下终局挑战",
-          "body": "第 100 波会召出终局 Boss。它掌握全部已启用符卡，生命固定为 4,999,999。击败它并清空本波敌人后，才会显示胜利结算。\n结算会记下抵达波次、战斗用时和全队击败数；已存下的冰砖与永久解锁会保留。"
+          "heading": "夜战",
+          "tag": "第 21 至 40 波、第 61 至 80 波",
+          "body": "夜里小怪的数量是白天的 3 倍，来得也快。十只里约有九只会追到跟前打。贴着墙跑，拐个弯就容易被堵在墙角。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 2
         },
         {
-          "heading": "倒下了，队友还能把这一局撑住",
-          "body": "生命耗尽后会进入濒死状态，失去碰撞，也不会被敌人锁定。只要仍有队友存活，等 10 秒就能以 50% 生命复活，并获得 1.5 秒保护。\n全员同时濒死会直接失败，单人倒下也会结束挑战。"
+          "heading": "第 100 波 · 天空之境",
+          "tag": "清完小怪，10 秒后全队进场",
+          "body": "最后这位首领会用图鉴里全部 14 张符卡。打赢它才算通关，结算时能查到用时和全队击败数。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 3
         }
       ]
     },
     {
-      "nav": "03  武器与选卡",
-      "title": "符卡图鉴 · Baka 的八种打法",
+      "nav": "武器选卡",
+      "title": "武器和专属卡",
+      "hint": "升级树里解锁的武器，可以在选卡或商店里拿到。这局手里有了那把武器，才抽得到它的专属卡。",
+      "sections": [
+        "寒弹与近身",
+        "远程与范围"
+      ],
       "cards": [
         {
-          "heading": "寒弹与银刃｜开路和护身",
-          "body": "冰符·寒弹会自动朝附近敌人发射冰弹。数量卡增加每轮弹数，冰符连诵增加连发轮数。原来单发，第一次选连诵就变成二连发。\n银刃绕身切割。银刃巨化扩大刀刃与伤害范围，环绕距离照旧。红雾吸血可用银刃伤害回复生命。"
+          "heading": "冰符·寒弹",
+          "tag": "「寒弹增殖」加颗数，「冰符连诵」加轮数",
+          "body": "比如一轮能打 3 颗，第一次拿到「冰符连诵」，就是连打两轮，一共 6 颗。这两张卡开新档就能抽到。",
+          "icon": "/Game/GameAssets/ArtDirection/Completion/Materials/MI_Icon_00.MI_Icon_00"
         },
         {
-          "heading": "冰焰·陨星｜天降冰焰",
-          "body": "从高空召唤冰焰球，沿斜线砸落爆炸。地面留下蓝焰，减速范围内敌人，并持续造成少量伤害。\n\n陨星齐落：首次获得武器，之后每轮多召唤 1 颗。\n冰焰扩散：扩大爆炸范围、球体和地面蓝焰。\n\n星符·流光发射蓝白光束；星尘折射追加跳转目标。"
+          "heading": "银刃",
+          "tag": "让追过来的怪刚好碰到刀尖",
+          "body": "「银刃环阵」添一把刀。「银刃巨化」把刀变大，刀离你的距离不变。有了「红雾吸血」，刀刃划过敌人还能替你回血。",
+          "icon": "/Game/GameAssets/ArtDirection/Completion/Materials/MI_Icon_01.MI_Icon_01"
         },
         {
-          "heading": "灼光与霜玉｜盯住一个，或轰倒一片",
-          "body": "焰符·灼光持续锁定敌人，照住同一个目标越久，每跳伤害越高。焰心递燃让伤害叠得更快。\n冰符·霜玉把冰球抛到敌群中，落地爆炸。它的爆炸范围卡能让冰球覆盖更大的区域。"
+          "heading": "灵符·归心",
+          "tag": "灵符穿过敌人，还会飞回来",
+          "body": "「归心符阵」多给一张灵符。追兵排成一串，挑「灵符贯阵」，一张就能多穿一个。只剩首领时，「灵符重奏」能让同一张符多打它几次。",
+          "icon": "/Game/GameAssets/ArtDirection/Completion/Materials/MI_Icon_06.MI_Icon_06"
         },
         {
-          "heading": "归心与霜月｜飞符穿阵，冰刀扫近身",
-          "body": "灵符·归心绕身待命，飞出去穿刺后返回。归心符阵加灵符数，灵符贯阵加穿刺目标数，灵符重奏加每个目标的穿刺次数。\n冰刀·霜月在升级树解锁后，每局自带一把。它会飞近敌群横斩。霜刃延展同时放大横斩范围和伤害，攻击力与攻击范围加成也有效。\n霜月出鞘开启穿透剑气。霜月重叠增加剑气数量，霜月盈空扩大剑气。剑气碰地图或飞满 30 秒后消散。"
+          "heading": "冰刀·霜月",
+          "tag": "冰刀解锁后，每局一开场就背在身后",
+          "body": "「霜刃延展」让横斩砍得更远、更疼。拿到「霜月出鞘」，挥刀时才有剑气。之后抽到「霜月重叠」能多斩一道，「霜月盈空」让剑气更宽。",
+          "icon": "/Game/GameAssets/Weapons/FrostBlade/Refined/Materials/MI_Weapon_FrostMoon.MI_Weapon_FrostMoon"
+        },
+        {
+          "heading": "冰焰·陨星",
+          "tag": "陨星落地会留下一片蓝焰",
+          "body": "带着追兵从蓝焰上跑过去，它们踩上去就会减速、掉血。「陨星齐落」让更多陨星一起落下，「冰焰扩散」能扩大爆炸和蓝焰的范围。",
+          "icon": "/Game/GameAssets/ArtDirection/IceMeteor/Materials/MI_WeaponIceMeteor.MI_WeaponIceMeteor"
+        },
+        {
+          "heading": "星符·流光",
+          "tag": "蓝白光束能从一只怪身上跳到另一只",
+          "body": "「流光齐射」让你一次多发一道光。「星尘折射」让光束多跳一次。怪都挤在一块儿时，一束光就能打中好几只。",
+          "icon": "/Game/GameAssets/ArtDirection/Completion/Materials/MI_Icon_03.MI_Icon_03"
+        },
+        {
+          "heading": "月符·凝辉",
+          "tag": "蓝紫色激光会一直照着同一个敌人",
+          "body": "照得越久，打得越疼。想早点打掉首领，拿「月华汇聚」，伤害涨得更快。「凝辉分流」还能同时照住好几个敌人。",
+          "icon": "/Game/GameAssets/ArtDirection/Completion/Materials/MI_Icon_04.MI_Icon_04"
+        },
+        {
+          "heading": "冰符·霜玉",
+          "tag": "冰球抛出去，落地才炸",
+          "body": "「霜玉连投」每轮多扔一颗。要是冰球总在怪群中间炸开，边上的几只却没掉血，就挑「霜玉扩散」，把爆炸范围撑大些。",
+          "icon": "/Game/GameAssets/ArtDirection/Completion/Materials/MI_Icon_05.MI_Icon_05"
         }
       ]
     },
     {
-      "nav": "04  商店与成长",
-      "title": "补给篇 · 金币这局花，冰砖下局用",
+      "nav": "商店与成长",
+      "title": "香霖堂和升级树",
+      "hint": "金币留不到下一局。冰砖可以攒，回主菜单打开升级树就能花。",
+      "sections": [
+        "成长"
+      ],
       "cards": [
         {
-          "heading": "途中补给｜金币和商店",
-          "body": "靠近商店按 E，每人看到自己的商品与价格。同类商品买得越多越贵，手动刷新也会逐次涨价。自动刷新会换一批货并重置手动刷新费用，已购商品的涨价记录继续累计。\n金币只在当前挑战使用，价格和倒计时可以直接在商店查看。"
+          "heading": "香霖堂",
+          "tag": "靠近按 E，按 E 或 Esc 离开",
+          "body": "清完一波，香霖堂就从天上落下来了。各人有各人的货架和价钱，队友买东西不花你的金币。逛店时照样会挨打。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 4
         },
         {
-          "heading": "打赢 Boss，把冰砖带回主菜单",
-          "body": "按当前规则，每击败一位 Boss，参与本局的玩家各得 3 冰砖，分别存入自己的本地存档。\n回主菜单打开升级树就能花冰砖。当前局拿到的武器、临时升级和金币会在下一局重置。"
+          "heading": "换货要花多少钱？",
+          "tag": "第一次 16 金币，再刷就要 32",
+          "body": "快自动换货了？等几秒，刷新费就降回 16 金币了。不过买过的卡照样涨价。上回花了 24 金币的那张，下回得花 48。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 5
         },
         {
-          "heading": "先解锁，再等符卡进牌池",
-          "body": "新档开局自带寒弹，初始卡池开放寒弹数量卡和通用属性卡。其他武器和每张专属卡分别花 5 冰砖，沿箭头逐步解锁。\n冰刀解锁后开局自动装备。其余武器解锁后，可以在本局选卡或商店里获得。专属卡还要满足本局持有对应武器等条件。"
+          "heading": "解锁武器和专属卡",
+          "tag": "武器和专属卡分开解锁，各要 5 冰砖",
+          "body": "点卡片只看效果，点右边的解锁按钮才扣冰砖。碰到锁着的卡，点「查看前置」就知道还差哪张。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 6
         },
         {
-          "heading": "给下一局的自己留点余裕",
-          "body": "升级树的基础属性每升一级花 3 冰砖，每项最多 5 级，后续开局生效。\n新档从零护甲开始。先用 3 冰砖解锁护甲，再提升基础护甲，同时开放局内护甲卡。树上有更多节点时，用右下角翻页或滚轮查看分支。"
+          "heading": "基础属性",
+          "tag": "升一级花 3 冰砖，每项最多升 5 级",
+          "body": "第一次攒够 3 冰砖，可以试试解锁护甲。挨打先扣护甲，躲开一会儿它还能慢慢回满。下局想多带些护甲，就升「基础护甲」。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 7
         }
       ]
     },
     {
-      "nav": "05  妖怪与首领符卡",
-      "title": "敌情篇 · 看懂弹幕和地上的信号",
+      "nav": "敌人与首领",
+      "title": "妖怪与符卡",
+      "hint": "首领血条下面那排图标，就是它这场会用的符卡。哪个图标亮了，哪招就要来了。",
+      "sections": [
+        "妖怪图鉴",
+        "弹幕",
+        "追踪与光带",
+        "场地封锁",
+        "回血与复苏"
+      ],
       "cards": [
         {
-          "heading": "首领登场，先认血条下的符卡",
-          "body": "白天首领随机获得 3 种符卡，黑夜获得 4 种；第 100 波的首领拥有全部已启用符卡。血条下只显示这位首领持有的符卡，施法时对应图标亮起。Boss 身后的立体符阵和脚下法阵会随出招展开。地面红圈、光带标出危险范围；青绿色光柱表示回血，金色护体期间应暂停输出并走位。\n技能、治疗或法阵效果结束后，地面余光会短暂淡出；这段余光只用于视觉收尾，不会延长伤害或治疗。"
-        },
-        {
-          "heading": "绿色圆圈｜范围治疗",
-          "body": "圈内受伤的敌人会持续获得治疗。可以优先打倒治疗者，也可以把敌人引出绿圈，再逐个击破。"
-        },
-        {
-          "heading": "绿色连线｜单体治疗",
-          "body": "绿线连接治疗者和当前目标，目标头顶的绿色加号数字表示实际回复量。看到一个敌人反复回血，就顺着绿线找治疗者。"
-        },
-        {
-          "heading": "地面红圈与固定法阵｜离开危险区",
-          "body": "鸦天狗砸下大弹前，落点会亮红圈。先离开圈，再留心落地时向外散开的一圈弹幕。\n固定炮台靠弹幕和近身法阵封路，绕开法阵边缘，给下一次冲刺留出空位。"
-        },
-        {
-          "heading": "近战与追击",
-          "body": "妖精：直接追击，贴身伤害。\n夜雀：短促冲锋，别站在冲刺直线上。\n妖狐：Z 字折返接近，靠接触伤害。\n鬼：缓慢靠近，发射重型单弹。",
+          "heading": "贴身追击",
+          "tag": "夜雀冲过来时，往旁边让一步",
+          "body": "妖精一路跟着你跑，妖狐会左右折返。那个慢吞吞的鬼，隔着老远也能朝你扔一颗重弹。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "heading_widget": "EnemyBestiaryTitle0",
           "body_widget": "EnemyBestiaryText0",
-          "heading_widget": "EnemyBestiaryTitle0"
+          "cell": 8
         },
         {
-          "heading": "单发与散射",
-          "body": "人魂：绕着玩家移动并发单弹。\n山蜘蛛：远距离发射重弹。\n唐伞：三向散弹，向两侧找空隙。\n月兔：高速直射，提前横移。\n血蝠：高频发射单弹。\n毒茸：宽扇形五连散弹。",
+          "heading": "直射与散射",
+          "tag": "离唐伞越远，三发子弹分得越开",
+          "body": "毒茸一次打出五发，躲法和唐伞一样。月兔的子弹飞得快，血蝠打得密。人魂绕着你射击，山蜘蛛远远地扔重弹。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "heading_widget": "EnemyBestiaryTitle1",
           "body_widget": "EnemyBestiaryText1",
-          "heading_widget": "EnemyBestiaryTitle1"
+          "cell": 9
         },
         {
-          "heading": "控场与空袭",
-          "body": "地藏：固定不动，发环形弹幕，靠近法阵会持续受伤。\n亡灵：移动中向四周发环形弹幕。\n鸦天狗：红圈预警后砸下巨弹，触地炸成一圈弹幕。\n月蝶：低空盘旋，两股弹流交错扫射。\n风镰：低空盘旋，投出会折返的风刃。\n星灯：放出有预警和缺口的收拢星阵，朝缺口走。",
+          "heading": "地上和天上",
+          "tag": "鸦天狗的巨弹砸下来，还会炸出一圈小弹",
+          "body": "地藏守着法阵，亡灵边飘边放弹环。抬头看，月蝶的两股弹流会交叉，风镰扔出的刀还会飞回来。星灯的光圈往里收时，朝缺口走。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "heading_widget": "EnemyBestiaryTitle2",
           "body_widget": "EnemyBestiaryText2",
-          "heading_widget": "EnemyBestiaryTitle2"
+          "cell": 10
         },
         {
-          "heading": "治疗支援",
-          "body": "青叶灵：不攻击玩家，用绿圈为范围内敌人少量回血。\n祈愿妖精：不攻击玩家，用绿线为一名受伤敌人大量回血。优先打断治疗者。",
+          "heading": "谁在给它回血？",
+          "tag": "绿线的另一头是祈愿妖精",
+          "body": "一只怪眼看就要倒了，血又往上涨？顺着绿线找过去，打掉祈愿妖精。地上的绿圈则是青叶灵在给一群怪回血，把它们引出圈就好。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "heading_widget": "EnemyBestiaryTitle3",
           "body_widget": "EnemyBestiaryText3",
-          "heading_widget": "EnemyBestiaryTitle3"
+          "cell": 11
         },
         {
           "heading": "旋符·八方飞星",
-          "body": "Boss 原地旋转，向四周均匀的八个方向持续发射弹幕。默认持续 10 秒，每 0.5 秒一轮。看准弹道间隙移动，留意旋转带来的方向变化。",
+          "tag": "八排子弹跟着首领一起转",
+          "body": "挑两排子弹中间的空当站进去。弹道往哪边转，就跟着挪几步。跑得太快，反倒容易追上前面那一排。",
           "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_Octagram.T_BossSkill_Octagram",
+          "heading_widget": "BossGuideTitleOctagram",
           "body_widget": "BossGuideTextOctagram",
-          "heading_widget": "BossGuideTitleOctagram"
+          "icon_widget": "BossGuideIconOctagram"
         },
         {
           "heading": "焰符·三轮烈日",
-          "body": "Boss 蓄力凝聚三颗大火球，随后持续向玩家发出三颗一组的滚动火球。默认持续 10 秒，每 0.5 秒一组。火球撞到场景阻挡后消散，提前横向拉开，留意后续火球的路线。",
+          "tag": "三颗火球贴着地面滚过来",
+          "body": "看见首领头顶的火球成形，就往侧面跑。它会连着扔好几组。附近有树或墙的话，可以绕到后面，火球撞上就散了。",
           "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_RollingSuns.T_BossSkill_RollingSuns",
+          "heading_widget": "BossGuideTitleRollingSuns",
           "body_widget": "BossGuideTextRollingSuns",
-          "heading_widget": "BossGuideTitleRollingSuns"
-        },
-        {
-          "heading": "灼光·天裁",
-          "body": "蓄力时地上的预警带会跟随瞄准方向。发射后方向锁定，激光穿过场内摆件，打到地图外边界。默认持续 10 秒，每 0.5 秒造成一次伤害，及时向两侧移出光带。",
-          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_JudgmentRay.T_BossSkill_JudgmentRay",
-          "body_widget": "BossGuideTextJudgmentRay",
-          "heading_widget": "BossGuideTitleJudgmentRay"
-        },
-        {
-          "heading": "回生·返华",
-          "body": "Boss 生命低于三分之一时触发，默认在 10 秒内逐步恢复到满血，每 0.5 秒恢复一段。每位 Boss 整场只能使用一次。",
-          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_LastBloom.T_BossSkill_LastBloom",
-          "body_widget": "BossGuideTextLastBloom",
-          "heading_widget": "BossGuideTitleLastBloom"
-        },
-        {
-          "heading": "天火·赤星遍野",
-          "body": "Boss 连续召来成组斜落的火球雨，近处和远处都有落点。默认持续召唤 10 秒，每 0.5 秒一轮。红圈提前标出落点，落地留下 4 秒余火，沿圈外的安全空地移动。",
-          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_ScarletRain.T_BossSkill_ScarletRain",
-          "body_widget": "BossGuideTextScarletRain",
-          "heading_widget": "BossGuideTitleScarletRain"
+          "icon_widget": "BossGuideIconRollingSuns"
         },
         {
           "heading": "炎月·三连斩",
-          "body": "Boss 每轮向前扇形斩出三道立体火焰刀波。默认持续 10 秒，每 0.5 秒一轮。刀波抬到腰胸附近，越飞越大，命中范围也会扩大，留意两侧和波次之间的空隙。",
+          "tag": "三道刀光越飞越宽",
+          "body": "往后退，正好赶上刀光变宽。趁首领刚挥刀，从最左边或最右边那道刀光旁边绕出去。",
           "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_FlameCrescents.T_BossSkill_FlameCrescents",
+          "heading_widget": "BossGuideTitleFlameCrescents",
           "body_widget": "BossGuideTextFlameCrescents",
-          "heading_widget": "BossGuideTitleFlameCrescents"
+          "icon_widget": "BossGuideIconFlameCrescents"
         },
         {
           "heading": "环符·连阵",
-          "body": "Boss 持续向四周发出环形弹幕，每轮弹数沿用它的普通环形攻击。默认持续 10 秒，每 0.5 秒一轮，沿弹幕之间的缺口穿行。",
+          "tag": "一圈接着一圈，从缝里穿过去",
+          "body": "别贴着首领躲。弹环往外散开，子弹之间的空隙也会变宽。穿过一圈，再看下一圈。",
           "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_EndlessRing.T_BossSkill_EndlessRing",
+          "heading_widget": "BossGuideTitleEndlessRing",
           "body_widget": "BossGuideTextEndlessRing",
-          "heading_widget": "BossGuideTitleEndlessRing"
+          "icon_widget": "BossGuideIconEndlessRing"
         },
         {
-          "heading": "金刚·逆伤回生",
-          "body": "Boss 生命低于一半时可进入金刚状态，默认持续 10 秒。金光期间，玩家造成的伤害会转为 Boss 恢复的生命。每位 Boss 整场最多使用三次，看见金光先停止输出并走位。",
-          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_DiamondReversal.T_BossSkill_DiamondReversal",
-          "body_widget": "BossGuideTextDiamondReversal",
-          "heading_widget": "BossGuideTitleDiamondReversal"
+          "heading": "灼光·天裁",
+          "tag": "激光打出来以后还会转",
+          "body": "蓄力时，地上的光带就会跟着你转。往侧面跑出光带，继续绕着首领走。别躲在树后，激光能穿过去。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_JudgmentRay.T_BossSkill_JudgmentRay",
+          "heading_widget": "BossGuideTitleJudgmentRay",
+          "body_widget": "BossGuideTextJudgmentRay",
+          "icon_widget": "BossGuideIconJudgmentRay"
+        },
+        {
+          "heading": "星仪「十六星坠」",
+          "tag": "脚下亮起星纹，就别往回跑",
+          "body": "首领头顶那圈光球会一颗接一颗地砸下来。沿着外圈跑，让星星落在身后。别从队友身边穿过去，他们也会挨砸。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_AstralBarrage.T_BossSkill_AstralBarrage",
+          "heading_widget": "BossGuideTitleAstralBarrage",
+          "body_widget": "BossGuideTextAstralBarrage",
+          "icon_widget": "BossGuideIconAstralBarrage"
         },
         {
           "heading": "霜符·追足冰棘",
-          "body": "Boss 原地蓄力，在所有存活玩家脚下持续生成冰刺预警。默认持续 10 秒，每 0.5 秒一轮。保持移动，离开已经标出的红圈。",
+          "tag": "每个人脚下都会冒冰刺",
+          "body": "一个人跑，红圈就落在身后。两个人跟着跑，后面那位正好踩上前面的冰刺。和队友分开走，各绕各的。",
           "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_FrostPursuit.T_BossSkill_FrostPursuit",
+          "heading_widget": "BossGuideTitleFrostPursuit",
           "body_widget": "BossGuideTextFrostPursuit",
-          "heading_widget": "BossGuideTitleFrostPursuit"
-        },
-        {
-          "heading": "天焰·焚界之柱",
-          "body": "Boss 在蓄力开始时锁定玩家脚下的落点，红圈预警后，一束巨型火焰激光从天而降。光柱持续 10 秒，每 0.5 秒灼烧一次，并伴随持续震动。落点不会追随玩家移动，看到红圈及时离开。",
-          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_SkyfirePillar.T_BossSkill_SkyfirePillar",
-          "body_widget": "BossGuideTextSkyfirePillar",
-          "heading_widget": "BossGuideTitleSkyfirePillar"
+          "icon_widget": "BossGuideIconFrostPursuit"
         },
         {
           "heading": "焰符·三重贯界",
-          "body": "Boss 持续召唤三枚一组的高速火焰弹，从地图一侧平行贯穿到另一侧，前后轮次交替来向。默认持续 10 秒，每 0.5 秒一组，每组发射前有 1.2 秒光带预警。三条弹道间留有空隙，火弹穿过场景摆件，到地图外边界消散。",
+          "tag": "第二轮火弹会从对面飞过来",
+          "body": "三条光带之间有两道空隙，站进其中一道就能躲过这轮。火弹会一直飞到场边，路上的摆件拦不住它。",
           "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_Crossfire.T_BossSkill_Crossfire",
+          "heading_widget": "BossGuideTitleCrossfire",
           "body_widget": "BossGuideTextCrossfire",
-          "heading_widget": "BossGuideTitleCrossfire"
+          "icon_widget": "BossGuideIconCrossfire"
+        },
+        {
+          "heading": "天焰·焚界之柱",
+          "tag": "红圈一亮，落点就定了",
+          "body": "这招不追人，走出红圈就行。光柱落下来后还会烧上 10 秒，绕一圈回到这里时，看看火灭了没有。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_SkyfirePillar.T_BossSkill_SkyfirePillar",
+          "heading_widget": "BossGuideTitleSkyfirePillar",
+          "body_widget": "BossGuideTextSkyfirePillar",
+          "icon_widget": "BossGuideIconSkyfirePillar"
+        },
+        {
+          "heading": "天火·赤星遍野",
+          "tag": "火球砸完，地上还会烧一会儿",
+          "body": "刚躲开一处红圈，旁边又亮起一个。往还没着火的空地走，别回头踩进刚才那片火里。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_ScarletRain.T_BossSkill_ScarletRain",
+          "heading_widget": "BossGuideTitleScarletRain",
+          "body_widget": "BossGuideTextScarletRain",
+          "icon_widget": "BossGuideIconScarletRain"
         },
         {
           "heading": "界符·三重虚狱",
-          "body": "瞬发触发三面虚空墙。先显示 1.5 秒紫色预警，同时把所有存活玩家平滑拉向中心的独立安全落点；随后墙体开始阻挡玩家，直到这位 Boss 死亡。怪物、弹幕和摄像机不受墙体阻挡。",
-          "body_widget": "BossGuideTextVoidPrison",
+          "tag": "紫墙拦得住你，拦不住弹幕",
+          "body": "被拉到场中央后，三面墙会把你围在里面。怪物和子弹照样能穿墙进来。尽量别被逼到尖角里，打倒首领墙才会消失。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_VoidPrison.T_BossSkill_VoidPrison",
           "heading_widget": "BossGuideTitleVoidPrison",
-          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_VoidPrison.T_BossSkill_VoidPrison"
+          "body_widget": "BossGuideTextVoidPrison",
+          "icon_widget": "BossGuideIconVoidPrison"
+        },
+        {
+          "heading": "冲刺留给哪一招？",
+          "tag": "我会留给「天裁」",
+          "body": "「焚界之柱」落下来之前，走出红圈就够了。「天裁」却会一路追着你扫。尤其是跑到墙边的时候，手里还有一次冲刺，掉头就容易多了。",
+          "icon": "/Game/GameAssets/ArtDirection/OwnedItems/Materials/MI_Card_DashCooldown.MI_Card_DashCooldown"
+        },
+        {
+          "heading": "回生·返华",
+          "tag": "青绿色光柱一亮，首领就开始回血",
+          "body": "首领剩下不到三分之一血时，能靠这招在 10 秒内回满。别跑远，趁这会儿接着打。它一场只能用一次。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_LastBloom.T_BossSkill_LastBloom",
+          "heading_widget": "BossGuideTitleLastBloom",
+          "body_widget": "BossGuideTextLastBloom",
+          "icon_widget": "BossGuideIconLastBloom"
+        },
+        {
+          "heading": "金刚·逆伤回生",
+          "tag": "金光亮着，银刃蹭一下也会给它回血",
+          "body": "首领掉到半血以下就可能用这招。赶紧拉开距离，让武器打不着它。金光持续 10 秒，一场最多会亮 3 次。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_DiamondReversal.T_BossSkill_DiamondReversal",
+          "heading_widget": "BossGuideTitleDiamondReversal",
+          "body_widget": "BossGuideTextDiamondReversal",
+          "icon_widget": "BossGuideIconDiamondReversal"
         },
         {
           "heading": "霜命·冰棺还魂",
-          "body": "第一次生命耗尽后，Boss 不会立即死亡，而是进入冰封状态，获得与原最大生命相同的一条冰封血。默认 10 秒后精华落下：提前打空冰封血可彻底击杀，否则 Boss 按冰封阶段剩余生命复苏，不再回满血。冰封期间无法移动和攻击，整场仅触发一次。",
-          "body_widget": "BossGuideTextFrozenRevival",
+          "tag": "冰棺还剩多少血，首领醒来就有多少血",
+          "body": "第一次打空血条，首领会冻在冰里。天上落下来的精华不用追，接着打冰棺。在精华落地前打空这管血，它就醒不过来了。",
+          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_FrozenRevival.T_BossSkill_FrozenRevival",
           "heading_widget": "BossGuideTitleFrozenRevival",
-          "icon": "/Game/GameAssets/ArtDirection/BossSkills/Icons/T_BossSkill_FrozenRevival.T_BossSkill_FrozenRevival"
+          "body_widget": "BossGuideTextFrozenRevival",
+          "icon_widget": "BossGuideIconFrozenRevival"
+        },
+        {
+          "heading": "打赢之后",
+          "tag": "倒地的队友也有一份冰砖",
+          "body": "每位参战的玩家都能拿 3 冰砖。还站着的人能再选 3 次卡，按 Q 就能挑。",
+          "icon": "/Game/GameAssets/ArtDirection/OwnedItems/Materials/MI_Card_ExperienceGain.MI_Card_ExperienceGain"
         }
       ]
     },
     {
-      "nav": "06  联机与设置",
-      "title": "结伴篇 · 一起打完，各自成长",
+      "nav": "联机设置",
+      "title": "联机与设置",
+      "hint": "按 Esc 选「返回主界面」就能离开这局。队员走了，其他人还能接着打。房主一走，房间就关了。",
+      "sections": [
+        "联机"
+      ],
       "cards": [
         {
-          "heading": "叫上伙伴一起出发",
-          "body": "主菜单选择“多人游戏”创建房间，或通过局域网搜索、输入房主 IP 加入。房间默认最多四人。\n所有人都准备后，房主点击开始，全队一起进图。"
+          "heading": "多人游戏",
+          "tag": "房主也得点「准备」",
+          "body": "主菜单选「多人游戏」。一人建房，其余人搜局域网房间，搜不到就填房主的 IP。算上房主最多 4 人。等大家都点了「准备」，房主就能开局了。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 12
         },
         {
-          "heading": "照应队友，按自己的手牌打",
-          "body": "每人用自己的永久解锁、卡池和商店，Boss 冰砖也各自保存。队友濒死时，活着的人继续走位撑过倒计时。\n开局后房间停止接收新玩家，房主离开会结束房间。"
+          "heading": "队友倒下了",
+          "tag": "不用跑回去救人",
+          "body": "撑过 10 秒，队友就能带着半管血回来，刚起来的 1.5 秒不会受伤。要是最后一个人也倒了，这局就结束了。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 13
         },
         {
-          "heading": "出发前调好声音和画面",
-          "body": "设置中可以分别调节背景音乐与音效。按钮、武器和敌人的声音归音效，菜单和战斗配乐归背景音乐。\n也可以按设备调整画质、分辨率、显示模式和帧率。"
+          "heading": "画面和声音",
+          "tag": "战斗中按 Esc，打开「设置」",
+          "body": "这里能调画质、分辨率、帧率上限和显示模式。想听清招式的声音，单独把背景音乐调小就好。选卡或逛店时，第一次按 Esc 会先把面板收起来。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 14
         },
         {
-          "heading": "卡住时，翻一下这几条",
-          "body": "升级没弹出选卡？看状态栏上方的待选次数，按 Q 打开。\n没刷到想要的卡？先查升级树，再看是否拿到了前置武器。\n下一波没来？检查本波是否出齐，还有没有漏掉的敌人或 Boss。\n在等复活？队里至少一人存活，倒计时才会继续。"
+          "heading": "战斗界面",
+          "tag": "帧率、秒伤和技能图标都能单独开关",
+          "body": "帧率显示在右上角。嫌右下角挡视线，关掉「显示右下角技能图标」就行，拿到的武器和升级照样生效。",
+          "icon": "/Game/GameAssets/UI/Tutorial/Textures/T_GuideMarks.T_GuideMarks",
+          "cell": 15
         }
       ]
     }

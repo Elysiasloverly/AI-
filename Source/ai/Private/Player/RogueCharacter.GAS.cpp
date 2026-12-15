@@ -426,6 +426,10 @@ void ARogueCharacter::InitializeGASAttributes()
 	AttributeSet->SetProjectileBurstBonus(0.0f);
 	AttributeSet->SetRocketBlastRadiusBonus(0.0f);
 	AttributeSet->SetHellTowerDamageRampBonus(0.0f);
+	AttributeSet->SetRocketGroundSlowBonus(0.0f);
+	AttributeSet->SetLaserRefractionRetentionBonus(0.0f);
+	AttributeSet->SetHellTowerLifestealBonus(0.0f);
+	AttributeSet->SetMortarSplashCountBonus(0.0f);
 	AttributeSet->SetTalismanCountBonus(0.0f);
 	AttributeSet->SetTalismanPierceBonus(0.0f);
 	AttributeSet->SetTalismanRepeatBonus(0.0f);

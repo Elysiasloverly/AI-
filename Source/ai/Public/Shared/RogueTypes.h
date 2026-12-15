@@ -22,7 +22,7 @@ enum class ERogueUpgradeType : uint8
 	ScytheCount       UMETA(DisplayName = "银刃数量"),
 	RocketCount       UMETA(DisplayName = "冰焰·陨星数量"),
 	LaserCount        UMETA(DisplayName = "星符·流光数量"),
-	HellTowerCount    UMETA(DisplayName = "焰符·灼光数量"),
+	HellTowerCount    UMETA(DisplayName = "月符·凝辉数量"),
 	LaserRefraction   UMETA(DisplayName = "星尘折射"),
 	MortarCount       UMETA(DisplayName = "冰符·霜玉数量"),
 	MortarBlastRadius UMETA(DisplayName = "霜玉扩散"),
@@ -30,7 +30,7 @@ enum class ERogueUpgradeType : uint8
 	ScytheLifesteal   UMETA(DisplayName = "红雾吸血"),
 	ProjectileBurst UMETA(DisplayName = "冰符连诵"),
 	RocketBlastRadius UMETA(DisplayName = "冰焰扩散"),
-	HellTowerDamageRamp UMETA(DisplayName = "焰心递燃"),
+	HellTowerDamageRamp UMETA(DisplayName = "月华汇聚"),
 	TalismanCount UMETA(DisplayName = "灵符·归心数量"),
 	TalismanPierce UMETA(DisplayName = "灵符贯阵"),
 	TalismanRepeat UMETA(DisplayName = "灵符重奏"),
@@ -38,7 +38,12 @@ enum class ERogueUpgradeType : uint8
     FrostBladeSize UMETA(DisplayName="霜刃延展"),
     FrostBladeWave UMETA(DisplayName="霜月出鞘"),
     FrostBladeWaveCount UMETA(DisplayName="霜月重叠"),
-    FrostBladeWaveSize UMETA(DisplayName="霜月盈空")
+    FrostBladeWaveSize UMETA(DisplayName="霜月盈空"),
+	// 在末尾追加升级类型，保持已有存档与表中枚举值的含义。
+	RocketGroundSlow UMETA(DisplayName = "冰焰凝滞"),
+	LaserRefractionRetention UMETA(DisplayName = "星辉续映"),
+	HellTowerLifesteal UMETA(DisplayName = "月华回生"),
+	MortarSplashCount UMETA(DisplayName = "霜玉飞溅")
 };
 
 UENUM(BlueprintType)
@@ -131,6 +136,11 @@ struct FRogueWeaponBonusValues
     UPROPERTY() float FrostBladeWaveCount=0;
     UPROPERTY() float FrostBladeWaveSize=0;
 
+	UPROPERTY() float RocketGroundSlow = 0.0f;
+	UPROPERTY() float LaserRefractionRetention = 0.0f;
+	UPROPERTY() float HellTowerLifesteal = 0.0f;
+	UPROPERTY() float MortarSplashCount = 0.0f;
+
 
 	/** 对武器加成做近似相等比较；用于跳过角色侧快照赋值，不等同于网络系统逐字段脏检测。 */
 	bool Equals(const FRogueWeaponBonusValues& Other) const
@@ -158,7 +168,11 @@ struct FRogueWeaponBonusValues
             && FMath::IsNearlyEqual(FrostBladeSize,Other.FrostBladeSize)
             && FMath::IsNearlyEqual(FrostBladeWave,Other.FrostBladeWave)
             && FMath::IsNearlyEqual(FrostBladeWaveCount,Other.FrostBladeWaveCount)
-            && FMath::IsNearlyEqual(FrostBladeWaveSize,Other.FrostBladeWaveSize);
+            && FMath::IsNearlyEqual(FrostBladeWaveSize,Other.FrostBladeWaveSize)
+			&& FMath::IsNearlyEqual(RocketGroundSlow, Other.RocketGroundSlow)
+			&& FMath::IsNearlyEqual(LaserRefractionRetention, Other.LaserRefractionRetention)
+			&& FMath::IsNearlyEqual(HellTowerLifesteal, Other.HellTowerLifesteal)
+			&& FMath::IsNearlyEqual(MortarSplashCount, Other.MortarSplashCount);
 	}
 };
 
@@ -270,6 +284,9 @@ struct FRogueWeaponCosmeticFire
     /** 同轮仅播一次开火闪光；与音效启用、音量和素材独立。 */
     UPROPERTY(BlueprintReadWrite) bool bPlayFireAccent=false;
     UPROPERTY() FRogueBeamLockCosmetic Lock;
+
+	/** 主霜玉开火时的飞溅颗数，避免飞行期间选卡或快照迟到改变落点表现。 */
+	UPROPERTY() int32 MortarSplashCount = 0;
 };
 
 /** 表现批次中的一条武器索引与开火载荷。

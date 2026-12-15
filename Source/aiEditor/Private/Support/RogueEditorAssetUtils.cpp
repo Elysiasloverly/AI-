@@ -298,7 +298,7 @@ FString URogueEditorAssetUtils::InspectOwnedItemsPreview(APlayerController* Owne
             Root->SetBoolField(TEXT("flight_visible"), Flight->IsVisible());
             if (auto* Slot = Cast<UCanvasPanelSlot>(Flight->Slot))
             {
-                const FVector2D Position = Slot->GetPosition() + Size;
+                const FVector2D Position = Slot->GetPosition() + Size + FVector2D(Flight->GetRenderTransform().Translation);
                 Root->SetNumberField(TEXT("flight_x"), Position.X);
                 Root->SetNumberField(TEXT("flight_y"), Position.Y);
             }

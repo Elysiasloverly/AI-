@@ -39,6 +39,9 @@ protected:
 
 private:
 	UFUNCTION()
+	void HandleSelectButtonPressed();
+
+	UFUNCTION()
 	void HandleSelectButtonClicked();
 
 	void ApplyManagedUpgradeCardView(const FRogueUpgradeCardViewData& InViewData);
@@ -58,5 +61,6 @@ private:
 	TWeakObjectPtr<ARogueHUD> OwningRogueHUD;
 	int32 UpgradeIndex = INDEX_NONE;
 	FGuid SelectionId;
+	FGuid PressedSelectionId;
 	bool bCanSelect = false;
 };

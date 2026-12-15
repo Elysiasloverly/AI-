@@ -66,6 +66,14 @@ static void Run(const TArray<FString>& Args, UWorld* World)
             }
         }
     }
+    if (Args[0] == TEXT("Mortar") && Args.Num() > 1)
+    {
+        const int32 Count = FMath::Clamp(FCString::Atoi(*Args[1]), 0, 24);
+        FRogueUpgradeOption Card;
+        Card.Type = ERogueUpgradeType::MortarSplashCount;
+        Card.Magnitude = 1.f;
+        for (int32 Index = 0; Index < Count; ++Index) Player->ApplyUpgrade(Card);
+    }
     const FVector Side = FRotator(0., -80., 0.).RotateVector(FVector::RightVector);
     const FVector Far = FVector::CrossProduct(Side, FVector::UpVector);
     const bool bClose = Args[0] == TEXT("Scythe") || Args[0] == TEXT("FrostBlade");
@@ -97,6 +105,6 @@ static void Run(const TArray<FString>& Args, UWorld* World)
 }
 }
 static FAutoConsoleCommandWithWorldAndArgs PlayerArtCommand(
-    TEXT("Rogue.Test.PlayerArt"), TEXT("Standalone PIE only. Use a weapon row name or All. Scythe accepts Solo and Reverse. FrostBlade accepts Pair or Fan. Restart PIE after preview."),
+    TEXT("Rogue.Test.PlayerArt"), TEXT("Standalone PIE only. Use a weapon row name or All. Scythe accepts Solo and Reverse. FrostBlade accepts Pair or Fan. Mortar accepts a splash count (0-24). Restart PIE after preview."),
     FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RogueSpellPreview::Run));
 #endif

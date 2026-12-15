@@ -27,6 +27,9 @@ class AI_API URogueCombatPoolSubsystem : public UWorldSubsystem
 	GENERATED_BODY()
 
 public:
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
+
 	/** 预热所有对象池 */
 	void Prewarm(
 		AActor* OwnerActor,
@@ -72,6 +75,9 @@ public:
 	void LogPoolDiagnostics();
 
 private:
+	// 只保留本场尚未由蓝图载入的常用特效，换图时释放。
+	TSharedPtr<struct FStreamableHandle> NiagaraWarmupHandle;
+
 	UPROPERTY()
 	FRogueCombatPools CombatPools;
     UPROPERTY() TArray<TObjectPtr<ARogueCombatAccentEffect>> AccentPool;

@@ -42,14 +42,39 @@ namespace
 			Option.Description = TEXT("冰符·寒弹每轮攻击额外连射 1 次；每次连射都发出完整弹幕。");
 			Option.Magnitude = 1.0f;
 			break;
+		case ERogueUpgradeType::RocketGroundSlow:
+			Option.Title = TEXT("冰焰凝滞");
+			Option.Description = TEXT("地面蓝焰的减速提高 5 个百分点，最多减速 80%。");
+			Option.Magnitude = 0.05f;
+			break;
+		case ERogueUpgradeType::LaserRefraction:
+			Option.Title = TEXT("星尘折射");
+			Option.Description = TEXT("每束流光多折射 1 次，跳向附近的敌人。每次折射默认保留上一段伤害的 50%。");
+			Option.Magnitude = 1.0f;
+			break;
+		case ERogueUpgradeType::LaserRefractionRetention:
+			Option.Title = TEXT("星辉续映");
+			Option.Description = TEXT("流光每次折射保留的伤害提高 5 个百分点，最多保留上一段的 100%。");
+			Option.Magnitude = 0.05f;
+			break;
+		case ERogueUpgradeType::HellTowerLifesteal:
+			Option.Title = TEXT("月华回生");
+			Option.Description = TEXT("凝辉每次命中，按实际伤害的 1% 回复自身生命。每次再选，回复比例提高 1 个百分点。");
+			Option.Magnitude = 0.01f;
+			break;
+		case ERogueUpgradeType::MortarSplashCount:
+			Option.Title = TEXT("霜玉飞溅");
+			Option.Description = TEXT("每枚霜玉落地时多弹出 1 枚小霜玉，向四周均匀散开。小霜玉的伤害和爆炸半径均为大霜玉的一半。");
+			Option.Magnitude = 1.0f;
+			break;
 		case ERogueUpgradeType::RocketBlastRadius:
 			Option.Title = TEXT("冰焰扩散");
 			Option.Description = TEXT("冰焰球爆炸半径 +90 厘米，同时增大球体、焰尾与地面蓝焰的影响范围。");
 			Option.Magnitude = 90.0f;
 			break;
 		case ERogueUpgradeType::HellTowerDamageRamp:
-			Option.Title = TEXT("焰心递燃");
-			Option.Description = TEXT("焰符·灼光每跳伤害递增值 +0.1；持续锁定同一目标时，伤害增长更快。");
+			Option.Title = TEXT("月华汇聚");
+			Option.Description = TEXT("凝辉每跳伤害递增值 +0.1，持续锁定同一目标时伤害增长更快。");
 			Option.Magnitude = 0.1f;
 			break;
 		case ERogueUpgradeType::ScytheSize:

@@ -1,6 +1,6 @@
 # HUD 状态条与敌人血条（WBP）
 
-更新：2026-11-09。当前玩家状态栏尺寸、等级居中、上方升级提示与角色旁冲刺圆弧见 [状态栏维护](Centered-Vitals-Polish.md)。[2026-11-04 战斗 HUD 精修](Battle-HUD-Polish-2026-11-04.md) 保留当时的样式记录。
+玩家状态栏、等级、升级提示与冲刺圆弧的调整入口见 [状态栏维护](Centered-Vitals-Polish.md)。
 
 生命 / 护甲 / 经验条和敌人血条的外观已经从 `ARogueHUD` 的原生 `DrawRect` 拆到 UMG：
 

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Baka！· 游戏素材概览</title>
+<style>
+@font-face{font-family:'BakaSerif';src:url('file:///F:/AI_WorkSpeace/baka/ArtSource/Typography/BakaUISerif-Display.ttf') format('truetype');font-weight:400;}
+@font-face{font-family:'BakaSans';src:url('file:///F:/AI_WorkSpeace/baka/ArtSource/Typography/BakaUISans-Regular.ttf') format('truetype');font-weight:400;}
+@font-face{font-family:'BakaSans';src:url('file:///F:/AI_WorkSpeace/baka/ArtSource/Typography/BakaUISans-Semibold.ttf') format('truetype');font-weight:700;}
+@page{size:A4;margin:0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--paper:#f4eee3;--ink:#1e242e;--verm:#b23a34;--gold:#c8a15a;--grey:#62605c;--rule:#d6cbbb;--night:#23324a;}
+html,body{background:var(--paper);}
+body{font-family:'BakaSans',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;}
+.page{position:relative;width:210mm;height:297mm;background:var(--paper);overflow:hidden;
+  page-break-after:always;break-after:page;padding:16mm 18mm 14mm 18mm;display:flex;flex-direction:column;}
+.page:last-child{page-break-after:auto;}
+.page::before{content:'';position:absolute;left:0;top:0;width:100%;height:3.2mm;background:var(--verm);}
+.kicker{font-size:8pt;letter-spacing:.22em;color:var(--verm);font-weight:700;}
+.kicker span{color:var(--grey);letter-spacing:.06em;font-weight:400;}
+h2{font-family:'BakaSerif',serif;font-size:27pt;line-height:1.18;font-weight:400;margin:2.5mm 0 1mm 0;}
+h3{font-size:12.5pt;font-weight:700;margin-bottom:2mm;}
+.lead{font-size:10.5pt;line-height:1.75;color:var(--grey);}
+p,li{font-size:10.5pt;line-height:1.72;}
+.small{font-size:9pt;line-height:1.65;color:var(--grey);}
+.rule{height:1px;background:var(--rule);margin:5mm 0;}
+.pnum{position:absolute;right:18mm;bottom:8mm;font-size:8pt;color:var(--grey);letter-spacing:.1em;}
+img{display:block;width:100%;}
+.shot{border:1px solid var(--ink);}
+.cap{font-size:8pt;color:var(--grey);margin-top:2mm;letter-spacing:.04em;}
+.cols{display:flex;gap:9mm;}
+.col{flex:1;min-width:0;}
+
+/* 封面 */
+.cover{padding:0;}
+.cover-top{padding:17mm 18mm 8mm;text-align:center;}
+.cover-logo{width:104mm;margin:0 auto;}
+.cover h1{font-family:'BakaSerif',serif;font-weight:400;font-size:34pt;margin-top:8mm;line-height:1.12;}
+.cover .sub{font-size:12pt;color:var(--grey);margin-top:4mm;letter-spacing:.06em;}
+.cover-img{margin-top:8mm;position:relative;}
+.cover-img img{width:210mm;height:150mm;object-fit:cover;}
+.cover-img::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:40mm;
+  background:linear-gradient(to top,rgba(30,36,46,.74),rgba(30,36,46,0));}
+.cover-caption{position:absolute;left:18mm;bottom:12mm;color:#fff;z-index:2;}
+.cover-caption b{font-family:'BakaSerif',serif;font-size:14.5pt;font-weight:400;}
+.cover-caption i{display:block;font-style:normal;font-size:8.5pt;opacity:.82;margin-top:2mm;letter-spacing:.1em;}
+.cover-bar{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12mm;}
+.chips{display:flex;gap:3mm;}
+.chip{border:1px solid var(--rule);border-radius:999px;padding:2.4mm 5.5mm;font-size:8.5pt;color:var(--grey);letter-spacing:.05em;}
+
+/* 数字墙 */
+.numbers{display:flex;flex-wrap:wrap;border-top:1px solid var(--ink);border-left:1px solid var(--ink);margin-top:5mm;}
+.num{width:33.333%;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:5mm 3mm;text-align:center;}
+.num b{display:block;font-family:'BakaSerif',serif;font-size:27pt;font-weight:400;line-height:1;}
+.num span{display:block;font-size:8pt;color:var(--grey);margin-top:2.5mm;letter-spacing:.05em;}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin-top:3mm;}
+th,td{text-align:left;padding:2.3mm 2.5mm;font-size:9pt;border-bottom:1px solid var(--rule);vertical-align:top;}
+th{font-size:7.5pt;letter-spacing:.14em;color:var(--grey);font-weight:400;border-bottom:1px solid var(--ink);}
+td.k{font-weight:700;}
+td.n{text-align:right;white-space:nowrap;color:var(--blue,#2c3e50);}
+table.compact td,table.compact th{padding:1.9mm 2.2mm;font-size:8.5pt;}
+tr.total td{font-weight:700;border-top:1px solid var(--ink);border-bottom:none;}
+table.maps td,table.maps th{white-space:nowrap;}
+table.ui th:first-child{width:22mm;}
+table.ui th:nth-child(2){width:14mm;}
+table.ui td:nth-child(2){text-align:right;}
+
+/* 武器 / 卡片网格 */
+.wgrid{display:flex;flex-wrap:wrap;border-top:1px solid var(--ink);border-left:1px solid var(--ink);margin-top:4mm;}
+.w{width:25%;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:3mm 3.5mm;}
+.w b{display:block;font-size:10pt;margin-bottom:1mm;}
+.w span{font-size:8pt;color:var(--grey);line-height:1.5;display:block;}
+
+/* 提示框 */
+.warn{border-left:3px solid var(--verm);background:#f8f1e6;padding:4mm 5mm;margin-top:5mm;}
+.warn b{color:var(--verm);font-size:9.5pt;letter-spacing:.06em;}
+.warn p{font-size:9pt;line-height:1.7;margin-top:1.5mm;color:#4a4844;}
+
+/* 封底 */
+.back{padding:0;}
+.back-img{position:relative;height:297mm;}
+.back-img img{width:210mm;height:297mm;object-fit:cover;}
+.back-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(20,26,36,.9) 24%,rgba(20,26,36,.15) 60%,rgba(20,26,36,.5) 100%);}
+.back-txt{position:absolute;left:18mm;right:18mm;bottom:24mm;color:#fff;}
+.back-txt h2{color:#fff;font-size:28pt;}
+.back-txt p{color:rgba(255,255,255,.84);margin-top:4mm;font-size:10pt;}
+.back-txt .ln{margin-top:6mm;height:1px;background:rgba(255,255,255,.35);}
+.back-txt .meta{margin-top:5mm;font-size:8.5pt;color:rgba(255,255,255,.72);letter-spacing:.1em;}
+</style>
+</head>
+<body>
+
+<!-- P1 封面 -->
+<section class="page cover">
+  <div class="cover-top">
+    <img class="cover-logo" src="KeyArt/Baka-Logo.png" alt="Baka!">
+    <h1>游戏素材概览</h1>
+    <div class="sub">美术 · 动画 · 音频 · 界面　Asset Overview</div>
+  </div>
+  <div class="cover-img">
+    <img src="Screenshots/06-dusk-spire.png" alt="">
+    <div class="cover-caption">
+      <b>一整套手作的和风视觉。</b>
+      <i>13 张地图 · 18 种敌人 · 28 套界面 · 105 条音效</i>
+    </div>
+  </div>
+  <div class="cover-bar">
+    <div class="chips">
+      <div class="chip">2,310 个资产</div>
+      <div class="chip">1.93 GB</div>
+      <div class="chip">Unreal Engine 5.9</div>
+      <div class="chip">简体中文</div>
+    </div>
+  </div>
+</section>
+
+<!-- P2 总览 -->
+<section class="page">
+  <div class="kicker">01 <span>/ 资产总览</span></div>
+  <h2>两千多个资产，<br>全部在这一个工程里。</h2>
+  <div class="rule"></div>
+  <div class="numbers">
+    <div class="num"><b>2,310</b><span>uasset 资产</span></div>
+    <div class="num"><b>13</b><span>可游玩地图</span></div>
+    <div class="num"><b>1.93</b><span>GB 内容体积</span></div>
+    <div class="num"><b>28</b><span>套界面 WBP</span></div>
+    <div class="num"><b>28</b><span>个 Niagara 特效</span></div>
+    <div class="num"><b>105</b><span>条音频资产</span></div>
+  </div>
+
+  <div class="cols" style="margin-top:7mm">
+    <div class="col" style="flex:1.15">
+      <h3>体积构成</h3>
+      <table class="compact">
+        <tr><th>目录</th><th style="text-align:right">资产</th><th style="text-align:right">体积</th></tr>
+        <tr><td>GameAssets（美术库）</td><td class="n">1,918</td><td class="n">1,411 MB</td></tr>
+        <tr><td>FourMaps（四张导入场景）</td><td class="n">120</td><td class="n">500.6 MB</td></tr>
+        <tr><td>UMG（界面 + 字体）</td><td class="n">35</td><td class="n">37.1 MB</td></tr>
+        <tr><td>Map（关卡）</td><td class="n">13</td><td class="n">18.3 MB</td></tr>
+        <tr><td>BP（蓝图）</td><td class="n">111</td><td class="n">3.6 MB</td></tr>
+        <tr><td>Audio（音效）</td><td class="n">105</td><td class="n">2.4 MB</td></tr>
+        <tr><td>Data / Input / 其他</td><td class="n">25</td><td class="n">0.4 MB</td></tr>
+        <tr class="total"><td>合计</td><td class="n">2,310</td><td class="n">1,973 MB</td></tr>
+      </table>
+      <p class="small" style="margin-top:4mm">体积集中在两处：第三方美术包 <b>Library/（684 MB）</b>，
+        以及四张整场景导入源 <b>FourMaps/（500 MB，单个环境网格最大 109 MB）</b>。</p>
+    </div>
+    <div class="col" style="flex:.85">
+      <h3>目录结构</h3>
+      <table class="compact">
+        <tr><th>路径</th><th>内容</th></tr>
+        <tr><td>Content/Map</td><td>13 张地图</td></tr>
+        <tr><td>Content/BP</td><td>角色 / 敌人 / 弹体 / 特效表现</td></tr>
+        <tr><td>Content/UMG</td><td>28 套 WBP + 6 个字体</td></tr>
+        <tr><td>Content/Audio</td><td>音效 / 音乐 / 混音</td></tr>
+        <tr><td>Content/Data</td><td>数值与配置资产</td></tr>
+        <tr><td>Content/GameAssets</td><td>美术库（模型/材质/特效）</td></tr>
+        <tr><td>ArtSource</td><td>美术源工程 296 件</td></tr>
+        <tr><td>SourceArt</td><td>音频与数值源 110 件</td></tr>
+      </table>
+      <p class="small" style="margin-top:4mm">所有 <code>Content/</code> 资产走 Git LFS，
+        <code>ArtSource/</code> 里是生成这些资产的脚本与源文件（含 58 个 <code>.glb</code>、81 个 <code>.hlsl</code>）。</p>
+    </div>
+  </div>
+  <div class="pnum">01</div>
+</section>
+
+<!-- P3 场景 -->
+<section class="page">
+  <div class="kicker">02 <span>/ 场景与地图</span></div>
+  <h2>十三个关卡，<br>五个主题各有一对昼夜。</h2>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="flex:1.05">
+      <table class="compact maps">
+        <tr><th>主题</th><th>白昼</th><th>夜晚</th></tr>
+        <tr><td class="k">森林神社</td><td>Forest_Day</td><td>Forest_Night</td></tr>
+        <tr><td class="k">雾冰湖</td><td>MistyIceLake_Day</td><td>MistyIceLake_Night</td></tr>
+        <tr><td class="k">月竹林</td><td>MoonBamboo_Day</td><td>MoonBamboo_Night</td></tr>
+        <tr><td class="k">樱之社</td><td>SakuraShrine_Day</td><td>SakuraShrine_Night</td></tr>
+        <tr><td class="k">红魔钟楼</td><td>ScarletClock_Day</td><td>ScarletClock_Night</td></tr>
+        <tr><td class="k">终局</td><td colspan="2">SkyMirror（第 100 波）</td></tr>
+        <tr><td class="k">入口</td><td colspan="2">MainMenu</td></tr>
+      </table>
+      <p class="small" style="margin-top:4mm">地图资产均在 <code>/Game/Map/</code>，前缀省略 <code>Battle_</code>。
+        另有樱之社花见变体 <code>SakuraShrine_Hanami_Day</code>，
+        合计 <b>13 张</b>。<br>
+        每局白天地图池随机抽主题，20 / 40 / 60 / 80 波清场后切昼夜再换图。</p>
+      <div class="warn" style="margin-top:6mm">
+        <b>场景美术做法</b>
+        <p>自制卡通描边后处理 + 和纸质感材质，全部在工程内生成，没有外部渲染管线依赖。
+          四张导入场景来自成品资产包，其余细节（灯光、雾气、落樱、地面贴花）为项目内手工调整。</p>
+      </div>
+    </div>
+    <div class="col" style="flex:.95">
+      <img class="shot" src="Screenshots/03-day-forest.png" alt="">
+      <div class="cap">白昼 · 森林神社</div>
+      <img class="shot" src="Screenshots/04-night-forest.png" alt="" style="margin-top:5mm">
+      <div class="cap">夜晚 · 同一张图的冷色重打光</div>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:6mm">
+    <div class="col">
+      <img class="shot" src="Screenshots/05-ice-lake.png" alt="">
+      <div class="cap">雾冰湖 · 雪原与寺院</div>
+    </div>
+    <div class="col">
+      <img class="shot" src="Screenshots/11-barrier-arena.png" alt="">
+      <div class="cap">结界战场 · 符卡演出专用</div>
+    </div>
+  </div>
+  <div class="pnum">02</div>
+</section>
+
+<!-- P4 敌人 -->
+<section class="page">
+  <div class="kicker">03 <span>/ 角色与敌人</span></div>
+  <h2>十八种妖怪，<br>一种一个打法。</h2>
+  <div class="rule"></div>
+  <p class="small">全部敌人共用同一个运行类 <code>ARogueEnemy</code>，差异由「原型 + 数据表」驱动 ——
+    没有 18 个蓝图子类。下表是类型、定位与出场波次（以 <code>DA_GameBalance</code> 为准）。</p>
+
+  <div class="cols" style="margin-top:5mm">
+    <div class="col">
+      <table class="compact">
+        <tr><th>类型</th><th>定位</th><th style="text-align:right">波次</th></tr>
+        <tr><td class="k">Rifleman 妖精</td><td>基础单发</td><td class="n">1</td></tr>
+        <tr><td class="k">Assault 夜雀</td><td>冲锋 + 散射</td><td class="n">2</td></tr>
+        <tr><td class="k">Juggernaut 鬼</td><td>缓慢重单发</td><td class="n">6</td></tr>
+        <tr><td class="k">Orbiter 人魂</td><td>环绕 + 单发</td><td class="n">3</td></tr>
+        <tr><td class="k">Marksman 鸦天狗</td><td>红圈落弹 + 环形弹幕</td><td class="n">4</td></tr>
+        <tr><td class="k">Skirmisher 妖狐</td><td>Z 字走位 + 散射</td><td class="n">3</td></tr>
+        <tr><td class="k">Cannoneer 山蜘蛛</td><td>远距离重单发</td><td class="n">8</td></tr>
+        <tr><td class="k">Scatterer 唐伞</td><td>三发散射</td><td class="n">5</td></tr>
+        <tr><td class="k">ShockPillar 地藏</td><td>固定环形弹幕</td><td class="n">12</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <table class="compact">
+        <tr><th>类型</th><th>定位</th><th style="text-align:right">波次</th></tr>
+        <tr><td class="k">Sniper 月兔</td><td>高速狙击</td><td class="n">9</td></tr>
+        <tr><td class="k">Shotgunner 毒茸</td><td>五发宽散射</td><td class="n">7</td></tr>
+        <tr><td class="k">Repeater 血蝠</td><td>高频单发</td><td class="n">10</td></tr>
+        <tr><td class="k">Ringcaster 亡灵</td><td>移动环形弹幕</td><td class="n">14</td></tr>
+        <tr><td class="k">SkyMoth 月蝶</td><td>低空 + 双线交错扫射</td><td class="n">5</td></tr>
+        <tr><td class="k">WindReaver 风镰</td><td>低空 + 折返风刃</td><td class="n">9</td></tr>
+        <tr><td class="k">StarLantern 星灯</td><td>低空 + 收拢星阵</td><td class="n">14</td></tr>
+        <tr><td class="k">AuraHealer 青叶灵</td><td>绿圈群体治疗</td><td class="n">10</td></tr>
+        <tr><td class="k">LinkHealer 祈愿妖精</td><td>绿线单体强治疗</td><td class="n">18</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <p class="small" style="margin-top:5mm">13 种地面攻击手 + 3 种低空飞行 + 2 种治疗者。
+    治疗怪互相补血，飞行怪从上方压制，地藏站着放整圈弹幕 —— 每一类都要换一种处理方式。</p>
+
+  <div class="cols" style="margin-top:6mm">
+    <div class="col">
+      <img class="shot" src="Screenshots/07-night-sakura.png" alt="">
+      <div class="cap">夜樱 · 敌群与弹幕</div>
+    </div>
+    <div class="col">
+      <img class="shot" src="Screenshots/13-player-cast.png" alt="">
+      <div class="cap">玩家角色 · 施法瞬间（自制描边与冰霜特效）</div>
+    </div>
+  </div>
+  <div class="pnum">03</div>
+</section>
+
+<!-- P5 武器 -->
+<section class="page">
+  <div class="kicker">04 <span>/ 武器</span></div>
+  <h2>八把武器，<br>八套独立的特效与音效。</h2>
+  <div class="rule"></div>
+  <img class="shot" src="Screenshots/16-spellbook.png" alt="">
+  <div class="cap">游戏内逐种演示（右下为同屏形态）</div>
+
+  <div class="wgrid">
+    <div class="w"><b>冰符 · 寒弹</b><span>Projectile · 多发冰弹</span></div>
+    <div class="w"><b>银刃</b><span>Scythe · 环绕刀阵</span></div>
+    <div class="w"><b>冰焰 · 陨星</b><span>Rocket · 落点爆炸</span></div>
+    <div class="w"><b>星符 · 流光</b><span>Laser · 直线贯通</span></div>
+    <div class="w"><b>月符 · 凝辉</b><span>HellTower · 蓝紫色持续激光</span></div>
+    <div class="w"><b>冰符 · 霜玉</b><span>Mortar · 落点迫击</span></div>
+    <div class="w"><b>灵符 · 归心</b><span>Talisman · 环绕返航</span></div>
+    <div class="w"><b>冰刀 · 霜月</b><span>FrostBlade · 横斩 + 剑波</span></div>
+  </div>
+  <p class="small" style="margin-top:4mm">武器没有蓝图子类，外观由 <code>DT_WeaponConfig</code> 表行 + 弹体/特效 BP 组装；
+    每把武器 3 组音效、1–4 张专属升级卡。</p>
+  <div class="pnum">04</div>
+</section>
+
+<!-- P6 特效与 Boss -->
+<section class="page">
+  <div class="kicker">05 <span>/ 特效与首领</span></div>
+  <h2>二十八个粒子系统，<br>十二套符卡演出。</h2>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="flex:1.05">
+      <h3>Niagara 特效</h3>
+      <table class="compact">
+        <tr><th>分组</th><th style="text-align:right">数量</th><th>代表</th></tr>
+        <tr><td>首领向</td><td class="n">8</td><td>BossAstralCrown / CastSeal</td></tr>
+        <tr><td>战斗通用</td><td class="n">6</td><td>AccentBurst / ExplosionImpact</td></tr>
+        <tr><td>冰霜</td><td class="n">4</td><td>FrostGlacier / IceFlameField</td></tr>
+        <tr><td>位移与复活</td><td class="n">4</td><td>DodgeSlip / PlayerRevival</td></tr>
+        <tr><td>场景与警示</td><td class="n">3</td><td>SkyfallWarning / LaserImpact</td></tr>
+        <tr><td>灵符</td><td class="n">1</td><td>OfudaFlightTrail</td></tr>
+        <tr class="total"><td>合计</td><td class="n">28</td><td>75 个资产（含材质）</td></tr>
+      </table>
+      <p class="small" style="margin-top:4mm">另有 <b>40 个特效表现蓝图</b>：武器施法 13、首领技能 12、
+        命中 6、玩家 5、锁定 1、环境 3。</p>
+
+      <h3 style="margin-top:6mm">首领资产</h3>
+      <table class="compact">
+        <tr><td class="k">技能表现 BP</td><td class="n">12</td></tr>
+        <tr><td class="k">技能数据表</td><td class="n">2</td></tr>
+        <tr><td class="k">技能图标</td><td class="n">14</td></tr>
+        <tr><td class="k">专用材质</td><td class="n">58</td></tr>
+        <tr><td class="k">专用网格</td><td class="n">5</td></tr>
+        <tr><td class="k">Boss Niagara</td><td class="n">8</td></tr>
+        <tr><td class="k">Boss 音效</td><td class="n">14</td></tr>
+      </table>
+    </div>
+    <div class="col" style="flex:.95">
+      <img class="shot" src="Screenshots/09-octagram.png" alt="">
+      <div class="cap">八芒星法阵 · 环形弹幕</div>
+      <img class="shot" src="Screenshots/10-boss-astral.png" alt="" style="margin-top:5mm">
+      <div class="cap">星辉符卡 · 结界内演出</div>
+      <p class="small" style="margin-top:5mm">首领没有独立怪物蓝图：走同一套敌人运行时 +
+        标记 BP + 技能数据表分配，所以每个 Boss 的差异全在数据与特效里。</p>
+    </div>
+  </div>
+  <div class="pnum">05</div>
+</section>
+
+<!-- P7 界面 -->
+<section class="page">
+  <div class="kicker">06 <span>/ 界面</span></div>
+  <h2>二十八套界面，<br>统一的和纸与朱印。</h2>
+  <div class="rule"></div>
+  <table class="compact ui">
+    <tr><th>分组</th><th style="text-align:right">数量</th><th>资产</th></tr>
+    <tr><td class="k">HUD</td><td class="n">8</td><td>PlayerVitals、BattlePresentation、BossHealthBar、EnemyHealthBar、KillFeedback、DamageFlash、OwnedItems、OwnedItem</td></tr>
+    <tr><td class="k">局内菜单</td><td class="n">5</td><td>PauseMenu、DeathScreen、ResurrectionScreen、VictoryScreen、NightTransition</td></tr>
+    <tr><td class="k">主菜单</td><td class="n">2</td><td>MainMenu、Tutorial</td></tr>
+    <tr><td class="k">联机</td><td class="n">5</td><td>MultiplayerMenu、RoomBrowser、RoomEntry、Lobby、LobbyPlayerEntry</td></tr>
+    <tr><td class="k">升级树</td><td class="n">2</td><td>UpgradeTree、UpgradeTreeNode</td></tr>
+    <tr><td class="k">选卡</td><td class="n">2</td><td>UpgradeSelection、UpgradeCard</td></tr>
+    <tr><td class="k">商店</td><td class="n">2</td><td>Shop、ShopOfferCard（+ShopLabel）</td></tr>
+    <tr><td class="k">通用</td><td class="n">2</td><td>SettingsMenu、ShopLabel</td></tr>
+  </table>
+  <p class="small" style="margin-top:4mm">28 套 WBP 全部是<b>手工搭建</b>：字体为 Noto Sans / Serif SC 的定制字重，
+    控件树由编辑器脚本生成后逐版微调，动效（卡片浮起、血条回弹、飘字）写在 UMG 基类里。</p>
+
+  <div class="cols" style="margin-top:6mm">
+    <div class="col">
+      <img class="shot" src="Screenshots/01-main-menu.jpg" alt="">
+      <div class="cap">主菜单</div>
+    </div>
+    <div class="col">
+      <img class="shot" src="Screenshots/02-upgrade-choice.png" alt="">
+      <div class="cap">局内三选一</div>
+    </div>
+    <div class="col">
+      <img class="shot" src="Screenshots/15-pause-settings.jpg" alt="">
+      <div class="cap">设置面板</div>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:5mm">
+    <div class="col">
+      <img class="shot" src="Screenshots/12-boss-wave100-hud.jpg" alt="">
+      <div class="cap">战斗 HUD · 第 100 波（完整信息层）</div>
+    </div>
+    <div class="col">
+      <img class="shot" src="Screenshots/17-victory.jpg" alt="">
+      <div class="cap">胜利结算</div>
+    </div>
+  </div>
+  <div class="pnum">06</div>
+</section>
+
+<!-- P8 音频与字体 -->
+<section class="page">
+  <div class="kicker">07 <span>/ 音频与字体</span></div>
+  <h2>一百零五条音效，<br>三首曲子，两套字体。</h2>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="flex:1.1">
+      <h3>音频</h3>
+      <table class="compact">
+        <tr><th>位置</th><th style="text-align:right">数量</th><th>内容</th></tr>
+        <tr><td>SFX/Soundscape</td><td class="n">74</td><td>首领 14 / 敌人 27 / 反馈 11 / 玩家 21</td></tr>
+        <tr><td>SFX/Weapons</td><td class="n">18</td><td>八把武器 ×3 发（银刃为静音设计）</td></tr>
+        <tr><td>SFX/Feedback</td><td class="n">8</td><td>金币 / 冲刺 / 经验 / 升级 / 复活 / 破盾 / UI</td></tr>
+        <tr><td>Classes + Mixes</td><td class="n">5</td><td>4 个 SoundClass + 1 个 SoundMix</td></tr>
+        <tr class="total"><td>合计</td><td class="n">105</td><td>2.38 MB</td></tr>
+      </table>
+      <p class="small" style="margin-top:4mm">另有 <code>SourceArt/Audio</code> 源工程：<b>103 件</b>（100 个 wav），
+        其中 28 条为程序化生成、75 条为手工编辑。</p>
+
+      <h3 style="margin-top:6mm">字体</h3>
+      <p class="small">Noto Sans SC / Noto Serif SC 定制字重，<b>SIL Open Font License 1.1</b>。
+        随包以 NonUFS 形式分发（<code>ai.Build.cs</code> 已登记两份 OFL 声明）。</p>
+    </div>
+    <div class="col" style="flex:.9">
+      <div class="warn" style="margin-top:0">
+        <b>⚠ 对外使用前必须确认</b>
+        <p><code>Content/GameAssets/Music</code> 下三首曲子中，有<b>两首从文件名看是东方 Project 同人编曲</b>：
+          <code>PHOENIX_Project_-_紅楼</code>、<code>Pizuya_s_Cell_-_砕月</code>。<br><br>
+          展台公放、宣传片配乐都属于公开使用，授权状态目前未确认。
+          建议现场静音或替换为自制 / 免版权曲目。</p>
+      </div>
+      <div class="warn" style="margin-top:5mm;border-left-color:var(--gold)">
+        <b style="color:#8a6a2f">字体分发</b>
+        <p>OFL 允许随软件分发，但<b>不能单独把 .ttf 发给别人</b>。
+          对外只发 PDF / PNG，不打包字体文件。</p>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">07</div>
+</section>
+
+<!-- P9 封底 -->
+<section class="page back">
+  <div class="back-img">
+    <img src="KeyArt/Baka-Key-Art-Day.png" alt="">
+    <div class="back-txt">
+      <h2>素材都在工程里，<br>随时可以再出一版。</h2>
+      <p>全部资产为项目内制作或已归档；第三方资源与字体许可状态见前一页。</p>
+      <div class="ln"></div>
+      <div class="meta">Baka！· 游戏素材概览　｜　Unreal Engine 5.9　｜　2026-12-13</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

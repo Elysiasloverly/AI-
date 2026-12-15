@@ -33,11 +33,16 @@ private:
 	TObjectPtr<UPostProcessComponent> BattlePostProcess;
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> BattleMaterial;
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> BakedSun;
 	TWeakObjectPtr<UDirectionalLightComponent> KeyLight;
 	FTimerHandle LightingTimer;
+	double LastLightingTime = 0.;
 	bool bNightMap = false;
 	int32 StageWaves = 20;
 	float Dusk = -1.f;
+	float NightArc = 0.f;
+	int32 LastNightWave = 0;
 	int32 ActiveLook = INDEX_NONE;
 
 	void DisableActorRendering(AActor* Actor) const;

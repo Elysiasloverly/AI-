@@ -1,4 +1,7 @@
 #include "RogueWidgetBuilder.h"
+#include "RogueMenuPageDesign.h"
+#include "Materials/MaterialInterface.h"
+#include "UI/Widgets/RogueTutorialWidgetBase.h"
 #include "Blueprint/WidgetTree.h"
 #include "WidgetBlueprint.h"
 #include "Components/Border.h"
@@ -94,54 +97,180 @@ bool URogueWidgetBuilder::BuildVictoryScreen(UWidgetBlueprint* BP)
     Finish(BP);return true;
 }
 
-bool URogueWidgetBuilder::BuildTutorialFromJson(UWidgetBlueprint* BP,const FString& Json)
+namespace RogueTutorialDesign
 {
-    using namespace RogueGuideBuilder;
-    if(!BP||!BP->WidgetTree)return false;
-    TSharedPtr<FJsonObject> Data;
-    if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Data)||!Data.IsValid())return false;
-    const TArray<TSharedPtr<FJsonValue>>* Chapters;
-    if(!Data->TryGetArrayField(TEXT("chapters"),Chapters)||Chapters->Num()!=6)return false;
-    auto* Root=Reset(BP);Stretch(Root,Frame(BP,TEXT("Backdrop"),FLinearColor(.03f,.045f,.08f,1)));
-    auto* Panel=Frame(BP,TEXT("GuidePanel"),Paper,FMargin(32));Stretch(Root,Panel,FMargin(48,32));
-    auto* Box=Make<UVerticalBox>(BP,TEXT("GuideContent"));Panel->SetContent(Box);
-    Add(Box,Text(BP,TEXT("TitleText"),Data->GetStringField(TEXT("title")),36,Red),FMargin(0,0,0,8));
-    Add(Box,Text(BP,TEXT("GuideHint"),TEXT("选择左侧章节  ·  鼠标滚轮阅读  ·  先学躲避，再组合自己的符卡"),20,Muted),FMargin(0,0,0,26));
-    auto* Row=Make<UHorizontalBox>(BP,TEXT("GuideColumns"));Add(Box,Row,FMargin(0),true);
-    auto* NavSize=Make<USizeBox>(BP,TEXT("ChapterNavigationSize"));NavSize->SetWidthOverride(260);
-    auto* Nav=Make<UVerticalBox>(BP,TEXT("ChapterNavigation"));NavSize->SetContent(Nav);
-    Row->AddChildToHorizontalBox(NavSize)->SetPadding(FMargin(0,0,28,0));
-    auto* Switcher=Make<UWidgetSwitcher>(BP,TEXT("ChapterSwitcher"));auto* SS=Row->AddChildToHorizontalBox(Switcher);SS->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-    for(int32 I=0;I<6;++I)
-    {
-        const auto Chapter=(*Chapters)[I]->AsObject();const FString Prefix=FString::Printf(TEXT("Chapter%d"),I);
-        Add(Nav,Button(BP,FName(*(Prefix+TEXT("Button"))),Chapter->GetStringField(TEXT("nav"))),FMargin(0,0,0,12));
-        auto* Scroll=Make<UScrollBox>(BP,FName(*(Prefix+TEXT("Scroll"))));Switcher->AddChild(Scroll);
-        auto* Page=Make<UVerticalBox>(BP,FName(*(Prefix+TEXT("Page"))));Scroll->AddChild(Page);
-        Add(Page,Text(BP,FName(*(Prefix+TEXT("Title"))),Chapter->GetStringField(TEXT("title")),30,Blue),FMargin(0,0,0,16));
-        int32 J=0;
-        for(const auto& V:Chapter->GetArrayField(TEXT("cards")))
-        {
-            const auto Card=V->AsObject();const FString Name=Prefix+FString::Printf(TEXT("Card%d"),J++);
-            auto* BG=Frame(BP,FName(*Name),FLinearColor(.88f,.89f,.84f,1),FMargin(24,18));
-            auto* Content=Make<UVerticalBox>(BP,FName(*(Name+TEXT("Content"))));
-            FString IconPath;
-            UTexture2D* Icon=Card->TryGetStringField(TEXT("icon"),IconPath) ? LoadObject<UTexture2D>(nullptr,*IconPath) : nullptr;
-            if (Icon)
-            {
-                auto* IconRow=Make<UHorizontalBox>(BP,FName(*(Name+TEXT("IconRow")))); BG->SetContent(IconRow);
-                auto* IconBox=Make<USizeBox>(BP,FName(*(Name+TEXT("IconSize")))); IconBox->SetWidthOverride(55); IconBox->SetHeightOverride(55);
-                auto* Image=Make<UImage>(BP,FName(*(Name+TEXT("Icon")))); Image->SetBrushFromTexture(Icon); IconBox->SetContent(Image);
-                auto* IconSlot=IconRow->AddChildToHorizontalBox(IconBox); IconSlot->SetPadding(FMargin(0,0,15,0)); IconSlot->SetVerticalAlignment(VAlign_Center);
-                IconRow->AddChildToHorizontalBox(Content)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-            }
-            else BG->SetContent(Content);
-            Add(Content,Text(BP,FName(*(Name+TEXT("Heading"))),Card->GetStringField(TEXT("heading")),24,Red),FMargin(0,0,0,10));
-            Add(Content,Text(BP,FName(*(Name+TEXT("Body"))),Card->GetStringField(TEXT("body")),22),FMargin(0));
-            Add(Page,BG,FMargin(0,0,16,16));
-        }
-    }
-    Add(Nav,Make<USizeBox>(BP,TEXT("NavigationSpace")),FMargin(0),true);
-    Add(Nav,Button(BP,TEXT("CloseButton"),TEXT("返回主菜单")),FMargin(0));
-    Finish(BP);return true;
+	using namespace RogueMenuPageDesign;
+	const FLinearColor Rule = Color(TEXT("AF805E80"));
+	const FLinearColor Teal = Color(TEXT("22606C"));
+
+	UTextBlock* Paragraph(FDesigner& D, UCanvasPanel* Page, const FString& Name, const FString& Body,
+		int32 X, int32 Y, int32 W, int32 H, int32 FontSize = 18)
+	{
+		auto* Label = D.Text(*Name, *Body, FontSize, Ink);
+		Label->SetFont(FSlateFontInfo(D.Body, FontSize, TEXT("Regular")));
+		Label->SetAutoWrapText(true);
+		Label->SetWrapTextAt(W);
+		Label->SetLineHeightPercentage(1.20f);
+		Place(Page, Label, X, Y, W, H);
+		return Label;
+	}
+
+	// Keep the same text and icon names used by the enemy and spell editors.
+	bool Entry(FDesigner& D, UCanvasPanel* Page, const FJsonObject& Card, const FString& Prefix, int32 Index, bool bIntro)
+	{
+		const int32 X = bIntro ? 560 : (Index % 2) * 687 + 12;
+		const int32 Y = bIntro ? 12 + Index * 186 : 8 + (Index / 2) * 281;
+		FString TitleName = Prefix + TEXT("Heading");
+		FString BodyName = Prefix + TEXT("Body");
+		FString IconName = Prefix + TEXT("Icon");
+		Card.TryGetStringField(TEXT("heading_widget"), TitleName);
+		Card.TryGetStringField(TEXT("body_widget"), BodyName);
+		Card.TryGetStringField(TEXT("icon_widget"), IconName);
+		FString IconPath, Tag;
+		Card.TryGetStringField(TEXT("tag"), Tag);
+		const bool bHasArt = Card.TryGetStringField(TEXT("icon"), IconPath) && !IconPath.IsEmpty();
+		if (bHasArt)
+		{
+			UObject* Asset = LoadObject<UObject>(nullptr, *IconPath);
+			if (!Asset)
+			{
+				UE_LOG(LogTemp, Error, TEXT("[Tutorial] Missing icon %s"), *IconPath);
+				return false;
+			}
+			auto* Icon = D.Art(*IconName);
+			const bool bTexture = Asset->IsA<UTexture2D>();
+			const bool bDark = IconPath.Contains(TEXT("FrostMoon")) || IconPath.Contains(TEXT("IceMeteor"));
+			if (auto* Texture = Cast<UTexture2D>(Asset))
+			{
+				Icon->SetBrushFromTexture(Texture);
+				int32 Cell = 0;
+				if (Card.TryGetNumberField(TEXT("cell"), Cell))
+				{
+					// Four columns and four rows of small handbook illustrations share one texture.
+					if (Cell < 0 || Cell >= 16) return false;
+					const FVector2f Corner(Cell % 4 * .25f, Cell / 4 * .25f);
+					auto Brush = Icon->GetBrush();
+					Brush.SetUVRegion(FBox2f(Corner, Corner + FVector2f(.25f, .25f)));
+					Icon->SetBrush(Brush);
+				}
+			}
+			else if (auto* Material = Cast<UMaterialInterface>(Asset)) Icon->SetBrushFromMaterial(Material);
+			else return false;
+			Icon->SetVisibility(ESlateVisibility::HitTestInvisible);
+			if (!bTexture)
+			{
+				auto* Disc = D.Box(*(Prefix + TEXT("Disc")), bDark ? Indigo : Color(TEXT("EBDDC9")), IconPath.Contains(TEXT("IceMeteor")) ? 7.f : 42.f, Color(TEXT("BE925E")), 1.f);
+				Place(Page, Disc, X, Y, 84, 84);
+			}
+			const int32 Inset = bTexture ? 0 : 6;
+			Place(Page, Icon, X + Inset, Y + Inset, 84 - 2 * Inset, 84 - 2 * Inset);
+		}
+		const int32 Left = X + (bHasArt ? 105 : 0);
+		Place(Page, D.Text(*TitleName, *Card.GetStringField(TEXT("heading")), 23, Red), Left, Y + 1, 506, 45);
+		Place(Page, D.Text(*(Prefix + TEXT("Tag")), *Tag, 16, Teal), Left, Y + 49, 545, 36);
+		const FString Body = Card.GetStringField(TEXT("body"));
+		Paragraph(D, Page, BodyName, Body, X, Y + 99, bIntro ? 742 : 617, bIntro ? 80 : 157);
+		return true;
+	}
+
+	void KeyList(FDesigner& D, UCanvasPanel* Page, const TArray<TSharedPtr<FJsonValue>>& Controls)
+	{
+		Place(Page, D.Box(TEXT("KeyPanel"), Color(TEXT("DCCBB877")), 12.f, Rule, 1.f), 0, 4, 505, 546);
+		int32 Index = 0;
+		for (const auto& Control : Controls)
+		{
+			const auto& Item = Control->AsObject();
+			const FString Key = FString::Printf(TEXT("GuideKey%d"), Index);
+			const int32 Y = 31 + Index * 72;
+			Place(Page, D.Box(*(Key + TEXT("Frame")), Indigo, 7.f), 23, Y, 168, 52);
+			Place(Page, D.Text(*(Key + TEXT("Label")), *Item->GetStringField(TEXT("key")), 17, Cream, ETextJustify::Center), 26, Y + 9, 162, 36);
+			Place(Page, D.Text(*(Key + TEXT("Action")), *Item->GetStringField(TEXT("action")), 17, Ink), 212, Y + 9, 285, 40);
+			++Index;
+		}
+	}
+}
+
+bool URogueWidgetBuilder::BuildTutorialFromJson(UWidgetBlueprint* BP, const FString& Json)
+{
+	using namespace RogueMenuPageDesign;
+	if (!BP || !BP->WidgetTree || !BP->ParentClass->IsChildOf(URogueTutorialWidgetBase::StaticClass())) return false;
+	TSharedPtr<FJsonObject> Data;
+	const TArray<TSharedPtr<FJsonValue>>* Chapters = nullptr;
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Data) || !Data.IsValid()
+		|| !Data->TryGetArrayField(TEXT("chapters"), Chapters) || Chapters->Num() != 6) return false;
+	for (const auto& Value : *Chapters)
+	{
+		const auto& Chapter = Value->AsObject();
+		const TArray<TSharedPtr<FJsonValue>>* Cards = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Sections = nullptr;
+		if (!Chapter || !Chapter->TryGetArrayField(TEXT("cards"), Cards) || Cards->IsEmpty()
+			|| !Chapter->TryGetArrayField(TEXT("sections"), Sections) || Sections->Num() > 5
+			|| Sections->Num() != FMath::DivideAndRoundUp(Cards->Num(), 4)) return false;
+		const TArray<TSharedPtr<FJsonValue>>* Controls = nullptr;
+		if (Chapter->TryGetArrayField(TEXT("controls"), Controls) && (Cards->Num() > 3 || Controls->Num() > 7)) return false;
+	}
+
+	FDesigner D(BP);
+	auto* Page = MoonlitPage(D);
+	if (!Page) return false;
+	Place(Page, D.Text(TEXT("TitleText"), *Data->GetStringField(TEXT("title")), 35, Cream, ETextJustify::Left, true), 157, 33, 308, 80);
+	Place(Page, D.Text(TEXT("GuideHint"), TEXT("从第一波到天空之境"), 17, Faded), 471, 53, 740, 44);
+	Place(Page, D.Button(TEXT("CloseButton"), TEXT("CloseButtonLabel"), TEXT("返回主菜单   Esc"), 17), 1640, 41, 214, 58);
+	Place(Page, D.Box(TEXT("HeaderLine"), Color(TEXT("EEC8956C"))), 68, 120, 1784, 1);
+	Place(Page, D.Art(TEXT("GuidePaper"), TEXT("touhou_panel_paper"), 1.f, .16f), 398, 142, 1468, 816);
+	auto* ChaptersView = D.Widget<UWidgetSwitcher>(TEXT("ChapterSwitcher"));
+	Place(Page, ChaptersView, 467, 188, 1330, 732);
+	for (int32 I = 0; I < Chapters->Num(); ++I)
+	{
+		const auto& Chapter = (*Chapters)[I]->AsObject();
+		const FString Prefix = FString::Printf(TEXT("Chapter%d"), I);
+		const FString Label = FString::Printf(TEXT("%02d     %s"), I + 1, *Chapter->GetStringField(TEXT("nav")));
+		auto* Button = D.Button(*(Prefix + TEXT("Button")), *(Prefix + TEXT("ButtonLabel")), *Label, 20, I == 0 ? Red : Indigo);
+		Place(Page, Button, 70, 161 + 80 * I, 292, 64);
+		auto* Sheet = D.Widget<UCanvasPanel>(*(Prefix + TEXT("Sheet")));
+		ChaptersView->AddChild(Sheet);
+		auto* Title = D.Text(*(Prefix + TEXT("Title")), *Chapter->GetStringField(TEXT("title")), 30, Red, ETextJustify::Left, true);
+		Title->SetLineHeightPercentage(1.f);
+		Place(Sheet, Title, 10, 1, 610, 61);
+		Place(Sheet, D.Text(*(Prefix + TEXT("Hint")), *Chapter->GetStringField(TEXT("hint")), 17, RogueTutorialDesign::Teal), 12, 76, 1300, 41);
+		Place(Sheet, D.Box(*(Prefix + TEXT("Rule")), RogueTutorialDesign::Rule), 10, 122, 1306, 1);
+		const auto& Sections = Chapter->GetArrayField(TEXT("sections"));
+		const auto& Cards = Chapter->GetArrayField(TEXT("cards"));
+		const TArray<TSharedPtr<FJsonValue>>* Keys = nullptr;
+		const bool bIntro = Chapter->TryGetArrayField(TEXT("controls"), Keys);
+		auto* Pages = D.Widget<UWidgetSwitcher>(*(Prefix + TEXT("Pages")));
+		Place(Sheet, Pages, 0, 148, 1330, 579);
+		for (int32 Section = 0; Section < Sections.Num(); ++Section)
+		{
+			const FString Name = Prefix + FString::Printf(TEXT("Section%d"), Section);
+			if (Sections.Num() > 1)
+			{
+				auto* Tab = D.Button(*Name, *(Name + TEXT("Label")), *Sections[Section]->AsString(), 16, Red);
+				const int32 Width = Sections.Num() == 2 ? 196 : 142;
+				Place(Sheet, Tab, 1325 - (Sections.Num() - Section) * (Width + 10), 6, Width, 50);
+			}
+			auto* Grid = D.Widget<UCanvasPanel>(*(Name + TEXT("Grid")));
+			Pages->AddChild(Grid);
+			if (bIntro)
+			{
+				RogueTutorialDesign::KeyList(D, Grid, *Keys);
+			}
+			else
+			{
+				Place(Grid, D.Box(*(Name + TEXT("VLine")), RogueTutorialDesign::Rule), 662, 9, 1, 522);
+				Place(Grid, D.Box(*(Name + TEXT("HLine")), RogueTutorialDesign::Rule), 12, 269, 1300, 1);
+			}
+			for (int32 J = 0; J < 4 && Section * 4 + J < Cards.Num(); ++J)
+			{
+				const int32 Id = Section * 4 + J;
+				if (!RogueTutorialDesign::Entry(D, Grid, *Cards[Id]->AsObject(),
+					Prefix + FString::Printf(TEXT("Card%d"), Id), J, bIntro)) return false;
+			}
+		}
+	}
+	Place(Page, D.Text(TEXT("GuideShortcuts"), TEXT("1 – 6  选章      ↑ ↓  切换章节      ← →  或滚轮翻页"), 16, Faded), 72, 986, 1050, 43);
+	Place(Page, D.Button(TEXT("PreviousPageButton"), TEXT("PreviousPageLabel"), TEXT("Q   上一页"), 17), 1384, 975, 165, 54);
+	Place(Page, D.Text(TEXT("PageNumberText"), TEXT("01 / 11"), 18, Gold, ETextJustify::Center), 1555, 985, 127, 42);
+	Place(Page, D.Button(TEXT("NextPageButton"), TEXT("NextPageLabel"), TEXT("下一页   E"), 17), 1688, 975, 165, 54);
+	return D.Finish();
 }

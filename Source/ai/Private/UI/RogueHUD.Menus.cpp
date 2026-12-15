@@ -12,7 +12,11 @@
 #include "UI/Widgets/RogueEnemyHealthBarWidgetBase.h"
 #include "Camera/CameraShakeBase.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/GameInstance.h"
+#include "Engine/LocalPlayer.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Framework/Application/SlateUser.h"
 #include "Player/RogueCharacter.h"
 #include "Framework/RogueGameState.h"
 #include "Player/RoguePlayerState.h"
@@ -76,7 +80,11 @@ void ARogueHUD::RequestSelectUpgradeFromWidget(int32 UpgradeIndex, const FGuid &
 		{
             const FGuid ReceiptId = SelectionId.IsValid() ? SelectionId : PresentedUpgradeSelectionId;
             const auto& Options = RoguePlayerState->GetPendingUpgrades();
-            if (OwnedItemsWidget && UpgradeSelectionWidget && Options.IsValidIndex(UpgradeIndex))
+            // 等待服务器确认时仍可能收到数字键。先判重，避免改写飞卡起点和延迟显示的数量。
+            if (!RoguePlayerState->IsAwaitingUpgradeChoice() || !Options.IsValidIndex(UpgradeIndex) ||
+                !ReceiptId.IsValid() || ReceiptId != Options[UpgradeIndex].SelectionId ||
+                RoguePlayerState->IsUpgradeSubmissionPending(ReceiptId)) return;
+            if (OwnedItemsWidget && UpgradeSelectionWidget)
                 OwnedItemsWidget->RememberCardOrigin(ReceiptId, Options[UpgradeIndex].Type,
                     UpgradeSelectionWidget->GetUpgradeCard(UpgradeIndex));
             RoguePlayerState->SubmitUpgradeSelection(UpgradeIndex, ReceiptId);
@@ -142,6 +150,11 @@ void ARogueHUD::InitializeMenuWidgets()
         ResolveWidgetClass(PauseMenuWidgetClassPath, PauseMenuWidgetClass);
 		UpgradeSelectionWidget =
 			CreateRogueMenuWidget(PlayerController, UpgradeSelectionWidgetClass, this, 63);
+		if (UpgradeSelectionWidget)
+		{
+			// 与 OpenNextUpgradeSelectionForPlayer 的三选一匹配。只创建控件，不生成候选。
+			UpgradeSelectionWidget->PrepareUpgradeCards(3);
+		}
 		ShopWidget = CreateRogueMenuWidget(PlayerController, ShopWidgetClass, this, 64);
 		PauseMenuWidget = CreateRogueMenuWidget(PlayerController, PauseMenuWidgetClass, this, 65);
 		SettingsMenuWidget = CreateRogueMenuWidget(PlayerController, SettingsMenuWidgetClass, this, 66);
@@ -187,6 +200,16 @@ void ARogueHUD::InitializeMenuWidgets()
 	}
 }
 
+bool ARogueHUD::HasMenuInteractionInput(const APlayerController& PlayerController)
+{
+	const ULocalPlayer* LocalPlayer = PlayerController.GetLocalPlayer();
+	UGameViewportClient* Viewport = LocalPlayer ? LocalPlayer->ViewportClient.Get() : nullptr;
+	return PlayerController.bShowMouseCursor && PlayerController.bEnableClickEvents &&
+		PlayerController.bEnableMouseOverEvents && Viewport && !Viewport->IgnoreInput() &&
+		Viewport->GetMouseCaptureMode() == EMouseCaptureMode::CaptureDuringMouseDown &&
+		Viewport->GetMouseLockMode() == EMouseLockMode::DoNotLock && !Viewport->HideCursorDuringCapture();
+}
+
 // 输入模式由当前实际打开的界面合成，避免一个面板关闭后覆盖另一个面板的鼠标需求。
 void ARogueHUD::UpdateInteractionInputMode(const ARogueCharacter *PlayerCharacter)
 {
@@ -218,6 +241,7 @@ void ARogueHUD::UpdateInteractionInputMode(const ARogueCharacter *PlayerCharacte
 	{
 		return;
 	}
+	const bool bReturningFromMenu = LastAppliedUIInputState == 1 && NewState == 0;
 	LastAppliedUIInputState = NewState;
 
 	PlayerController->bShowMouseCursor = bWantUIInput;
@@ -240,6 +264,11 @@ void ARogueHUD::UpdateInteractionInputMode(const ARogueCharacter *PlayerCharacte
 	}
 	else if (bWantUIInput)
 	{
+		// 单机/房主可能已由角色同步切换。只在本机视口设置也匹配时省去第二次释放捕获。
+		if (bAppliedStateMatches && HasMenuInteractionInput(*PlayerController))
+		{
+			return;
+		}
 		// GameAndUI：既能点卡片，也不至于把角色完全冻住（开商店时游戏本来就不暂停）。
 		FInputModeGameAndUI InputMode;
 		InputMode.SetHideCursorDuringCapture(false);
@@ -249,6 +278,19 @@ void ARogueHUD::UpdateInteractionInputMode(const ARogueCharacter *PlayerCharacte
 	else
 	{
 		PlayerController->SetInputMode(FInputModeGameOnly());
+		// 选卡按钮不抢键盘焦点。保留 GameOnly 的鼠标捕获、锁定和输入路由，
+		// 仅取消同一个 Slate 用户已聚焦目标的重复请求，避免再次遍历窗口找视口。
+		ULocalPlayer* LocalPlayer = PlayerController->GetLocalPlayer();
+		if (bReturningFromMenu && LocalPlayer && FSlateApplication::IsInitialized())
+		{
+			FReply& Reply = LocalPlayer->GetSlateOperations();
+			const auto User = LocalPlayer->GetSlateUser();
+			if (User && Reply.ShouldSetUserFocus() && !Reply.AffectsAllUsers() &&
+				Reply.GetUserFocusRecepient().IsValid() && User->GetFocusedWidget() == Reply.GetUserFocusRecepient())
+			{
+				Reply.CancelFocusRequest();
+			}
+		}
 	}
 }
 
@@ -360,24 +402,35 @@ void ARogueHUD::UpdateUpgradeSelectionWidget()
 						  !RogueHUDPrivate::IsRunOver(RogueGameState, PlayerCharacter) &&
 						  LocalPlayerState != nullptr && LocalPlayerState->IsAwaitingUpgradeChoice();
 
-	FString Signature=FString::Printf(TEXT("Upgrade|%d|%d"),bVisible,LocalPlayerState?LocalPlayerState->GetPendingUpgradeCount():0);
-	for (const FRogueUpgradeOption &Option : Options)
+	if (!bVisible)
 	{
-		Signature += FString::Printf(TEXT("|%d:%s:%s:%s:%d"), static_cast<int32>(Option.Type), *Option.Title,
-									 *Option.Description, *Option.SelectionId.ToString(),
-									 LocalPlayerState &&
-										 LocalPlayerState->IsUpgradeSubmissionPending(Option.SelectionId));
+		if (PresentedUpgradeCount != INDEX_NONE)
+		{
+			PresentedUpgradeSelectionId.Invalidate();
+			PresentedUpgradeCount = INDEX_NONE;
+			UpgradeSelectionWidget->UpdateUpgradeSelectionView({});
+		}
+		return;
 	}
 
-	if (!RogueHUDPrivate::UpdateSignature(LastUpgradeWidgetSignature, Signature))
+	// 服务端每次发牌/恢复候选都会生成新的组 ID。隐藏和静止时不再逐帧拼接三张卡的全文。
+	const FGuid SelectionId = Options.IsEmpty() ? FGuid() : Options[0].SelectionId;
+	const int32 PendingCount = LocalPlayerState->GetPendingUpgradeCount();
+	const bool bSubmitting = LocalPlayerState->IsUpgradeSubmissionPending(SelectionId);
+	if (PresentedUpgradeCount == PendingCount && PresentedUpgradeSelectionId == SelectionId &&
+		PresentedUpgradeCardCount == Options.Num() && bPresentedUpgradeSubmitting == bSubmitting)
 	{
 		return;
 	}
 
-	PresentedUpgradeSelectionId = bVisible && Options.Num() ? Options[0].SelectionId : FGuid();
+	PresentedUpgradeSelectionId = SelectionId;
+	PresentedUpgradeCount = PendingCount;
+	PresentedUpgradeCardCount = Options.Num();
+	bPresentedUpgradeSubmitting = bSubmitting;
 	FRogueUpgradeSelectionViewData ViewData;
 	ViewData.bVisible = bVisible;
-	ViewData.TitleText = FText::FromString(FString::Printf(TEXT("请选择升级 · 剩余 %d 次"),LocalPlayerState?LocalPlayerState->GetPendingUpgradeCount():0));
+	ViewData.TitleText = FText::FromString(FString::Printf(TEXT("请选择升级 · 剩余 %d 次"), PendingCount));
+	ViewData.Cards.Reserve(Options.Num());
 	for (const FRogueUpgradeOption &Option : Options)
 	{
 		FRogueUpgradeCardViewData &Card = ViewData.Cards.AddDefaulted_GetRef();

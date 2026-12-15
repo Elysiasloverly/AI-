@@ -6,9 +6,11 @@
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/RogueEnemy.h"
 #include "Engine/TextureRenderTarget2D.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Player/RogueCharacter.h"
 
@@ -98,34 +100,84 @@ void ARogueSkyMirror::BeginPlay()
     Image->InitCustomFormat(768,432,PF_FloatRGBA,true);
     Reflection->TextureTarget = Image;
     Surface->SetTextureParameterValue(TEXT("Portraits"),Image);
+    // Static components survive ShowOnlyActors.Reset() without taking any of
+    // the five ripple slots. Never include the sky or the lake in its own pass.
+    for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+    {
+        if (It->ActorHasTag(TEXT("SkyMirror.Torii")))
+            Reflection->ShowOnlyComponent(It->GetStaticMeshComponent());
+    }
+}
+
+void ARogueSkyMirror::RestoreOpeningArm()
+{
+    if (auto* Arm = OpeningArm.Get()) Arm->SocketOffset = OriginalOffset;
+    OpeningArm.Reset();
+    bOpening = false;
+}
+
+void ARogueSkyMirror::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    RestoreOpeningArm();
+    Super::EndPlay(EndPlayReason);
 }
 
 void ARogueSkyMirror::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     APlayerController* PC = GetWorld()->GetFirstPlayerController();
-    if (!PC || !PC->IsLocalController() || !PC->PlayerCameraManager || !Surface) return;
-    if (bOpening && Cast<ARogueCharacter>(PC->GetPawn()))
+    if (!PC || !PC->IsLocalController() || !PC->PlayerCameraManager || !Surface)
     {
-        const bool bLookInput = OpeningAge > 0.f && !PC->GetControlRotation().Equals(OpeningRotation, .05f);
-        if (bLookInput || PC->GetPawn()->GetVelocity().SizeSquared2D() > 1.)
+        if (OpeningArm.IsValid()) RestoreOpeningArm();
+        return;
+    }
+    int32 Width=0, Height=0;
+    PC->GetViewportSize(Width,Height);
+    ARogueCharacter* Player = Cast<ARogueCharacter>(PC->GetPawn());
+    if (bOpening && OpeningAge > 0.f && (!Player || !OpeningArm.IsValid() || OpeningArm->GetOwner() != Player))
+        RestoreOpeningArm();
+    if (bOpening && Player)
+    {
+        if (OpeningAge == 0.f)
         {
-            bOpening = false;
+            OpeningArm = Player->FindComponentByClass<USpringArmComponent>();
+            if (OpeningArm.IsValid())
+            {
+                OriginalOffset = OpeningArm->SocketOffset;
+                OriginalArmLength = OpeningArm->TargetArmLength;
+            }
+        }
+        const bool bLookInput = OpeningAge > 0.f && !PC->GetControlRotation().Equals(OpeningRotation, .05f);
+        if (bLookInput || Player->GetVelocity().SizeSquared2D() > 1. || !OpeningArm.IsValid()
+            || !FMath::IsNearlyEqual(OpeningArm->TargetArmLength, OriginalArmLength))
+        {
+            RestoreOpeningArm();
+            if (OpeningAge > 0.f && FRotator::NormalizeAxis(PC->GetControlRotation().Pitch) > -10.f)
+                PC->SetControlRotation(FRotator(-11.5f, PC->GetControlRotation().Yaw, 0.));
         }
         else
         {
             OpeningAge += DeltaSeconds;
-            const float Elevation = FMath::SmoothStep(.58f, 2.15f, OpeningAge);
-            OpeningRotation = FRotator(FMath::Lerp(-11.5f,-42.f,Elevation), 0., 0.);
+            // Frame the tilted lintel above the water even on wide displays.
+            // Only the camera moves, never the pawn or its movement target.
+            const float HalfAngle = FMath::DegreesToRadians(.5f * PC->PlayerCameraManager->GetFOVAngle());
+            const float Vertical = FMath::RadiansToDegrees(FMath::Atan(FMath::Tan(HalfAngle) * Height / FMath::Max(1, Width)));
+            const float VistaPitch = FMath::Clamp(33.f - Vertical, 4.6f, 15.f);
+            const float WaterOffset = 410.f + OriginalArmLength * FMath::Sin(FMath::DegreesToRadians(VistaPitch));
+            const float Travel = FMath::SmoothStep(.38f, 1.88f, OpeningAge);
+            const float Lift = FMath::SmoothStep(1.18f, 2.15f, OpeningAge);
+            const float Vista = 1.f - Travel;
+            OpeningRotation = FRotator(FMath::Lerp(VistaPitch, -11.5f, Travel) - 30.5f*Lift, 0., 0.);
+            // SocketOffset is applied after spring-arm lag, so a cancelled
+            // intro cannot drag the combat camera across the lake.
+            OpeningArm->SocketOffset = OriginalOffset + OpeningRotation.UnrotateVector(FVector(-22500.*Vista, 0., WaterOffset*Vista));
             PC->SetControlRotation(OpeningRotation);
-            bOpening = OpeningAge < 2.15f;
+            if (OpeningAge >= 2.15f) RestoreOpeningArm();
         }
     }
     FVector Eye;
     FRotator Look;
     PC->GetPlayerViewPoint(Eye,Look);
-    int32 Width=0, Height=0;
-    PC->GetViewportSize(Width,Height);
     if (Width<=0 || Height<=0 || Eye.Z<=GetActorLocation().Z) return;
     auto* Image = Reflection->TextureTarget.Get();
     const int32 Rows = FMath::Clamp(FMath::RoundToInt(768.f*Height/Width),240,1024);
@@ -163,7 +215,7 @@ void ARogueSkyMirror::Tick(float DeltaSeconds)
     if (Boss.IsValid() && !Boss->IsAvailableInPool() && !Boss->IsDead()) Include(Boss.Get(),1.7f);
     while (Slot<UE_ARRAY_COUNT(Rings))
         Surface->SetVectorParameterValue(Rings[Slot++], FLinearColor::Black);
-    const bool bDraw = !Reflection->ShowOnlyActors.IsEmpty();
+    const bool bDraw = !Reflection->ShowOnlyActors.IsEmpty() || !Reflection->ShowOnlyComponents.IsEmpty();
     Surface->SetScalarParameterValue(TEXT("CaptureOn"),bDraw?1.f:0.f);
     if (bDraw) Reflection->CaptureScene();
 }

@@ -134,7 +134,7 @@ None,  # Preserve seed positions. The orbiting Silver Blade has no sound.
 ('Rocket','冰焰 · 陨星','SFX_Hakkero_Fireball',.55,-18.2),
 ('Mortar','冰符 · 霜玉','SFX_YinYang_IceMortar',.45,-18.5),
 ('Laser','星符 · 流光','SFX_MasterSpark_Laser',.46,-19.6),
-('HellTower','焰符 · 灼光','SFX_Onbashira_FlameBeam',.39,-21.2)]
+('HellTower','月符 · 凝辉','SFX_Onbashira_FlameBeam',.39,-21.2)]
 for i,entry in enumerate(players):
     if not entry:continue
     key,label,stem,dur,lv=entry
@@ -172,10 +172,13 @@ for i,entry in enumerate(players):
                 s.gl(.005+j*.002,1.183*f,.985*f,.098,.176/(1.+j*.23),.004,.22,.35,.004)
             s.sheen(.023,.076,3150,.123)
         if i==7:
-            s.drum(0,130,.65,.058);s.air(.005,110,1320,.094,.64,.012,flutter=21)
-            s.gl(.008,197,143,.087,.32,.007,.62,1.22,.063);s.gust(0,.27,150,2180,.24,.35,36)
-            s.rush(.009,840,301,.078,.38)
-            for m in range(11):s.air(s.u(.007,.18),1350,4800,.006,s.u(.06,.145))
+            # A soft rising fifth and an answering overtone for the repeating lunar lock.
+            s.gl(0,196,330,.084,.35,.006,.41,.27)
+            s.gl(.004,878,660,.080,.16,.006,.36,.18)
+            s.gl(.008,443,661.8,.075,.17,.004,.46)
+            s.ring(.012,988,.055,.066,'silk',.004)
+            s.air(.002,480,2100,.046,.066,.005)
+            s.sheen(.026,.061,2110,.048)
         save(s,key,label,v,stem,'Player',lv)
 enemies=[
 ('Danmaku','通用弹幕',.225,498,1270,330),

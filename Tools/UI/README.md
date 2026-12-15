@@ -5,7 +5,7 @@
 验证全部界面（不保存 WBP）：
 
 ```powershell
-& "C:/Program Files/Epic Games/UE_5.5/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "F:/AI_WorkSpeace/baka/Baka.uproject" -run=pythonscript -script="F:/AI_WorkSpeace/baka/Tools/UI/manage_ui.py" -unattended -nullrhi -nosound
+& "C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "F:/AI_WorkSpeace/baka/Baka.uproject" -run=pythonscript -script="F:/AI_WorkSpeace/baka/Tools/UI/manage_ui.py" -unattended -nullrhi -nosound
 ```
 
 输出 `Saved/QA/UI/last-report.json`。它在内存中编译检查，不运行历史主题生成器，不保存地图。
@@ -14,7 +14,6 @@
 仅支持脚本 BUILDERS 列表中的资产；必须给出准确现存包路径。执行前自动备份并校验包，编译成功才保存。
 这个操作恢复原生占位布局，会替换选中 WBP 的人工样式。备份在 `Saved/QA/UIBackups/`。
 升级树使用 `Tools/create_upgrade_tree.py` 的显式重建参数；它默认保留已有控件。
-
 
 ## 当前玩家状态栏（2026-11-09）
 

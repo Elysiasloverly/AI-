@@ -56,6 +56,10 @@ void URogueAttributeSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME_CONDITION(URogueAttributeSet, ProjectileBurstBonus, COND_None);
 	DOREPLIFETIME_CONDITION(URogueAttributeSet, RocketBlastRadiusBonus, COND_None);
 	DOREPLIFETIME_CONDITION(URogueAttributeSet, HellTowerDamageRampBonus, COND_None);
+	DOREPLIFETIME_CONDITION(URogueAttributeSet, RocketGroundSlowBonus, COND_None);
+	DOREPLIFETIME_CONDITION(URogueAttributeSet, LaserRefractionRetentionBonus, COND_None);
+	DOREPLIFETIME_CONDITION(URogueAttributeSet, HellTowerLifestealBonus, COND_None);
+	DOREPLIFETIME_CONDITION(URogueAttributeSet, MortarSplashCountBonus, COND_None);
 	DOREPLIFETIME_CONDITION(URogueAttributeSet, TalismanCountBonus, COND_None);
 	DOREPLIFETIME_CONDITION(URogueAttributeSet, TalismanPierceBonus, COND_None);
 	DOREPLIFETIME_CONDITION(URogueAttributeSet, TalismanRepeatBonus, COND_None);
@@ -97,6 +101,10 @@ float URogueAttributeSet::GetWeaponBonusCapFor(const FGameplayAttribute& Attribu
 	if (Attribute == GetProjectileBurstBonusAttribute()) { return WeaponBonusCaps.ProjectileBurst; }
 	if (Attribute == GetRocketBlastRadiusBonusAttribute()) { return WeaponBonusCaps.RocketBlastRadius; }
 	if (Attribute == GetHellTowerDamageRampBonusAttribute()) { return WeaponBonusCaps.HellTowerDamageRamp; }
+	if (Attribute == GetRocketGroundSlowBonusAttribute()) { return WeaponBonusCaps.RocketGroundSlow; }
+	if (Attribute == GetLaserRefractionRetentionBonusAttribute()) { return WeaponBonusCaps.LaserRefractionRetention; }
+	if (Attribute == GetHellTowerLifestealBonusAttribute()) { return WeaponBonusCaps.HellTowerLifesteal; }
+	if (Attribute == GetMortarSplashCountBonusAttribute()) { return WeaponBonusCaps.MortarSplashCount; }
 	if (Attribute == GetTalismanCountBonusAttribute()) { return WeaponBonusCaps.TalismanCount; }
 	if (Attribute == GetTalismanPierceBonusAttribute()) { return WeaponBonusCaps.TalismanPierce; }
 	if (Attribute == GetTalismanRepeatBonusAttribute()) { return WeaponBonusCaps.TalismanRepeat; }
@@ -142,6 +150,10 @@ void URogueAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute,
             || Attribute==GetFrostBladeWaveSizeBonusAttribute()
 		|| Attribute == GetRocketBlastRadiusBonusAttribute()
 		|| Attribute == GetHellTowerDamageRampBonusAttribute()
+		|| Attribute == GetRocketGroundSlowBonusAttribute()
+		|| Attribute == GetLaserRefractionRetentionBonusAttribute()
+		|| Attribute == GetHellTowerLifestealBonusAttribute()
+		|| Attribute == GetMortarSplashCountBonusAttribute()
 		|| Attribute == GetScytheLifestealBonusAttribute())
 	{
 		NewValue = FMath::Max(0.0f, NewValue);
@@ -161,6 +173,7 @@ void URogueAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute,
 			|| Attribute == GetLaserCountBonusAttribute()
 			|| Attribute == GetHellTowerCountBonusAttribute()
 			|| Attribute == GetMortarCountBonusAttribute()
+			|| Attribute == GetMortarSplashCountBonusAttribute()
 			|| Attribute == GetProjectileBurstBonusAttribute()
 			|| Attribute == GetTalismanCountBonusAttribute()
 			|| Attribute == GetTalismanPierceBonusAttribute()
@@ -175,7 +188,7 @@ void URogueAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute,
 
     if(Attribute==GetFrostBladeCountBonusAttribute()||Attribute==GetFrostBladeWaveBonusAttribute())NewValue=FMath::Min(NewValue,1.f);
 		// 吸血比例最多 100%，防止高等级叠加后回复量超过实际伤害。
-		if (Attribute == GetScytheLifestealBonusAttribute())
+		if (Attribute == GetScytheLifestealBonusAttribute() || Attribute == GetHellTowerLifestealBonusAttribute())
 		{
 			NewValue = FMath::Min(NewValue, 1.0f);
 		}

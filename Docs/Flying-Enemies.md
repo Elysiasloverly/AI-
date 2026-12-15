@@ -69,7 +69,7 @@ Development Editor 编译通过。15 项定向回归涵盖：新蓝图/表行/�
 
 ## 2026-10-29 数值调整
 
-普通形态与Boss形态已按现有曲线、单弹伤害、完整攻击预算及寒弹TTK近似重调。当前值、前后对照和验证范围见 [飞行怪物数值调整](Flying-Enemy-Balance-2026-10-29.md)。
+普通形态与 Boss 的攻击配置见 [敌人原型表](Enemy-Archetype-Table.md)，Boss 生命见 [成长规则](Boss-Health-Growth-2026-11-10.md)。
 
 ## 弹体主体大小
 
@@ -79,4 +79,4 @@ Development Editor 编译通过。15 项定向回归涵盖：新蓝图/表行/�
 
 ## 2026-10-30弹体存活时间
 
-三种飞行攻击的未命中弹体统一使用BP中30秒寿命；不再按扫射、折返或星阵预警时长提前过期。折返与预警相位、命中和来源失效回收照常执行。详见 [弹体寿命说明](Healer-Movement-And-Projectile-Lifetime.md)。
+三种飞行攻击的未命中弹体统一使用BP中30秒寿命；不再按扫射、折返或星阵预警时长提前过期。折返与预警相位、命中和来源失效回收照常执行。详见 [弹体寿命说明](Enemy-Projectile-Blueprints.md)。

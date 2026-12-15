@@ -28,16 +28,30 @@ public:
 		float InExplosionRadius,
 		float InLaunchSpeed,
         const FRogueProjectileCombatSettings& Combat = FRogueProjectileCombatSettings(18.f),
-        const FRogueMortarFlightSettings& Flight = FRogueMortarFlightSettings());
+        const FRogueMortarFlightSettings& Flight = FRogueMortarFlightSettings(),
+		int32 InSplashCount = 0);
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void FinishImpact(const FVector& Location, float BaseDamage, float Radius) override;
 
 private:
     UPROPERTY(EditDefaultsOnly, Category="Visual", meta=(DisplayName="霜玉落点"))
     FRogueNiagaraStroke LandingStroke;
 
 	void UpdateLandingIndicator(float DeltaSeconds);
+	void UpdateSplash(float DeltaSeconds);
+
+	/** 同一主弹只保留一组落点和一个时钟，小霜玉不需要额外的 Actor、碰撞或网络广播。 */
+	UPROPERTY(Transient)
+	TArray<FRogueNiagaraStroke> SplashStrokes;
+	TArray<FVector> SplashLandings;
+	FVector SplashOrigin = FVector::ZeroVector;
+	FVector SplashForward = FVector::ForwardVector;
+	int32 SplashCount = 0;
+	float SplashAge = 0.f;
+	float SplashRadius = 0.f;
+	float SplashDamage = 0.f;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> LandingIndicatorMesh;

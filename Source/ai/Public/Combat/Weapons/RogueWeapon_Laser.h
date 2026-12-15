@@ -31,6 +31,9 @@ public:
 	/** 折射范围 = Config.RefractionRange + 范围加成×0.45 */
 	float GetEffectiveRefractionRange() const;
 
+	/** 每次折射相对上一段保留的伤害比例，按折射次数连乘。 */
+	float GetEffectiveRefractionDamageScale() const;
+
 	/** 折射次数含 GAS 加成，下限 0，上限由 MaxRefractionCount 配置 */
 	int32 GetRefractionCount() const { return GetEffectiveRefractionCount(); }
 

@@ -5,7 +5,11 @@
 #include "Framework/RogueGameMode.h"
 #include "GameFramework/WorldSettings.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture.h"
 #include "Components/BoxComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Engine/Level.h"
+#include "Materials/MaterialInterface.h"
 #include "Components/SplineComponent.h"
 #include "Engine/World.h"
 #include "Misc/AutomationTest.h"
@@ -14,6 +18,51 @@
 namespace RogueMapTests
 {
 constexpr auto Flags=EAutomationTestFlags::EditorContext|EAutomationTestFlags::ProductFilter;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueBakedSunMapTest,"Rogue.World.BattleLight.StaticShadows",RogueMapTests::Flags)
+bool FRogueBakedSunMapTest::RunTest(const FString&)
+{
+    const auto* Balance = URogueGameBalanceAsset::GetDefaultGameBalance();
+    if (!TestNotNull(TEXT("Balance asset"), Balance)) return false;
+    for (const auto* Pool : {&Balance->BattleStage.DayMaps, &Balance->BattleStage.NightMaps})
+    {
+        for (const auto& Map : *Pool)
+        {
+            const UWorld* World = Map.LoadSynchronous();
+            if (!TestNotNull(*Map.ToString(), World) || !World->PersistentLevel) return false;
+            const FString MapName = Map.ToSoftObjectPath().GetAssetName();
+            const FString Expected = TEXT("MI_Static_") + MapName.RightChop(7); // Battle_...
+            int32 Keys = 0;
+            for (const AActor* Actor : World->PersistentLevel->Actors)
+            {
+                if (!Actor) continue;
+                for (const ULightComponentBase* Light : TInlineComponentArray<ULightComponentBase*>(Actor))
+                {
+                    TestFalse(*(MapName + TEXT(" uses baked shadows")), bool(Light->CastShadows));
+                    if (const auto* Sun = Cast<UDirectionalLightComponent>(Light))
+                    {
+                        ++Keys;
+                        TestTrue(*MapName, Sun->ComponentHasTag(TEXT("Baka.BakedSun")));
+                        if (!TestNotNull(*MapName, Sun->LightFunctionMaterial.Get())) return false;
+                        TestEqual(*MapName, Sun->LightFunctionMaterial->GetName(), Expected);
+                        if (Pool == &Balance->BattleStage.NightMaps)
+                        {
+                            const FString Theme = MapName.RightChop(7).LeftChop(6);
+                            for (const TCHAR* Phase : {TEXT("Moonrise"), TEXT("Moonset")})
+                            {
+                                UTexture* Depth = nullptr;
+                                Sun->LightFunctionMaterial->GetTextureParameterValue(FMaterialParameterInfo(FName(Phase)), Depth);
+                                if (!TestNotNull(*(MapName + Phase), Depth)) return false;
+                                TestEqual(*MapName, Depth->GetName(), TEXT("T_SunDepth_") + Theme + TEXT("_") + Phase);
+                            }
+                        }
+                    }
+                }
+            }
+            TestEqual(*MapName, Keys, 1);
+        }
+    }
+    return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueMapPoolsTest,"Rogue.World.MapCollection.ValidSeparateRandomPools",RogueMapTests::Flags)
 bool FRogueMapPoolsTest::RunTest(const FString&)

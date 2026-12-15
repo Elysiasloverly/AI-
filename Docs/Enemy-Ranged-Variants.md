@@ -1,6 +1,6 @@
 # 远程敌人命名与攻击方式
 
-当前18种敌人中，16种攻击者使用远程攻击，月蝶、风镰、星灯采用低空飞行；另有两种不攻击玩家的治疗者。2026-10 已统一重命名，旧的 `Hunter` / `Charger` / `Tank` / `Shooter` / `Artillery` / `Spitter` / `Burst` / `Ringer` 不再作为类型名或资产名使用。
+攻击方式由敌人原型和运行时规则决定。这里列出远程攻击变体。普通敌人的接触攻击和 Boss 追加技能分别见 [整局配置](Game-Balance-Configuration.md) 和 [Boss 符卡](Boss-Spellcards.md)。
 
 ## 命名表
 
@@ -77,4 +77,4 @@ UnrealEditor-Cmd.exe F:\AI_WorkSpeace\baka\Baka.uproject ^
   -unattended -nopause -nullrhi -nosplash
 ```
 
-`Rogue.Gameplay.EnemyVariants` 覆盖16种攻击类型；`Rogue.Gameplay.EnemyRoles` 另覆盖2种治疗类型、Boss提示与法阵伤害，核对类型、数据表行、敌人 BP、弹体类，以及蓝图默认 EnemyType 与当前类型的一致性。旧枚举兼容与地图入口见 [清理说明](Map-Entrypoints-And-Legacy-Cleanup.md)。
+`Rogue.Gameplay.EnemyVariants` 和 `Rogue.Gameplay.EnemyRoles` 分别覆盖攻击变体、治疗者、Boss 提示与法阵伤害。检查 [原型表](Enemy-Archetype-Table.md) 和 [敌人蓝图](Enemy-Blueprint-Folders.md) 中的类型映射。

@@ -87,6 +87,7 @@ FRogueUpgradeTreeLayout RogueUpgradeTreeLayout::Build(const TArray<FRogueUpgrade
 	Result.ColumnWidth = CellWidth;
 	Result.MaximumNodeWidth = MaximumWidth;
 	Result.Padding = Padding;
+	Result.RowSpacing = Spacing.Y;
 	TFunction<void(FName, double)> Place = [&Place, &Result, &SubtreeWidths, &PrimaryChildren, &Depth, &RowPositions, Padding, CellWidth, MaximumWidth](FName Id, double BeginColumn)
 	{
 		const FVector2D Size = Result.Sizes.FindChecked(Id);
@@ -111,6 +112,20 @@ FRogueUpgradeTreeLayout RogueUpgradeTreeLayout::Build(const TArray<FRogueUpgrade
 		RootColumn += Width;
 	}
 	Result.ColumnCount = FMath::RoundToInt(RootColumn);
+	// Column spans alone cannot distinguish a single parent from additional cross-branch prerequisites.
+	if (Nodes.Num() == 9 && ById.Num() == 9 && Roots.Num() == 8 && Result.InvalidPrerequisites.IsEmpty())
+	{
+		for (const FRogueUpgradeTreeNode& Node : Nodes)
+		{
+			if (Node.Kind == ERogueMetaNodeKind::BaseStat && Node.Stat == ERogueMetaStat::ArmorCapacity
+				&& Node.Prerequisites.Num() == 1 && ById.FindChecked(Node.Prerequisites[0])->Kind == ERogueMetaNodeKind::ArmorUnlock)
+			{
+				Result.ArmorUnlockId = Node.Prerequisites[0];
+				Result.ArmorCapacityId = Node.NodeId;
+				break;
+			}
+		}
+	}
 	return Result;
 }
 
@@ -124,6 +139,7 @@ FRogueUpgradeTreePage RogueUpgradeTreeLayout::Paginate(const FRogueUpgradeTreeLa
 	Page.ColumnWidth = FullLayout.ColumnWidth;
 	Page.MaximumNodeWidth = FullLayout.MaximumNodeWidth;
 	Page.Padding = FullLayout.Padding;
+	Page.RowSpacing = FullLayout.RowSpacing;
 	Page.InvalidPrerequisites = FullLayout.InvalidPrerequisites;
 	const int32 First = Result.PageIndex * Columns;
 	const int32 End = FMath::Min(First + Columns, FullLayout.ColumnCount);
@@ -149,5 +165,49 @@ FRogueUpgradeTreePage RogueUpgradeTreeLayout::Paginate(const FRogueUpgradeTreeLa
 		Page.ContentSize.X = FMath::Max(Page.ContentSize.X,
 			Page.Padding.X * 2 + (Columns - 1) * Page.ColumnWidth + Page.MaximumNodeWidth);
 	}
+	return Result;
+}
+
+FRogueUpgradeTreePage RogueUpgradeTreeLayout::ArrangeAttributes(const FRogueUpgradeTreeLayout& FullLayout, int32 PageIndex)
+{
+	if (FullLayout.ArmorUnlockId.IsNone() || FullLayout.ArmorCapacityId.IsNone()
+		|| FullLayout.ColumnCount != 8 || FullLayout.ColumnSpans.Num() != 9)
+	{
+		return Paginate(FullLayout, PageIndex);
+	}
+
+	TArray<FName> Order;
+	FullLayout.ColumnSpans.GenerateKeyArray(Order);
+	Order.Remove(FullLayout.ArmorUnlockId);
+	Order.Remove(FullLayout.ArmorCapacityId);
+	Order.Sort([&FullLayout](FName A, FName B)
+	{
+		return FullLayout.ColumnSpans.FindChecked(A).X < FullLayout.ColumnSpans.FindChecked(B).X;
+	});
+	constexpr int32 Columns = 3;
+	Order.Insert(FullLayout.ArmorUnlockId, 0);
+	Order.Insert(FullLayout.ArmorCapacityId, Columns);
+
+	FRogueUpgradeTreePage Result;
+	FRogueUpgradeTreeLayout& Page = Result.Layout;
+	Page = FullLayout;
+	Page.ColumnCount = Columns;
+	Page.ContentSize.X = 2 * Page.Padding.X + (Columns - 1) * Page.ColumnWidth + Page.MaximumNodeWidth;
+	double Y = Page.Padding.Y;
+	for (int32 RowStart = 0; RowStart < Order.Num(); RowStart += Columns)
+	{
+		double RowHeight = 0;
+		for (int32 Column = 0; Column < Columns; ++Column)
+		{
+			const FName Id = Order[RowStart + Column];
+			const FVector2D Size = Page.Sizes.FindChecked(Id);
+			const double X = Page.Padding.X + Column * Page.ColumnWidth + (Page.MaximumNodeWidth - Size.X) * 0.5;
+			Page.Positions.FindChecked(Id) = FVector2D(X, Y);
+			Page.ColumnSpans.FindChecked(Id) = FIntPoint(Column, Column + 1);
+			RowHeight = FMath::Max(RowHeight, Size.Y);
+		}
+		Y += RowHeight + Page.RowSpacing;
+	}
+	Page.ContentSize.Y = Y - Page.RowSpacing + Page.Padding.Y;
 	return Result;
 }

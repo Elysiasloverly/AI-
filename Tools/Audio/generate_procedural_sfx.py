@@ -96,14 +96,11 @@ def make(role,variant=0):
         x+=.32*n(140,2050)*attack(t,.010)*decay(t,.051)
         x=delay(delay(x,.012,.10),.026,.04)
     elif role=='HellTower':
-        # Quiet, warm, compact flame texture so .25-second repetition remains readable.
-        flame=attack(t,.004)*decay(t,.040)
-        turbulence=.78+.11*np.sin(2*np.pi*31*t)+.06*np.sin(2*np.pi*79*t+.4)
-        x=1.30*n(125,2350)*flame*turbulence
-        x+=.13*osc(t,glide(t,182*p,95,.029))*flame
-        pulses=np.zeros_like(t)
-        for point in [.008,.021,.044,.071]:pulses+=np.exp(-((t-point)/rng.uniform(.0015,.0027))**2)
-        x+=.23*n(1450,5100)*pulses*decay(t,.047)
+        env=attack(t,.005)*decay(t,.045)
+        x=.35*osc(t,glide(t,196*p,330*p,.035))*env
+        x+=.16*osc(t,glide(t,878*p,660*p,.029))*env
+        x+=.17*osc(t,glide(t,443*p,662*p,.037))*env
+        x+=.055*n(480,2100)*attack(t,.004)*decay(t,.023)
     elif role=='Rocket':
         # Flame ignition and outward push, deliberately less tonal than the laser.
         x=.66*n(160,2800)*attack(t,.0018)*decay(t,.016)
@@ -201,7 +198,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args();out=args.output;out.mkdir(parents=True,exist_ok=True)
     roles=[('Projectile','Ofuda_IceSpike','御札：冰锥发射'),('Laser','MasterSpark_Laser','极限火花：能量激光'),
-           ('HellTower','Onbashira_FlameBeam','御柱：火焰激光'),('Rocket','Hakkero_Fireball','八卦炉：火球发射'),
+           ('HellTower','Onbashira_FlameBeam','月符·凝辉：锁定激光'),('Rocket','Hakkero_Fireball','八卦炉：火球发射'),
            ('Mortar','YinYang_IceMortar','阴阳玉：冰球迫击炮')]
     assets=[]
     for role,name,label in roles:

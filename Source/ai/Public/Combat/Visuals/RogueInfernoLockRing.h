@@ -44,7 +44,7 @@ class AI_API ARogueInfernoLockRing : public AActor
 			  meta = (DisplayName = "透明度", ClampMin = "0", ClampMax = "1"))
 	float Opacity = .8f;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "锁定圈", meta = (DisplayName = "颜色"))
-	FLinearColor Tint = FLinearColor(1, .77f, .36f);
+	FLinearColor Tint = FLinearColor(.30f, .19f, 1.f);
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "锁定圈",
 			  meta = (DisplayName = "未收到刷新时保留时间", ClampMin = ".1", Units = "s"))
 	float RefreshGrace = .65f;

@@ -1,4 +1,4 @@
-"""Author only /Game/Map/Final/Battle_SkyMirror and its two materials. Run build() in UE."""
+"""Author only /Game/Map/Final/Battle_SkyMirror and its lake, sky and gates. Run build() in UE."""
 import unreal as u
 from pathlib import Path
 root=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
@@ -11,6 +11,21 @@ editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 lib=u.EditorAssetLibrary
 edit=u.MaterialEditingLibrary
 
+def cloud_field():
+    # The opening looks across the entire lake from frame one. Keep the
+    # high-detail cloud data ready without pinning the other maps' texture.
+    path=dest+'/T_MirrorCloudFields'
+    created=not lib.does_asset_exist(path)
+    if created:
+        field=lib.duplicate_asset('/Game/GameAssets/HanamiStudy/T_HanamiCloudFields',path)
+    else:
+        field=lib.load_asset(path)
+    assert isinstance(field,u.Texture2D)
+    if created or not field.get_editor_property('never_stream'):
+        field.set_editor_property('never_stream',True)
+        assert lib.save_loaded_asset(field,only_if_is_dirty=False)
+    return field
+
 def paint(water):
     name='M_MirrorLake' if water else 'M_EveningClouds'
     path=dest+'/'+name
@@ -21,7 +36,7 @@ def paint(water):
     else:
         mat=u.AssetToolsHelpers.get_asset_tools().create_asset(name,dest,u.Material,u.MaterialFactoryNew())
     mat.set_editor_properties(dict(two_sided=not water,shading_model=u.MaterialShadingModel.MSM_UNLIT,is_sky=not water))
-    field=lib.load_asset('/Game/GameAssets/HanamiStudy/T_HanamiCloudFields')
+    field=cloud_field()
     sampler=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR
     sources={}
     def add(pin,cls,**props):
@@ -122,3 +137,5 @@ def build():
     paint(False)
     paint(True)
     create()
+    import runpy
+    runpy.run_path(str(src/'torii.py'))['build']()

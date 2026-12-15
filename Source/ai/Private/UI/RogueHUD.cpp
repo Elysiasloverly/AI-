@@ -45,6 +45,7 @@ void ARogueHUD::BeginPlay()
 	Super::BeginPlay();
 
 	RefreshPauseSettings();
+	LoadHudPreferences();
 	SyncFrameRateOverlay();
 	RefreshAudioVolumes();
 

@@ -10,6 +10,8 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Combat/Weapons/RogueWeapon_Projectile.h"
 #include "Combat/Weapons/RogueWeapon_Rocket.h"
+#include "Combat/Weapons/RogueWeapon_Laser.h"
+#include "Combat/Weapons/RogueWeapon_Mortar.h"
 #include "Combat/Weapons/RogueWeapon_HellTower.h"
 #include "Combat/Targeting/RogueEnemyTrackerSubsystem.h"
 #include "Enemies/RogueEnemy.h"
@@ -57,6 +59,8 @@ namespace RogueExclusiveCardsTests
 				FRogueWeaponTableRow Row;Row.Count=1;Row.ProjectileClass=ARogueProjectile::StaticClass();Row.ProjectileSpeed=0;Row.Range=2000;Row.ProjectileBurstInterval=.1f;
 				Row.WeaponClass=ARogueWeapon_Projectile::StaticClass();Table->AddRow(TEXT("Projectile"),Row);
 				Row.WeaponClass=ARogueWeapon_Rocket::StaticClass();Table->AddRow(TEXT("Rocket"),Row);
+				Row.WeaponClass=ARogueWeapon_Mortar::StaticClass();Table->AddRow(TEXT("Mortar"),Row);
+				Row.WeaponClass=ARogueWeapon_Laser::StaticClass();Table->AddRow(TEXT("Laser"),Row);
 				Row.WeaponClass=ARogueWeapon_HellTower::StaticClass();Table->AddRow(TEXT("HellTower"),Row);
 				FindFProperty<FObjectProperty>(ARogueCharacter::StaticClass(),TEXT("WeaponDataTable"))->SetObjectPropertyValue_InContainer(Player,Table);
 				Player->AutoPossessPlayer=EAutoReceiveInput::Disabled;Player->FinishSpawning(Transform);
@@ -84,6 +88,18 @@ namespace RogueExclusiveCardsTests
 			World->GetSubsystem<URogueEnemyTrackerSubsystem>()->RegisterEnemy(E);return E;
 		}
 		void Step(float Seconds){for(float T=0;T<Seconds;T+=.01f)TestWorld.TickTestWorld(.01f);}
+		void SpawnImpactFloor(float Extent = 2000.f)
+		{
+			auto* Floor = World->SpawnActor<AActor>();
+			auto* Box = NewObject<UBoxComponent>(Floor);
+			Floor->SetRootComponent(Box);
+			Box->SetBoxExtent(FVector(Extent, Extent, 20));
+			Box->SetCollisionObjectType(ECC_WorldStatic);
+			Box->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+			Box->SetCollisionResponseToAllChannels(ECR_Block);
+			Box->RegisterComponent();
+			Floor->SetActorLocation(FVector(700, 0, 162));
+		}
 		int32 Bullets() const {int32 N=0;for(TActorIterator<ARogueProjectile> It(World);It;++It)if(!It->IsAvailableInPool())++N;return N;}
 		void ClearBullets(){for(TActorIterator<ARogueProjectile> It(World);It;++It)It->DeactivateToPool();}
 	};
@@ -162,8 +178,7 @@ bool FRogueIceFlameImpactTest::RunTest(const FString& Parameters)
     Config.RocketClass=LoadClass<ARogueRocketProjectile>(nullptr,TEXT("/Game/BP/Projectiles/BP_RogueRocketProjectile.BP_RogueRocketProjectile_C"));
     Config.Count=1;Config.Damage=100;Config.RocketSpeed=1900;Config.bEnableSpeedRandomization=false;Config.bEnableTrajectoryDeviation=false;Config.IceFlame.Lifetime=1.2f;Config.IceFlame.DamageInterval=.2f;
     auto* E=F.Enemy(FVector(700,0,200));const float Base=E->GetMoveSpeed();
-    auto* Floor=F.World->SpawnActor<AActor>();auto* Box=NewObject<UBoxComponent>(Floor);Floor->SetRootComponent(Box);Box->SetBoxExtent(FVector(2000,2000,20));
-    Box->SetCollisionObjectType(ECC_WorldStatic);Box->SetCollisionEnabled(ECollisionEnabled::QueryOnly);Box->SetCollisionResponseToAllChannels(ECR_Block);Box->RegisterComponent();Floor->SetActorLocation(FVector(700,0,162));
+    F.SpawnImpactFloor();
     Weapon->FireAtTargets({E});F.Step(.85f);
     ARogueIceFlameField* Field=nullptr;for(TActorIterator<ARogueIceFlameField> It(F.World);It;++It)if(!It->IsAvailableInPool())Field=*It;
     if(!TestNotNull(TEXT("Actual meteor impact leaves its configured Blueprint field"),Field))return false;
@@ -241,9 +256,7 @@ bool FRogueIceMeteorAreaTest::RunTest(const FString& Parameters)
     auto* Weapon=F.Players[0]->FindWeapon<ARogueWeapon_Rocket>();auto& Config=Weapon->GetConfig();
     Config.Count=1;Config.Damage=100;Config.RocketSpeed=1900;Config.bEnableSpeedRandomization=false;Config.bEnableTrajectoryDeviation=false;
     auto* Target=F.Enemy(FVector(700,0,200));auto* Edge=F.Enemy(FVector(1030,0,200));auto* Outside=F.Enemy(FVector(1200,0,200));
-    auto* Floor=F.World->SpawnActor<AActor>();auto* Box=NewObject<UBoxComponent>(Floor);
-    Floor->SetRootComponent(Box);Box->SetBoxExtent(FVector(1800,1800,20));Box->SetCollisionObjectType(ECC_WorldStatic);
-    Box->SetCollisionEnabled(ECollisionEnabled::QueryOnly);Box->SetCollisionResponseToAllChannels(ECR_Block);Box->RegisterComponent();Floor->SetActorLocation(FVector(700,0,162));
+    F.SpawnImpactFloor(1800.f);
     Weapon->FireAtTargets({Target});F.Step(2);
     TestTrue(TEXT("Descending meteor hits the floor and damages the center enemy through GAS"),Target->GetRogueAttributeSet()->GetHealth()<1000);
     TestEqual(TEXT("Enemy outside the original radius is unharmed"),Edge->GetRogueAttributeSet()->GetHealth(),1000.f);
@@ -273,6 +286,108 @@ bool FRogueBlastAndRampTest::RunTest(const FString& Parameters)
 	auto* E=F.Enemy(FVector(700,0,200));const float Before=E->GetRogueAttributeSet()->GetHealth();
 	Tower->WeaponTick(.1f);Tower->WeaponTick(.1f);
 	TestTrue(TEXT("Actual first two GAS ticks use base, then base plus upgraded ramp"),FMath::IsNearlyEqual(Before-E->GetRogueAttributeSet()->GetHealth(),(Base*2+Ramp+.2f)*Tower->GetEffectiveCount(),.01f));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueBlueFlameCardTest,"Rogue.Gameplay.ExclusiveCards.Elemental.GroundSlowOnImpact",RogueExclusiveCardsTests::Flags)
+bool FRogueBlueFlameCardTest::RunTest(const FString& Parameters)
+{
+	using namespace RogueExclusiveCardsTests;
+	FFixture F;
+	if (!F.Initialize(2)) return false;
+	auto* Rocket = F.Players[0]->FindWeapon<ARogueWeapon_Rocket>();
+	auto& Config = Rocket->GetConfig();
+	Config.RocketClass = LoadClass<ARogueRocketProjectile>(nullptr, TEXT("/Game/BP/Projectiles/BP_RogueRocketProjectile.BP_RogueRocketProjectile_C"));
+	Config.Count = 1;
+	Config.RocketSpeed = 1900.f;
+	auto* Target = F.Enemy(FVector(700, 0, 200));
+	const float BaseSpeed = Target->GetMoveSpeed();
+	F.SpawnImpactFloor();
+
+	F.Upgrade(ERogueUpgradeType::RocketGroundSlow, .05f);
+	F.Upgrade(ERogueUpgradeType::RocketGroundSlow, .05f);
+	TestTrue(TEXT("Two cards raise 25% to 35%"), FMath::IsNearlyEqual(Rocket->GetEffectiveGroundSlow(), .35f));
+	TestEqual(TEXT("Table defaults remain unchanged"), Config.IceFlame.SlowFraction, .25f);
+	TestEqual(TEXT("Another player's flames retain their base slow"), F.Players[1]->FindWeapon<ARogueWeapon_Rocket>()->GetEffectiveGroundSlow(), .25f);
+	Rocket->FireAtTargets({Target});
+	F.Step(1.f);
+	TestTrue(TEXT("Server-created flame uses the upgraded slow"), FMath::IsNearlyEqual(Target->GetMoveSpeed(), BaseSpeed * .65f, .01f));
+	Config.IceFlame.SlowFraction = .75f;
+	TestEqual(TEXT("Card upgrades cannot freeze the target"), Rocket->GetEffectiveGroundSlow(), ARogueWeapon_Rocket::MaxGroundSlow);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueRefractionCardTest,"Rogue.Gameplay.ExclusiveCards.Elemental.CompoundingRefractionDamage",RogueExclusiveCardsTests::Flags)
+bool FRogueRefractionCardTest::RunTest(const FString& Parameters)
+{
+	using namespace RogueExclusiveCardsTests;
+	FFixture F;
+	if (!F.Initialize()) return false;
+	auto* Laser = F.Players[0]->FindWeapon<ARogueWeapon_Laser>();
+	if (!TestNotNull(TEXT("Laser weapon initialized"), Laser)) return false;
+	auto& Config = Laser->GetConfig();
+	Config.Count = 1;
+	Config.Damage = 100.f;
+	Config.RefractionCount = 3;
+	Config.RefractionRange = 270.f;
+	Config.RefractionRangeBonusScale = 0.f;
+	Config.RefractionDamageScale = .5f;
+	auto* Primary = F.Enemy(FVector(300, 0, 200));
+	auto* BounceA = F.Enemy(FVector(500, 0, 200));
+	auto* BounceB = F.Enemy(FVector(700, 0, 200));
+	auto* BounceC = F.Enemy(FVector(900, 0, 200));
+	const float Damage = Laser->GetEffectiveDamage();
+	auto Verify = [&](float First, float Second, float Third)
+	{
+		const float Before[] = {Primary->GetCurrentHealth(), BounceA->GetCurrentHealth(), BounceB->GetCurrentHealth(), BounceC->GetCurrentHealth()};
+		Laser->FireAtTargets({Primary});
+		TestTrue(TEXT("Main beam damage stays unchanged"), FMath::IsNearlyEqual(Before[0] - Primary->GetCurrentHealth(), Damage, .01f));
+		TestTrue(TEXT("First bounce scales once"), FMath::IsNearlyEqual(Before[1] - BounceA->GetCurrentHealth(), Damage * First, .01f));
+		TestTrue(TEXT("Second bounce scales twice"), FMath::IsNearlyEqual(Before[2] - BounceB->GetCurrentHealth(), Damage * Second, .01f));
+		TestTrue(TEXT("Third bounce scales three times"), FMath::IsNearlyEqual(Before[3] - BounceC->GetCurrentHealth(), Damage * Third, .01f));
+	};
+	Verify(.5f, .25f, .125f);
+	F.Upgrade(ERogueUpgradeType::LaserRefractionRetention, .05f);
+	Verify(.55f, .3025f, .166375f);
+	F.Upgrade(ERogueUpgradeType::LaserRefractionRetention, .05f);
+	Verify(.6f, .36f, .216f);
+	Config.RefractionDamageScale = .95f;
+	TestEqual(TEXT("Bounces cannot exceed full damage"), Laser->GetEffectiveRefractionDamageScale(), 1.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueMoonLeechCardTest,"Rogue.Gameplay.ExclusiveCards.Elemental.MoonLifestealOnActualDamage",RogueExclusiveCardsTests::Flags)
+bool FRogueMoonLeechCardTest::RunTest(const FString& Parameters)
+{
+	using namespace RogueExclusiveCardsTests;
+	FFixture F;
+	if (!F.Initialize(2)) return false;
+	auto* Owner = F.Players[0]->GetRogueAttributeSet();
+	auto* Ally = F.Players[1]->GetRogueAttributeSet();
+	auto* Tower = F.Players[0]->FindWeapon<ARogueWeapon_HellTower>();
+	auto& Config = Tower->GetConfig();
+	Config.Count = 2;
+	Config.BaseDamage = 50.f;
+	Config.BaseDamageBonusScale = Config.DamageRampPerTick = Config.DamageRampBonusScale = 0.f;
+	Config.DamageTickIntervalReductionScale = 0.f;
+	auto* A = F.Enemy(FVector(300, 0, 200))->GetRogueAttributeSet();
+	auto* B = F.Enemy(FVector(500, 0, 200))->GetRogueAttributeSet();
+	Owner->SetHealth(10.f);
+	Ally->SetHealth(10.f);
+	Tower->WeaponTick(.1f);
+	TestEqual(TEXT("Unupgraded moon beams do not heal"), Owner->GetHealth(), 10.f);
+	F.Upgrade(ERogueUpgradeType::HellTowerLifesteal, .01f);
+	Tower->WeaponTick(.1f);
+	TestTrue(TEXT("Two 50-point beams restore one HP total"), FMath::IsNearlyEqual(Owner->GetHealth(), 11.f, .001f));
+	F.Upgrade(ERogueUpgradeType::HellTowerLifesteal, .01f);
+	A->SetDamageReductionPercent(.5f);
+	B->SetHealth(5.f);
+	Tower->WeaponTick(.1f);
+	TestTrue(TEXT("2% uses mitigated damage and excludes overkill"), FMath::IsNearlyEqual(Owner->GetHealth(), 11.6f, .001f));
+	TestEqual(TEXT("Healing stays with the owner"), Ally->GetHealth(), 10.f);
+	Owner->SetHealth(Owner->GetMaxHealth() - .1f);
+	Tower->WeaponTick(.1f);
+	TestEqual(TEXT("Cannot overheal"), Owner->GetHealth(), Owner->GetMaxHealth());
 	return true;
 }
 
@@ -339,6 +454,83 @@ bool FRogueExclusivePoolsTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("The starter card is available without a purchased rank"),
 			Tree->IsUpgradeAvailable({}, Types[I], true), bInitiallyUnlocked);
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueElementalCardPoolTest,
+	"Rogue.Gameplay.ExclusiveCards.Elemental.TreeShopAndStacking", RogueExclusiveCardsTests::Flags)
+
+bool FRogueElementalCardPoolTest::RunTest(const FString& Parameters)
+{
+	using namespace RogueExclusiveCardsTests;
+	FFixture F;
+	if (!F.Initialize(2)) return false;
+	auto* Tree = URogueUpgradeTreeDefinition::GetDefaultDefinition();
+	auto* Definitions = LoadObject<URogueUpgradeDefinitionAsset>(nullptr, TEXT("/Game/Data/Upgrades/DA_UpgradeDefinitions.DA_UpgradeDefinitions"));
+	auto* Rules = LoadObject<URogueUpgradeRuleAsset>(nullptr, TEXT("/Game/Data/Upgrades/DA_UpgradeRules.DA_UpgradeRules"));
+	if (!TestNotNull(TEXT("Card definitions"), Definitions) || !TestNotNull(TEXT("Card rules"), Rules)) return false;
+	FRogueUpgradeSystem System;
+	System.SetDefinitionAsset(Definitions);
+	System.SetRuleAsset(Rules);
+	auto* Player = F.Players[0];
+	// 武器测试表给每把武器配置了一个起始数量。此处显式清空，隔离编辑器的按表开局选项。
+	for (ARogueWeaponBase* Weapon : Player->GetWeapons()) Weapon->GetConfig().Count = 0;
+	struct FCard { ERogueUpgradeType Type; FName Id; FName Parent; float Amount; };
+	const FCard Cards[] = {
+		{ERogueUpgradeType::RocketGroundSlow, TEXT("Card.RocketGroundSlow"), TEXT("Card.RocketBlastRadius"), .05f},
+		{ERogueUpgradeType::LaserRefractionRetention, TEXT("Card.LaserRefractionRetention"), TEXT("Card.LaserRefraction"), .05f},
+		{ERogueUpgradeType::HellTowerLifesteal, TEXT("Card.HellTowerLifesteal"), TEXT("Card.HellTowerDamageRamp"), .01f},
+		{ERogueUpgradeType::MortarSplashCount, TEXT("Card.MortarSplashCount"), TEXT("Card.MortarBlastRadius"), 1.f},
+	};
+	for (const auto& Card : Cards)
+	{
+		auto* Node = Tree->FindNode(Card.Id);
+		if (!TestNotNull(*Card.Id.ToString(), Node)) return false;
+		TestTrue(TEXT("Correct permanent parent and type"), Node->Prerequisites.Num() == 1 && Node->Prerequisites[0] == Card.Parent && Node->UpgradeType == Card.Type);
+		auto* Save = NewObject<URogueProgressionSaveGame>();
+		Save->IceBricks = 5;
+		FText Error;
+		for (const auto& N : Tree->GetNodes())
+			if (N.NodeId != Card.Id && N.NodeId != Card.Parent) Save->Progression.NodeRanks.Add(N.NodeId, 1);
+		TestFalse(TEXT("Cannot buy past a missing parent"), Save->TryPurchase(Tree, Card.Id, Error));
+		Save->Progression.NodeRanks.Add(Card.Parent, 1);
+		TestFalse(TEXT("Parent purchase does not grant child"), Tree->IsUpgradeAvailable(Save->Progression, Card.Type, true));
+		TestTrue(TEXT("Parent permits a separate five brick purchase"), Save->TryPurchase(Tree, Card.Id, Error) && Save->IceBricks == 0);
+		TestFalse(TEXT("Without weapon the card is unavailable"), System.IsUpgradeAvailable(Player, Card.Type));
+	}
+	for (auto Type : { ERogueUpgradeType::RocketCount, ERogueUpgradeType::LaserCount, ERogueUpgradeType::HellTowerCount, ERogueUpgradeType::MortarCount })
+		F.Upgrade(Type, 1.f);
+	TestFalse(TEXT("No retention offer before an actual bounce"), System.IsUpgradeAvailable(Player, ERogueUpgradeType::LaserRefractionRetention));
+	F.Upgrade(ERogueUpgradeType::LaserRefraction, 1.f);
+	FRogueShopSystem Shop;
+	Shop.Configure(100, 1, 0, 30);
+	Player->AddMoney(20);
+	if (!TestTrue(TEXT("Real shop opens"), Shop.OpenShop(Player, System))) return false;
+	for (const auto& Card : Cards)
+	{
+		FRogueUpgradeDefinitionRow Row;
+		if (!TestTrue(TEXT("Card has a real table entry"), Definitions->FindDefinition(Card.Type, Row))) return false;
+		TestTrue(TEXT("Magnitude matches design"), FMath::IsNearlyEqual(Row.Magnitude, Card.Amount));
+		TestTrue(TEXT("Can draw after unlocking the weapon"), System.IsUpgradeAvailable(Player, Card.Type));
+		int32 Index = Shop.GetOffers().IndexOfByPredicate([&](const FRogueShopOffer& Offer) { return Offer.GetUpgrade().Type == Card.Type; });
+		if (!TestTrue(TEXT("Shop has the card"), Index != INDEX_NONE)) return false;
+		const auto Quote = Shop.GetOffers()[Index];
+		FRogueUpgradeOption Purchase;
+		if (!TestTrue(TEXT("Can purchase the quote"), Shop.TryBuyOffer(Index, Quote.QuoteId, Quote.GetCost(), Player, System, Purchase))) return false;
+		Player->ApplyUpgrade(Purchase);
+		Player->ApplyUpgrade(Purchase);
+		TestEqual(TEXT("Two picks registered"), Player->GetUpgradePickCount(Card.Type), 2);
+		TestEqual(TEXT("No progress shared with the other player"), F.Players[1]->GetUpgradePickCount(Card.Type), 0);
+	}
+	const auto& B = Player->GetWeaponBonusSnapshot();
+	TestTrue(TEXT("All four replicated weapon values stack independently"), FMath::IsNearlyEqual(B.RocketGroundSlow, .1f)
+		&& FMath::IsNearlyEqual(B.LaserRefractionRetention, .1f) && FMath::IsNearlyEqual(B.HellTowerLifesteal, .02f)
+		&& B.MortarSplashCount == 2.f);
+	for (int32 I = 2; I < 11; ++I) F.Upgrade(ERogueUpgradeType::RocketGroundSlow, .05f);
+	for (int32 I = 2; I < 10; ++I) F.Upgrade(ERogueUpgradeType::LaserRefractionRetention, .05f);
+	TestFalse(TEXT("80% slow exits pool"), System.IsUpgradeAvailable(Player, ERogueUpgradeType::RocketGroundSlow));
+	TestFalse(TEXT("100% retention exits pool"), System.IsUpgradeAvailable(Player, ERogueUpgradeType::LaserRefractionRetention));
+	TestTrue(TEXT("Splash can still be drawn"), System.IsUpgradeAvailable(Player, ERogueUpgradeType::MortarSplashCount));
 	return true;
 }
 #endif

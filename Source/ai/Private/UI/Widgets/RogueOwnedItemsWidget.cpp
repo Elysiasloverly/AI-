@@ -89,7 +89,20 @@ void URogueOwnedItemsWidget::RefreshItems()
     auto* PC=GetOwningPlayer();const auto* State=PC?PC->GetPlayerState<ARoguePlayerState>():nullptr;const auto* Player=PC?Cast<ARogueCharacter>(PC->GetPawn()):nullptr;
     const auto* Game=GetWorld()?GetWorld()->GetGameState<ARogueGameState>():nullptr;
     const auto* HUD = PC ? Cast<ARogueHUD>(PC->GetHUD()) : nullptr;
-    const bool bVisible=Player&&State&&(!Game||!Game->IsGameOver())&&(!HUD||!HUD->IsPauseMenuOpen());SetVisibility(bVisible?ESlateVisibility::HitTestInvisible:ESlateVisibility::Collapsed);
+    const bool bShowIcons = !HUD || HUD->ShouldShowSkillIcons();
+    if (bIconsEnabled && !bShowIcons)
+    {
+        // Collapsed widgets stop ticking. Discard visual delays so re-enabling shows the current counts.
+        PendingAttacks.Reset();
+        CardOrigins.Reset();
+        DeferredCounts.Reset();
+        AcquisitionQueue.Reset();
+        AcquisitionTarget.Reset();
+        if (AcquisitionIcon) AcquisitionIcon->SetVisibility(ESlateVisibility::Collapsed);
+    }
+    bIconsEnabled = bShowIcons;
+    const bool bVisible = bIconsEnabled && Player && State && (!Game || !Game->IsGameOver()) && (!HUD || !HUD->IsPauseMenuOpen());
+    SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
     if (!Player || !State) return;
     if (!bVisible)
     {
@@ -112,8 +125,10 @@ void URogueOwnedItemsWidget::ApplyItems(const TArray<FRogueOwnedItemView>& NewIt
             Tile->SetItem(Item, PresentationTheme, VisualCount);
         Tile->SetVisibility(VisualCount > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
     };
-    bool bOrderChanged=Items.Num()!=NewItems.Num();
-    if(!bOrderChanged)for(int32 I=0;I<Items.Num();++I)if(Items[I].Type!=NewItems[I].Type||Items[I].bWeapon!=NewItems[I].bWeapon){bOrderChanged=true;break;}
+    // The settlement list keeps updating while hidden. Diff against the actual displayed tiles.
+    bool bOrderChanged = Tiles.Num() != NewItems.Num();
+    for (int32 I = 0; !bOrderChanged && I < Tiles.Num(); ++I)
+        bOrderChanged = !Tiles[I] || Tiles[I]->View.Type != NewItems[I].Type || Tiles[I]->View.bWeapon != NewItems[I].bWeapon;
     if(bOrderChanged)
     {
         auto Previous=Tiles;Tiles.Reset();
@@ -138,13 +153,13 @@ void URogueOwnedItemsWidget::ApplyItems(const TArray<FRogueOwnedItemView>& NewIt
 }
 void URogueOwnedItemsWidget::NotifyWeaponAttack(ERogueUpgradeType Type)
 {
-    if(!RogueOwnedItems::IsWeaponType(Type))return;
+    if(!bIconsEnabled || !RogueOwnedItems::IsWeaponType(Type))return;
     if(auto* Tile=Tiles.FindByPredicate([Type](const auto& T){return T&&T->View.bWeapon&&T->View.Type==Type;}))(*Tile)->PlayAttackPulse();
     else PendingAttacks.Add(Type,(GetWorld()?GetWorld()->GetTimeSeconds():0)+.5);
 }
 void URogueOwnedItemsWidget::RememberCardOrigin(const FGuid& ReceiptId, ERogueUpgradeType Type, const UWidget* Card)
 {
-    if (!ReceiptId.IsValid() || !Card || ConfirmedReceipts.Contains(ReceiptId)) return;
+    if (!bIconsEnabled || !ReceiptId.IsValid() || !Card || ConfirmedReceipts.Contains(ReceiptId)) return;
     const FGeometry& Geometry = GetPaintSpaceGeometry();
     const FVector2D ViewSize = Geometry.GetLocalSize();
     const FGeometry& CardGeometry = Card->GetPaintSpaceGeometry();
@@ -162,7 +177,7 @@ void URogueOwnedItemsWidget::RememberCardOrigin(const FGuid& ReceiptId, ERogueUp
 
 void URogueOwnedItemsWidget::ConfirmCardAcquired(ERogueUpgradeType Type, const FGuid& ReceiptId, int32 PickCount, int32 DisplayCount)
 {
-    if (!AcquisitionIcon || !ReceiptId.IsValid() || PickCount <= 0 || ConfirmedReceipts.Contains(ReceiptId)) return;
+    if (!bIconsEnabled || !AcquisitionIcon || !ReceiptId.IsValid() || PickCount <= 0 || ConfirmedReceipts.Contains(ReceiptId)) return;
     ConfirmedReceipts.Add(ReceiptId);
     FCardOrigin Origin{Type, FVector2D(.5f, .62f)};
     CardOrigins.RemoveAndCopyValue(ReceiptId, Origin);
@@ -246,11 +261,16 @@ void URogueOwnedItemsWidget::TickAcquisition(const FGeometry& Geometry, float De
     const FVector2D Origin = Flight.NormalizedOrigin * View - View;
     const float Fly = FMath::SmoothStep(.06f, Duration, AcquisitionAge);
     const float Lift = FMath::Sin(PI * Fly) * 75.f;
-    IconSlot->SetPosition(FMath::Lerp(Origin, Destination, Fly) - FVector2D(0.f, Lift));
+    // 飞卡槽锚在右下角、中心对齐，保留设计尺寸；动画只改绘制变换，避免每帧重排 Canvas。
+    const FVector2D SlotSize = IconSlot->GetSize();
+    const FVector2D Center = FMath::Lerp(Origin, Destination, Fly) - FVector2D(0.f, Lift);
     const float Size = FMath::Lerp(84.f, static_cast<float>(TargetSlot->GetSize().X), Fly);
-    IconSlot->SetSize(FVector2D(Size));
+    FWidgetTransform Transform;
+    Transform.Translation = Center - IconSlot->GetPosition();
+    Transform.Scale = FVector2D(Size / FMath::Max(1., SlotSize.X), Size / FMath::Max(1., SlotSize.Y));
+    Transform.Angle = -9.f * FMath::Sin(PI * Fly);
+    AcquisitionIcon->SetRenderTransform(Transform);
     AcquisitionIcon->SetRenderOpacity(FMath::SmoothStep(0.f, .07f, AcquisitionAge));
-    AcquisitionIcon->SetRenderTransformAngle(-9.f * FMath::Sin(PI * Fly));
 }
 
 void URogueOwnedItemsWidget::SetVitalsExclusionRightEdge(float RightEdge)

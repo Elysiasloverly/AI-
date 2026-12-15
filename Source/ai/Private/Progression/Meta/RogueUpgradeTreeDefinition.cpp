@@ -22,7 +22,9 @@ namespace RogueMetaDefinitions
 	{
 		return Type==ERogueUpgradeType::FrostBladeSize || Type==ERogueUpgradeType::FrostBladeWave || Type==ERogueUpgradeType::FrostBladeWaveCount || Type==ERogueUpgradeType::FrostBladeWaveSize || Type == ERogueUpgradeType::TalismanPierce || Type == ERogueUpgradeType::TalismanRepeat || Type == ERogueUpgradeType::ProjectileBurst || Type == ERogueUpgradeType::RocketBlastRadius
 			|| Type == ERogueUpgradeType::HellTowerDamageRamp || Type == ERogueUpgradeType::ScytheSize || Type == ERogueUpgradeType::ScytheLifesteal
-			|| Type == ERogueUpgradeType::LaserRefraction || Type == ERogueUpgradeType::MortarBlastRadius;
+			|| Type == ERogueUpgradeType::LaserRefraction || Type == ERogueUpgradeType::MortarBlastRadius
+			|| Type == ERogueUpgradeType::RocketGroundSlow || Type == ERogueUpgradeType::LaserRefractionRetention
+			|| Type == ERogueUpgradeType::HellTowerLifesteal || Type == ERogueUpgradeType::MortarSplashCount;
 	}
 }
 
@@ -58,7 +60,7 @@ void URogueUpgradeTreeDefinition::ResetToDefaults()
 		{ TEXT("Scythe"), TEXT("银刃"), ERogueUpgradeType::ScytheCount, TEXT("银色刀刃环绕自身旋转，切割靠近的敌人。\n解锁后加入获取卡池，本局抽到才装备。"), TEXT("开放银刃数量升级；本局持有银刃后，每选一次增加 1 把环绕刀刃。"), TEXT("银刃环阵") },
 		{ TEXT("Rocket"), TEXT("冰焰·陨星"), ERogueUpgradeType::RocketCount, TEXT("从高空召唤冰焰球斜向砸落并爆炸；地面留下蓝焰，减速敌人并持续造成少量伤害。\n解锁后加入获取卡池，本局抽到才装备。"), TEXT("开放陨星数量升级；本局持有冰焰·陨星后，每选一次每轮额外召唤 1 颗冰焰球。"), TEXT("陨星齐落") },
 		{ TEXT("Laser"), TEXT("星符·流光"), ERogueUpgradeType::LaserCount, TEXT("向敌人发射蓝白激光；星尘折射可追加跳转目标。\n解锁后加入获取卡池，本局抽到才装备。"), TEXT("开放流光数量升级；本局持有星符·流光后，每选一次每轮增加 1 束激光。"), TEXT("流光齐射") },
-		{ TEXT("HellTower"), TEXT("焰符·灼光"), ERogueUpgradeType::HellTowerCount, TEXT("金橙色火焰光束持续锁定敌人，连续命中同一目标时每跳伤害递增。\n解锁后加入获取卡池，本局抽到才装备。"), TEXT("开放灼光数量升级；本局持有焰符·灼光后，每选一次可同时锁定的不同敌人增加 1 名。"), TEXT("灼光分流") },
+		{ TEXT("HellTower"), TEXT("月符·凝辉"), ERogueUpgradeType::HellTowerCount, TEXT("蓝紫色激光持续锁定敌人，照射同一目标越久，每跳伤害越高。\n解锁后加入获取卡池，本局抽到才装备。"), TEXT("开放凝辉数量升级。本局持有月符·凝辉后，每选一次可额外锁定 1 名敌人。"), TEXT("凝辉分流") },
 		{ TEXT("Mortar"), TEXT("冰符·霜玉"), ERogueUpgradeType::MortarCount, TEXT("沿抛物线投出冰蓝球体，轰击敌人所在区域，落地爆炸。\n解锁后加入获取卡池，本局抽到才装备。"), TEXT("开放霜玉数量升级；本局持有冰符·霜玉后，每选一次每轮增加 1 枚抛射冰球。"), TEXT("霜玉连投") }
 	};
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Weapons); ++Index)
@@ -77,7 +79,7 @@ void URogueUpgradeTreeDefinition::ResetToDefaults()
 		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::ScytheSize, 330, 260, TEXT("Card.ScytheCount"));
 	Add(TEXT("Card.ScytheLifesteal"), TEXT("红雾吸血"), TEXT("开放此专属卡；本局抽到后：\n银刃造成伤害时回复生命。首次吸血率 20%，再次选择 +5 个百分点，受吸血率上限限制。"),
 		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::ScytheLifesteal, 330, 0, TEXT("Card.ScytheSize"));
-	Add(TEXT("Card.LaserRefraction"), TEXT("星尘折射"), TEXT("开放此专属卡；本局抽到后：\n每束流光的折射次数 +1；命中后可跳向附近敌人，折射段按武器配置的倍率结算伤害。"),
+	Add(TEXT("Card.LaserRefraction"), TEXT("星尘折射"), TEXT("开放此专属卡；本局抽到后：\n每束流光多折射 1 次，跳向附近的敌人。每次折射默认保留上一段伤害的 50%。"),
 		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::LaserRefraction, 990, 260, TEXT("Card.LaserCount"));
 	Add(TEXT("Card.MortarBlastRadius"), TEXT("霜玉扩散"), TEXT("开放此专属卡；本局抽到后：\n霜玉爆炸半径 +100 厘米，扩大落点周围的伤害区域。"),
 		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::MortarBlastRadius, 1650, 260, TEXT("Card.MortarCount"));
@@ -89,8 +91,17 @@ void URogueUpgradeTreeDefinition::ResetToDefaults()
 	ProjectileBurst.Cost = 0;
 	Add(TEXT("Card.RocketBlastRadius"), TEXT("冰焰扩散"), TEXT("开放此专属卡；本局抽到后：\n冰焰球爆炸半径 +90 厘米，同时增大球体、焰尾与地面蓝焰的影响范围。"),
 		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::RocketBlastRadius, 0, 0, TEXT("Card.RocketCount"));
-	Add(TEXT("Card.HellTowerDamageRamp"), TEXT("焰心递燃"), TEXT("开放此专属卡；本局抽到后：\n灼光每跳伤害递增值 +0.1；连续锁定同一目标越久，伤害增长越快。"),
+	Add(TEXT("Card.HellTowerDamageRamp"), TEXT("月华汇聚"), TEXT("开放此专属卡。本局选中后，凝辉每跳伤害递增值 +0.1，持续锁定同一目标时伤害增长更快。"),
 		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::HellTowerDamageRamp, 0, 0, TEXT("Card.HellTowerCount"));
+
+	Add(TEXT("Card.RocketGroundSlow"), TEXT("冰焰凝滞"), TEXT("开放此专属卡。本局选中后，地面蓝焰的减速提高 5 个百分点，最多减速 80%。"),
+		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::RocketGroundSlow, 660, 0, TEXT("Card.RocketBlastRadius"));
+	Add(TEXT("Card.LaserRefractionRetention"), TEXT("星辉续映"), TEXT("开放此专属卡。本局选中后，流光每次折射保留的伤害提高 5 个百分点，最多保留上一段的 100%。"),
+		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::LaserRefractionRetention, 990, 0, TEXT("Card.LaserRefraction"));
+	Add(TEXT("Card.HellTowerLifesteal"), TEXT("月华回生"), TEXT("开放此专属卡。本局选中后，凝辉每次命中，按实际伤害的 1% 回复自身生命。每次再选，回复比例提高 1 个百分点。"),
+		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::HellTowerLifesteal, 1320, 0, TEXT("Card.HellTowerDamageRamp"));
+	Add(TEXT("Card.MortarSplashCount"), TEXT("霜玉飞溅"), TEXT("开放此专属卡。本局选中后，每枚霜玉落地时多弹出 1 枚小霜玉，向四周均匀散开。小霜玉的伤害和爆炸半径均为大霜玉的一半。"),
+		ERogueMetaNodeKind::UpgradeCard, ERogueUpgradeType::MortarSplashCount, 1650, 0, TEXT("Card.MortarBlastRadius"));
 
 	Add(TEXT("Weapon.Talisman"),TEXT("灵符·归心"),TEXT("灵符环绕自身待命，自动飞出穿刺敌人，再返回身边。\n默认每次穿刺 1 名敌人 1 次；解锁后，本局抽到获取卡才装备。"),ERogueMetaNodeKind::Weapon,ERogueUpgradeType::TalismanCount,1980,780);
 	Add(TEXT("Card.TalismanCount"),TEXT("归心符阵"),TEXT("开放数量卡；本局已持有灵符后，每选一次增加 1 张环绕灵符，分别自动出击。"),ERogueMetaNodeKind::UpgradeCard,ERogueUpgradeType::TalismanCount,1980,520,TEXT("Weapon.Talisman"));

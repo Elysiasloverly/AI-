@@ -9,6 +9,7 @@
 #include "World/RogueExperiencePickup.h"
 #include "Combat/Visuals/RogueImpactEffect.h"
 #include "Combat/Visuals/RogueCombatAccentEffect.h"
+#include "Combat/Visuals/RogueTransientFXVisibility.h"
 #include "Combat/Targeting/RogueEnemyTrackerSubsystem.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -79,6 +80,21 @@ ARogueCombatAccentEffect* URogueCombatPoolSubsystem::PlayCombatAccent(const FRog
         if(auto* PC=It->Get();PC && PC->IsLocalController() && PC->PlayerCameraManager)
         { HasCamera=true;NearCamera|=FVector::DistSquared(PC->PlayerCameraManager->GetCameraLocation(),Location)<FMath::Square(5000.f); }
     if(HasCamera && !NearCamera)return nullptr;
+    // A successful fire accent also triggers character motion. Only skip hit cosmetics.
+    if (bImpact && S.Duration <= .25f)
+    {
+        const ARogueCombatAccentEffect* Defaults = S.EffectClass.GetDefaultObject();
+        if (Defaults && Defaults->MotionProfile != ERogueAccentMotionProfile::Burst && !Defaults->NiagaraOverride)
+        {
+            const float Radius = Defaults->AccentStroke.IsConfigured()
+                ? .5f * float(Defaults->AccentStroke.Size.Size())
+                : 300.f * FMath::Max3(Defaults->CoreSizeMultiplier, Defaults->RingSizeMultiplier, Defaults->ShardDistanceMultiplier);
+            if (RogueTransientFXVisibility::CanSkipHit(*W, Location, Radius * FMath::Max(1.f, S.Scale), S.Duration))
+            {
+                return nullptr;
+            }
+        }
+    }
     AccentPool.RemoveAll([](const auto& A){return !IsValid(A);});
     const auto* Tracker=W->GetSubsystem<URogueEnemyTrackerSubsystem>();
     const bool bCrowded = Tracker && Tracker->ShouldCullCombatEffects();

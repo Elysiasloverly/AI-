@@ -2,6 +2,7 @@
 
 #include "Combat/Pooling/RogueCombatPoolSubsystem.h"
 #include "Combat/Targeting/RogueEnemyTrackerSubsystem.h"
+#include "Combat/Visuals/RogueTransientFXVisibility.h"
 #include "Engine/World.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
@@ -125,6 +126,13 @@ ARogueImpactEffect* ARogueImpactEffect::SpawnImpactEffect(UWorld* World, const F
 
 	if ((Style == ERogueImpactVisualStyle::Spark && GActiveImpactEffectCount >= 18) ||
 		(Style == ERogueImpactVisualStyle::Laser && GActiveImpactEffectCount >= 12))
+	{
+		return nullptr;
+	}
+
+	// Skip the pool checkout as well as the emitter. The gameplay hit is resolved separately.
+	if (Style != ERogueImpactVisualStyle::Explosion && RogueTransientFXVisibility::CanSkipHit(
+		*World, Location, 300.f * FMath::Max(1.f, float(Scale.GetAbsMax())), FMath::Max(.15f, Lifetime)))
 	{
 		return nullptr;
 	}

@@ -2,11 +2,11 @@
 
 > 2026-11-02：当前为主菜单加五主题十张战斗地图，按 Day/Night 两个池随机选图。当前路径和边界说明以 [Map-Collection.md](Map-Collection.md) 为准；下文早期摆放记录可作背景参考。
 
-白天与夜晚战斗地图现位于 `/Game/Map/Battle_Day` 和 `/Game/Map/Battle_Night`，默认入口沿用夜景。两张地图场景与玩法配置相同，白天副本仅调整环境灯光。详见 [昼夜地图](Battle-Day-Night.md)。
+主菜单入口为 `/Game/Map/MainMenu`。常规战斗地图在 `/Game/Map/Day` 与 `/Game/Map/Night`，最终决战使用 `/Game/Map/Final/Battle_SkyMirror`。详见 [地图集合](Map-Collection.md)。
 
 ## 当前入口
 
-默认地图：`/Game/Map/Battle_Night`。
+常规战斗地图必须使用正确的 `BP_RogueGameMode` 配置，并核对刷怪区域与出生点。
 
 场景以地图中的物体、灯光和 PlayerStart 为准。GameMode 不再要求 BP_RogueArena，不自动创建商店，不把玩家传送到原点，也不调用自动场景优化覆盖灯光、雾和后处理。
 

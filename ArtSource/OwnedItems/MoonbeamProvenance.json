@@ -1,0 +1,18 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-12-15",
+  "transparent_background": true,
+  "source_image": "T_MoonbeamIcons.png",
+  "style_reference": "../Completion/T_FantasyIconAtlas.png",
+  "grid": {
+    "columns": 3,
+    "rows": 1,
+    "cell_size": 724
+  },
+  "order": [
+    "Weapon.HellTower",
+    "Card.HellTowerCount",
+    "Card.HellTowerDamageRamp"
+  ],
+  "prompt": "Create one single transparent PNG sprite atlas for an original fantasy action game's HUD. WIDE horizontal 3:1 aspect ratio, one single row of EXACTLY THREE DISTINCT standalone icons arranged in three identical square cells, centers at 16.7%, 50%, 83.3% of the image width. No other icons, no outlines around individual cells, no grid lines, no lettering or watermark whatsoever. Let each symbol have a genuinely transparent margin between all others. Large compact shapes fully visible, separated by gaps, equal visual weights, centered vertically. These are a matching set of hand painted Japanese shrine fantasy game spell emblems. The provided image is purely a style reference, ignore its layout and the objects in it. Match its gorgeous handpainted traditional gouache game icon style with crisp dark indigo ink outlines, angular faceted hand-painted highlights, subtle dry paper texture inside the ink outlines, a few tiny antique-gold filigree accents. Restricted color palette luminous azure blue, cobalt, periwinkle, deep purple, ice-blue white. Must remain immediately legible and striking when tiny, at 32px. These symbols depict a moonbeam spell.\nLEFT emblem: a gorgeous stylized large sapphire blue crescent moon tilted diagonally cradling a luminous four-pointed diamond, shooting a SINGLE straight blue-violet LASER of concentrated moonlight from the diamond diagonally upwards towards the upper right, a tapered straight shaft of light with a white core. A single little gold star in the dark tip of the crescent.\nMIDDLE emblem: the spell splits. A smaller indigo crescent like a chalice at bottom center supporting a single pale blue gem. Exactly THREE very distinct bright straight white-cored blue-violet rays fan out from that gem like a symmetrical trident, tipped with three tiny diamond stars at the top, left and right. Each of the three rays separately outlined and clearly legible, with generous transparent space between the three shafts.\nRIGHT emblem: concentration increasing. A single brilliant large vertical four-point star with a nearly white luminous core in a faceted amethyst diamond framed by a pair of facing crescent moons hugging the sides, tiny diamond energy particles condensing INWARD. A bold symmetric almost circular icon.\nStrong ink contour defines every silhouette. No typography, no warm colors other than subtle thin gold trims, no orange, no red, no fires, no flames, no smoke, no explosion, no obelisks, no people, no backgrounds, no drop shadows, no diagonal squares or badges, no lettering, no extra rows."
+}

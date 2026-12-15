@@ -6,6 +6,8 @@
 #include "AbilitySystem/RogueAttributeSet.h"
 #include "Combat/Weapons/RogueWeaponCatalog.h"
 #include "Combat/Weapons/RogueWeapon_HellTower.h"
+#include "Combat/Weapons/RogueWeapon_Laser.h"
+#include "Combat/Weapons/RogueWeapon_Rocket.h"
 #include "Combat/Weapons/RogueWeapon_Scythe.h"
 #include "Combat/Weapons/RogueWeapon_Talisman.h"
 #include "Combat/Weapons/RogueWeapon_FrostBlade.h"
@@ -171,6 +173,19 @@ bool IsProgressionAndPrerequisitesAllowed(ERogueUpgradeType Type, const ARogueCh
 	case ERogueUpgradeType::FrostBladeWaveCount:
 	case ERogueUpgradeType::FrostBladeWaveSize:
 		return bOwned && Character->GetWeaponBonusSnapshot().FrostBladeWave > 0;
+	case ERogueUpgradeType::LaserRefractionRetention:
+	{
+		const auto* Laser = bOwned ? Character->FindWeapon<ARogueWeapon_Laser>() : nullptr;
+		// 仅永久开放折射还不够，必须已有本局可用的折射段。
+		return Laser && Laser->GetEffectiveRefractionCount() > 0;
+	}
+	case ERogueUpgradeType::RocketGroundSlow:
+	{
+		const auto* Rocket = bOwned ? Character->FindWeapon<ARogueWeapon_Rocket>() : nullptr;
+		return Rocket && Rocket->GetConfig().IceFlame.bEnabled;
+	}
+	case ERogueUpgradeType::HellTowerLifesteal:
+	case ERogueUpgradeType::MortarSplashCount:
 	case ERogueUpgradeType::TalismanPierce:
 	case ERogueUpgradeType::TalismanRepeat:
 	case ERogueUpgradeType::ProjectileBurst:
@@ -243,6 +258,26 @@ void FilterNoEffectUpgrades(TArray<ERogueUpgradeType> &Types, const ARogueCharac
 	}
 	if (Attributes->GetScytheLifestealBonus() + KINDA_SMALL_NUMBER >= LifestealLimit)
 		Types.Remove(ERogueUpgradeType::ScytheLifesteal);
+
+	// 按本局武器的实际基础值判断，调整武器表后也不会重复出售满级卡。
+	const auto AtCap = [Attributes](const FGameplayAttribute& Stat, float Value)
+	{
+		const float Cap = Attributes->GetWeaponBonusCapFor(Stat);
+		return Cap >= 0.f && Value + KINDA_SMALL_NUMBER >= Cap;
+	};
+	if (const auto* Rocket = Character->FindWeapon<ARogueWeapon_Rocket>();
+		Rocket && (Rocket->GetEffectiveGroundSlow() + KINDA_SMALL_NUMBER >= ARogueWeapon_Rocket::MaxGroundSlow ||
+			AtCap(URogueAttributeSet::GetRocketGroundSlowBonusAttribute(), Attributes->GetRocketGroundSlowBonus())))
+		Types.Remove(ERogueUpgradeType::RocketGroundSlow);
+	if (const auto* Laser = Character->FindWeapon<ARogueWeapon_Laser>();
+		Laser && (Laser->GetEffectiveRefractionDamageScale() + KINDA_SMALL_NUMBER >= 1.f ||
+			AtCap(URogueAttributeSet::GetLaserRefractionRetentionBonusAttribute(), Attributes->GetLaserRefractionRetentionBonus())))
+		Types.Remove(ERogueUpgradeType::LaserRefractionRetention);
+	if (Attributes->GetHellTowerLifestealBonus() + KINDA_SMALL_NUMBER >= 1.f ||
+		AtCap(URogueAttributeSet::GetHellTowerLifestealBonusAttribute(), Attributes->GetHellTowerLifestealBonus()))
+		Types.Remove(ERogueUpgradeType::HellTowerLifesteal);
+	if (AtCap(URogueAttributeSet::GetMortarSplashCountBonusAttribute(), Attributes->GetMortarSplashCountBonus()))
+		Types.Remove(ERogueUpgradeType::MortarSplashCount);
 
 	const float SpeedCap =
 		Attributes->GetWeaponBonusCapFor(URogueAttributeSet::GetAttackSpeedBonusAttribute());

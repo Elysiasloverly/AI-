@@ -15,6 +15,10 @@ struct FRogueUpgradeTreeLayout
 	double ColumnWidth = 1.0;
 	double MaximumNodeWidth = 1.0;
 	FVector2D Padding = FVector2D::ZeroVector;
+	double RowSpacing = 0.0;
+	/** 只有护甲是唯一依赖链时，才允许将其余独立属性折入下两行。 */
+	FName ArmorUnlockId;
+	FName ArmorCapacityId;
 };
 
 struct FRogueUpgradeTreePage
@@ -31,4 +35,6 @@ namespace RogueUpgradeTreeLayout
 		const TMap<FName, FVector2D>& MeasuredSizes, FVector2D FallbackSize, FVector2D Spacing, FVector2D Padding);
 	/** 每页最多四个实际列。直线分支整列保留；跨页分叉会重复显示共同前置。 */
 	AI_API FRogueUpgradeTreePage Paginate(const FRogueUpgradeTreeLayout& FullLayout, int32 PageIndex, int32 ColumnsPerPage = 4);
+	/** 标准属性树平铺为三行三列，其他拓扑沿用分支分页。 */
+	AI_API FRogueUpgradeTreePage ArrangeAttributes(const FRogueUpgradeTreeLayout& FullLayout, int32 PageIndex);
 }

@@ -15,7 +15,7 @@
 | 银刃 | `Scythe` | `ScytheCount` |
 | 冰焰·陨星 | `Rocket` | `RocketCount` |
 | 星符·流光 | `Laser` | `LaserCount` |
-| 焰符·灼光 | `HellTower` | `HellTowerCount` |
+| 月符·凝辉 | `HellTower` | `HellTowerCount` |
 | 冰符·霜玉 | `Mortar` | `MortarCount` |
 | 灵符·归心 | `Talisman` | `TalismanCount` |
 | 冰刀·霜月 | `FrostBlade` | `FrostBladeCount` |
@@ -40,15 +40,19 @@
 | 银刃环阵 | `ScytheCount` |
 | 陨星齐落 | `RocketCount` |
 | 流光齐射 | `LaserCount` |
-| 灼光分流 | `HellTowerCount` |
+| 凝辉分流 | `HellTowerCount` |
 | 星尘折射 | `LaserRefraction` |
+| 星辉续映 | `LaserRefractionRetention` |
 | 霜玉连投 | `MortarCount` |
 | 霜玉扩散 | `MortarBlastRadius` |
+| 霜玉飞溅 | `MortarSplashCount` |
 | 银刃巨化 | `ScytheSize` |
 | 红雾吸血 | `ScytheLifesteal` |
 | 冰符连诵 | `ProjectileBurst` |
 | 冰焰扩散 | `RocketBlastRadius` |
-| 焰心递燃 | `HellTowerDamageRamp` |
+| 冰焰凝滞 | `RocketGroundSlow` |
+| 月华汇聚 | `HellTowerDamageRamp` |
+| 月华回生 | `HellTowerLifesteal` |
 | 归心符阵 | `TalismanCount` |
 | 灵符贯阵 | `TalismanPierce` |
 | 灵符重奏 | `TalismanRepeat` |

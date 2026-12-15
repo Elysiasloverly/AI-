@@ -11,7 +11,7 @@
 
 namespace
 {
-constexpr const TCHAR* FrameRateSection = TEXT("/Script/ai.RogueRuntimeSettings");
+constexpr const TCHAR* HudPreferenceSection = TEXT("/Script/ai.RogueRuntimeSettings");
 
 class SRogueFrameMeter final : public SCompoundWidget
 {
@@ -77,9 +77,16 @@ void ARogueHUD::RemoveFrameRateOverlay()
     FrameRatePlayer.Reset();
 }
 
+void ARogueHUD::LoadHudPreferences()
+{
+    if (!GConfig) return;
+    GConfig->GetBool(HudPreferenceSection, TEXT("ShowFrameRate"), bShowFrameRate, GGameUserSettingsIni);
+    GConfig->GetBool(HudPreferenceSection, TEXT("ShowDamagePerSecond"), bShowDamagePerSecond, GGameUserSettingsIni);
+    GConfig->GetBool(HudPreferenceSection, TEXT("ShowSkillIcons"), bShowSkillIcons, GGameUserSettingsIni);
+}
+
 void ARogueHUD::SyncFrameRateOverlay()
 {
-    if (GConfig) GConfig->GetBool(FrameRateSection,TEXT("ShowFrameRate"),bShowFrameRate,GGameUserSettingsIni);
     if (!bShowFrameRate) { RemoveFrameRateOverlay(); return; }
     APlayerController* LocalController = GetOwningPlayerController();
     ULocalPlayer* Player = LocalController ? LocalController->GetLocalPlayer() : nullptr;
@@ -99,14 +106,29 @@ void ARogueHUD::SyncFrameRateOverlay()
     }
 }
 
-void ARogueHUD::RequestToggleFrameRateFromSettingsMenu()
+void ARogueHUD::ToggleHudPreference(const TCHAR* Key, bool& Value)
 {
-    bShowFrameRate = !bShowFrameRate;
+    Value = !Value;
     if (GConfig)
     {
-        GConfig->SetBool(FrameRateSection, TEXT("ShowFrameRate"), bShowFrameRate, GGameUserSettingsIni);
+        GConfig->SetBool(HudPreferenceSection, Key, Value, GGameUserSettingsIni);
         GConfig->Flush(false, GGameUserSettingsIni);
     }
-    SyncFrameRateOverlay();
     UpdateSettingsWidget();
+}
+
+void ARogueHUD::RequestToggleFrameRateFromSettingsMenu()
+{
+    ToggleHudPreference(TEXT("ShowFrameRate"), bShowFrameRate);
+    SyncFrameRateOverlay();
+}
+
+void ARogueHUD::RequestToggleDamagePerSecondFromSettingsMenu()
+{
+    ToggleHudPreference(TEXT("ShowDamagePerSecond"), bShowDamagePerSecond);
+}
+
+void ARogueHUD::RequestToggleSkillIconsFromSettingsMenu()
+{
+    ToggleHudPreference(TEXT("ShowSkillIcons"), bShowSkillIcons);
 }

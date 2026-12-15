@@ -1,70 +1,70 @@
-// Continuous lock. The plasma follows game time through pool refreshes.
+// 月符·凝辉. Keep the phase continuous across short-lived pooled beam segments.
 float clockT=Tint.w+t;
 float L=max(.1,EffectState.x),W=EffectState.z;
 float2 v=p*float2(L+W,W)*.5;
-float h=clamp(max(fwidth(v.x),fwidth(v.y))*.69,.55,4.);
+float h=clamp(max(fwidth(v.x),fwidth(v.y))*.68,.55,4.);
 float x=v.x+.5*L,y=v.y,s=saturate(x/L);
-float off=abs(v.x)-.5*L;
-float gate=1.-smoothstep(-.5,3.,off);
-float3 vermilion=float3(3.45,.16,.022), coal=float3(.155,.006,.028), pale=float3(5.8,4.23,1.64);
-float f=x*.022-13.*clockT;
-float oscillation=sin(f)*.69+.31*sin(1.61*f+clockT*3.);
-float amp=saturate(L/360.)*sin(3.14159*s);
-float d=y-oscillation*amp*6.;
-float flicker=sin(f+1.2)*.5+.5;
-float slim=4.+(1.-s)*2.+flicker;
-float shell=slim+6.+amp*(8.+5.*sin(f*.8));
-float beam=B.pen(y,slim,h);
-float plasma=B.pen(d,shell,h);
-float rim=B.pen(abs(d)-shell*.86,1.53,h);
-float corona=exp2(-abs(d)*.057);
-C=ink+coal*plasma+vermilion*(.65*corona+.58*rim)+gilt*B.pen(d,slim+4.,h)*.5+pale*.83*beam;
-A=gate*saturate(beam+plasma+corona*.77);
-// Overlapping asymmetric flame tongues: a dark cut on the underside, a broken gilded lip.
+float gate=1.-smoothstep(0.,3.,abs(v.x)-.5*L);
+float arc=sin(3.141593*s)*saturate(L/390.);
+float phase=x*.016-clockT*5.6;
+float pulse=sin(phase);
+float3 iris=float3(.82,.082,2.95), cobalt=float3(.038,.227,2.94);
+float3 ice=float3(.27,1.49,3.88), lilac=float3(1.8,.86,3.95);
+float3 pearl=float3(2.8,3.97,5.94);
+
+// A steady, narrow optical core. The two outer fringes carry the moving light.
+float width=5.4+1.55*(1.-s)+.57*pulse;
+float core=B.pen(y,width*.49,h);
+float body=B.pen(y,width+2.3,h);
+float skirt=B.pen(y,width+9.2,h);
+float sheath=B.pen(abs(y)-width-6.,1.16,h);
+float halo=exp2(-.063*abs(y));
+float3 edge=lerp(cobalt,iris,smoothstep(-12.,12.,y));
+C=ink+edge*(.24*skirt+.47*halo+.76*sheath)+ice*.53*body+pearl*.87*core;
+A=saturate(halo*.77+.35*skirt+body+sheath)*gate;
+
+// Two fine, counter-wound strands. A cut crystal travels down each towards the lock.
 [unroll] for(int j=0;j<2;++j){
- float side=j==0?1.:-1.;
- float cell=(x-clockT*(j==0?618.:716.))/149.+.52*j;
- float id=floor(cell);
- float rn=K.rand(id+13.*j);
- float u=frac(cell);
- float q=pow(saturate(1.-u),1.6)*smoothstep(.0,.19,u);
- float curl=amp*(19.+rn*49.)*q;
- float curve=(shell*.47+curl+(6.+10.*sin(x*.011-clockT*3.+j*4.))*amp);
- float z=side*d-curve;
- float thick=(5.+rn*7.)*q*amp*1.45;
- float tongue=B.pen(z,thick,h)*smoothstep(.0,.15,q)*gate*amp;
- float vein=B.pen(z-thick*.83,1.03,h);
- float accent=B.pen(z-14.-11.*rn,1.25,h)*gate*amp*smoothstep(.06,.31,q);
- C=lerp(C,lerp(coal,vermilion,.23+.55*step(0.,z))+gilt*(vein*.65+u*u*.29),tongue);
- C+=vermilion*accent;
- A=max(A,saturate(tongue+accent));
- float2 coalPos=B.turn(float2((u-.5)*149.,side*y-amp*(54.+rn*42.)),.24*side);
- float cinder=B.pen(abs(coalPos.x)*.19+abs(coalPos.y)-3.1,1.45,h)*gate*amp;
- C+=gilt*cinder; A=max(A,cinder);
+    float side=j==0?1.:-1.;
+    float wave=sin(phase+.46*j);
+    float rail=side*arc*(23.+21.*wave);
+    float dist=y-rail;
+    float weight=.62+.38*cos(phase+.46*j);
+    float thread=B.pen(dist,1.13+weight*.92,h);
+    float outer=B.pen(dist-side*arc*8.,.88,h)*weight;
+    float3 beamTint=j==0?iris:ice;
+    float2 bead=float2((frac((x-482.*clockT)/322.+.5*j)-.5)*322.,dist);
+    float rhombus=abs(bead.x)*.41+abs(bead.y);
+    float gem=1.-smoothstep(6.,6.+h,rhombus);
+    float shine=B.pen(rhombus-10.,1.,h);
+    float fade=gate*arc;
+    C+=fade*(beamTint*(thread*.94+outer*.63+shine)+lilac*gem+pearl*B.star(bead,6.,h));
+    A=max(A,saturate(thread+outer+gem+shine)*fade);
 }
-// Long, slashed copper filaments. Slide bright flecks down the free side of the beam.
-float braid=amp*(23.+21.*sin(s*8.1-clockT*6.)+12.*sin(s*15.-clockT*9.));
-float lineGlow=B.pen(y+braid+amp*17.,1.05,h)*smoothstep(.1,.72,amp);
-float backGlow=B.pen(y-braid*.71-amp*21.,1.5,h)*amp;
-float dotId=floor(x*.014-clockT*4.);
-float2 coalTrail=float2((frac(x*.014-clockT*4.)-.5)*71.,y-(K.rand(dotId)-.47)*amp*167.);
-float ash=B.star(B.turn(coalTrail,.36),3.+7.*K.rand(dotId+2.),h)*amp*gate;
-C+=gilt*.63*lineGlow+vermilion*backGlow+gilt*ash;A=max(A,saturate(lineGlow+backGlow+ash));
-float2 endPt=float2(x-L,y);
-float R=length(endPt),angle=atan2(y,x-L+.01);
-float spin=angle-clockT*2.6;
-float span=lerp(.64,1.,saturate(L/350.));
-float2 petal=B.sector(R/span,spin-.004*R,7.);
-float vane=abs(petal.y)-.26*(99.-petal.x);
-float sunflame=(1.-smoothstep(0.,h,vane))*K.gate(petal.x,35.,102.,13.);
-float tip=B.pen(vane+1.,1.5,h)*sunflame;
-float ring=B.pen(R-46.*span,3.,h)+B.pen(R-57.*span,1.1,h);
-float flash=B.star(B.turn(endPt,.27),68.*span,h);
-float sparks=K.chips(endPt,angle,16.,(105.+12.*sin(clockT*9.))*span,3.9,h);
-float eclipse=B.pen(R,40.*span,h);
-C=lerp(C,coal+vermilion*.29,eclipse*.75);
-C+=gilt*(ring*.84+tip+sparks)+vermilion*(sunflame+ring*.63)+pale*flash;
-float2 sourcePt=float2(x,y);
-float root=B.pen(length(sourcePt)-33.,2.3,h)*smoothstep(-.5,.7,sin(atan2(y,x+.01)*4.+clockT*4.));
-OutColor=C+gilt*root;
-return saturate(A+root+flash+sparks+ring+sunflame+eclipse*.79)*(1.-person*.84);
+float cell=(x-298.*clockT)/111.;
+float seed=K.rand(floor(cell));
+float2 motePos=float2((frac(cell)-.5)*111.,y-(seed-.5)*arc*166.);
+float glint=B.star(B.turn(motePos,.23),4.+8.*seed,h)*arc*gate;
+C+=lerp(ice,lilac,seed)*glint;
+A=max(A,glint);
+
+// Two staggered crescents embrace the hit. Their orientation follows the beam.
+float scale=lerp(.58,1.,smoothstep(65.,455.,L));
+float2 q=B.turn(float2(x-L,y)/scale,.42+.29*sin(clockT*2.1));
+float R=length(q),angle=atan2(q.y,q.x+.001);
+float aa=h/scale;
+float cut=length(q-float2(16.,-6.));
+float moon=(1.-smoothstep(61.-aa,61.+aa,R))*smoothstep(53.-aa,53.+aa,cut);
+float silver=B.pen(cut-55.,1.6,aa)*moon;
+float orbit=B.pen(R-74.,1.76,aa)*smoothstep(-.53,-.27,cos(angle*3.+clockT*1.94));
+float2 axes=B.sector(R,angle-clockT*.51,4.)-float2(75.,0.);
+float jewels=B.pen(abs(axes.x)*.56+abs(axes.y)-7.,1.8,aa);
+float focus=B.star(B.turn(q,.41),44.,aa);
+float spill=exp2(-.061*R);
+float corona=B.pen(R-48.,1.1,aa)*smoothstep(.05,.7,cos(angle-.6));
+C=lerp(C,lerp(cobalt,lilac,saturate(.52-q.y*.009))+ice*silver,moon);
+C+=iris*(orbit+spill)+ice*(jewels+corona)+pearl*focus;
+float2 base=float2(x,y);
+float originArc=B.pen(length(base)-34.,2.6,h)*smoothstep(-.25,.12,cos(atan2(y,x+.001)*3.-clockT*2.6));
+OutColor=C+iris*originArc;
+return saturate(A+moon+orbit+jewels+focus+spill+corona+originArc)*(1.-person*.88);

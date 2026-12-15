@@ -14,8 +14,100 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Engine/StaticMesh.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/App.h"
+#include "UObject/ConstructorHelpers.h"
+#include "UObject/Package.h"
+
+namespace RogueEnemyShadows
+{
+    // All battle sun shadows are baked. Avoid allocating hidden meshes on each enemy.
+    static TAutoConsoleVariable<int32> ProxyMask(TEXT("Rogue.EnemyShadowProxy"), 0,
+        TEXT("Enemy shadow proxies on next spawn (bitmask): 1 rebuilt bodies, 2 broom, 4 UEFixed bodies. 0 restores original shadows."));
+}
+
 URogueEnemyPresentationComponent::URogueEnemyPresentationComponent()
-{ PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.bStartWithTickEnabled=false;PrimaryComponentTick.TickInterval=.05f; }
+{
+    PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.bStartWithTickEnabled=false;PrimaryComponentTick.TickInterval=.05f;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Broom(
+        TEXT("/Game/GameAssets/SeasonAtlas/Shadow/SM_Shadow_Broom/StaticMeshes/SM_Shadow_Broom.SM_Shadow_Broom"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Body(
+        TEXT("/Game/GameAssets/SeasonAtlas/Shadow/SM_Shadow_Mob/StaticMeshes/SM_Shadow_Mob.SM_Shadow_Mob"));
+    BroomShadowMesh = Broom.Object;
+    BodyShadowMesh = Body.Object;
+}
+
+void URogueEnemyPresentationComponent::StartShadowProxy(UStaticMeshComponent& Source, int32 Mask)
+{
+    UStaticMesh* Mesh = Source.GetStaticMesh();
+    if (!Mesh || !Source.CastShadow || !Source.bCastDynamicShadow || !Source.IsVisible() || Source.bHiddenInGame) return;
+    static const FName BroomName(TEXT("Gensokyo_Flying_Broom_UE5"));
+    const bool bBroom = Mesh->GetFName() == BroomName;
+    if (bBroom)
+    {
+        if (!(Mask & 2)) return;
+    }
+    else
+    {
+        const FString Name = Mesh->GetName();
+        if (!((Mask & 1) && Name.StartsWith(TEXT("character_"))) &&
+            !((Mask & 4) && Name.EndsWith(TEXT("_UEFixed")))) return;
+    }
+    if (!Mesh->GetOutermost()->GetName().StartsWith(TEXT("/Game/GameAssets/CharacterAssetse/"))) return;
+    UStaticMesh* Shape = bBroom ? BroomShadowMesh.Get() : BodyShadowMesh.Get();
+    auto& Caster = bBroom ? BroomCaster : BodyCaster;
+    if (!Shape || (IsValid(Caster) && Caster->CastShadow)) return;
+    if (!IsValid(Caster))
+    {
+        Caster = NewObject<UStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+        Caster->SetMobility(EComponentMobility::Movable);
+        Caster->SetStaticMesh(Shape);
+        Caster->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Caster->CanCharacterStepUpOn = ECB_No;
+        Caster->SetGenerateOverlapEvents(false);
+        Caster->SetCanEverAffectNavigation(false);
+        Caster->SetHiddenInGame(true);
+        Caster->SetCastHiddenShadow(true);
+        Caster->SetRenderInMainPass(false);
+        Caster->SetRenderInDepthPass(false);
+        Caster->SetVisibleInRayTracing(false);
+        Caster->SetAffectDistanceFieldLighting(false);
+        Caster->SetAffectDynamicIndirectLighting(false);
+        Caster->ComponentTags.Add(TEXT("NoHitFlash"));
+        Caster->ComponentTags.Add(TEXT("Rogue.NoVisualMotion"));
+        Caster->ComponentTags.Add(TEXT("Rogue.ShadowProxy"));
+        Caster->SetupAttachment(&Source);
+    }
+    else if (Caster->GetAttachParent() != &Source &&
+        !Caster->AttachToComponent(&Source, FAttachmentTransformRules::KeepRelativeTransform)) return;
+
+    if (!bBroom)
+    {
+        // Keep the boots at floor height across body variants without inflating wide hats.
+        const FBox Box = Mesh->GetBoundingBox();
+        const FBox Rest = Shape->GetBoundingBox();
+        const FVector Scale = Box.GetSize() / Rest.GetSize();
+        const FVector Fit(FMath::Clamp(Scale.X, .93, 1.10), Scale.Y, Scale.Z);
+        Caster->SetRelativeScale3D(Fit);
+        Caster->SetRelativeLocation(Box.GetCenter() - Rest.GetCenter() * Fit);
+    }
+    if (!Caster->IsRegistered()) Caster->RegisterComponent();
+    if (!Caster->IsRegistered()) return;
+    Caster->SetCastShadow(true);
+    Source.SetCastShadow(false);
+}
+
+void URogueEnemyPresentationComponent::StopShadowProxies()
+{
+    // Hidden casters can still shadow the map after their pooled actor is hidden.
+    for (UStaticMeshComponent* Caster : { BroomCaster.Get(), BodyCaster.Get() })
+    {
+        if (!IsValid(Caster) || !Caster->CastShadow) continue;
+        Caster->SetCastShadow(false);
+        if (auto* Source = Cast<UStaticMeshComponent>(Caster->GetAttachParent())) Source->SetCastShadow(true);
+    }
+}
 ARogueEnemyEffectVisual* URogueEnemyPresentationComponent::EnsureVisual(TObjectPtr<ARogueEnemyEffectVisual>& V,TSubclassOf<ARogueEnemyEffectVisual> C)
 {
     if (!V&&C&&GetNetMode()!=NM_DedicatedServer)
@@ -24,6 +116,8 @@ ARogueEnemyEffectVisual* URogueEnemyPresentationComponent::EnsureVisual(TObjectP
 }
 void URogueEnemyPresentationComponent::ResetForPool()
 {
+    StopShadowProxies();
+    bHasBillboard=false;
     RestoreBossSurfaces();
     SetCrowdShade(false);
     RestoreVisualPose();Poses.Reset();SmoothedVelocity=FVector::ZeroVector;SmoothedTurn=0;
@@ -95,6 +189,7 @@ void URogueEnemyPresentationComponent::TickComponent(float D,ELevelTick T,FActor
 }
 void URogueEnemyPresentationComponent::EndPlay(const EEndPlayReason::Type R)
 {
+    StopShadowProxies();
     RestoreBossSurfaces();
     if (BossVisual) BossVisual->Destroy();
     if (FlyingVisual) FlyingVisual->Destroy();
@@ -106,7 +201,8 @@ void URogueEnemyPresentationComponent::SetCrowdShade(bool bEnable)
     if (bCrowdShaded == bEnable) return;
     bCrowdShaded = bEnable;
     for (auto* Mesh : TInlineComponentArray<UMeshComponent*>(GetOwner()))
-        if (!Mesh->ComponentHasTag(TEXT("Rogue.RoleAccessory")) && !Mesh->ComponentHasTag(TEXT("Rogue.DamageArea")))
+        if (!Mesh->ComponentHasTag(TEXT("Rogue.RoleAccessory")) && !Mesh->ComponentHasTag(TEXT("Rogue.DamageArea")) &&
+            !Mesh->ComponentHasTag(TEXT("Rogue.ShadowProxy")))
             Mesh->SetCustomPrimitiveDataFloat(18, bEnable ? 1.f : 0.f);
 }
 
@@ -153,15 +249,22 @@ void URogueEnemyPresentationComponent::RestoreBossSurfaces()
 void URogueEnemyPresentationComponent::CacheVisualRoots()
 {
     auto* E=Cast<ARogueEnemy>(GetOwner());if(!E)return;
+    const int32 Mask = !E->IsBoss() && GetNetMode() != NM_DedicatedServer && FApp::CanEverRender()
+        ? RogueEnemyShadows::ProxyMask.GetValueOnGameThread() : 0;
     for(auto* M:TInlineComponentArray<UMeshComponent*>(E))
     {
         // Leave skeletal animation/network smoothing in charge of rigged meshes.
-        const auto* Static=Cast<UStaticMeshComponent>(M);if(!Static||!Static->GetStaticMesh())continue;
+        auto* Static=Cast<UStaticMeshComponent>(M);if(!Static||!Static->GetStaticMesh())continue;
+        if (Mask) StartShadowProxy(*Static, Mask);
         if(M->GetFName()==TEXT("ShockPillarMesh")||M->ComponentHasTag(TEXT("Rogue.DamageArea"))||M->ComponentHasTag(TEXT("Rogue.NoVisualMotion")))continue;
         bool ParentMoves=false;
         for(auto* P=M->GetAttachParent();P;P=P->GetAttachParent())
             if(Cast<UMeshComponent>(P)){ParentMoves=true;break;}
-        if(!ParentMoves)Poses.Add({M,M->GetRelativeLocation(),M->GetRelativeRotation().Quaternion()});
+        if(!ParentMoves)
+        {
+            Poses.Add({M,M->GetRelativeLocation(),M->GetRelativeRotation().Quaternion()});
+            bHasBillboard |= M->ComponentHasTag(TEXT("Rogue.RoleBillboard"));
+        }
     }
 }
 void URogueEnemyPresentationComponent::RestoreVisualPose()
@@ -217,9 +320,7 @@ void URogueEnemyPresentationComponent::UpdateVisualMotion(float Delta)
     // No transform dirties for idle bodies: they retain their authored pose.
     if(Velocity.SizeSquared2D()<1.f&&SmoothedVelocity.SizeSquared2D()<1.f&&FMath::Abs(Turn)<.2f&&FMath::Abs(SmoothedTurn)<.002f&&AttackAge>=.48f&&HitAge>=.20f&&LanternLift<.015f)
     {
-        static const FName BillboardTag(TEXT("Rogue.RoleBillboard"));
-        const bool HasBillboard=Poses.ContainsByPredicate([](const FVisualPose& P){const auto* M=P.Mesh.Get();return M&&M->ComponentHasTag(BillboardTag);});
-        if(!HasBillboard){RestoreVisualPose();return;}
+        if(!bHasBillboard){RestoreVisualPose();return;}
     }
     bool bNear=true;FVector CameraLocation=FVector::ZeroVector;bool bHasCamera=false;
     if(const auto* PC=GetWorld()->GetFirstPlayerController();PC&&PC->PlayerCameraManager)

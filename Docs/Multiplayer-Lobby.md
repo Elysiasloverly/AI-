@@ -14,7 +14,7 @@
 
 ## 地图与个人存档
 
-大厅复用 `/Game/Map/MainMenu`，通过 URL 的 `game` 选项临时使用 `RogueLobbyGameMode`，不新增地图。开始后服务端带所有连接者进入 `/Game/Map/Battle_Night`，清除大厅的 GameMode 覆盖，使用战斗地图自己的规则。
+大厅复用 `/Game/Map/MainMenu`，用 URL 的 `game` 选项临时使用 `RogueLobbyGameMode`。开局由服务端从白天地图池选图，清除大厅模式覆盖，全员使用战斗地图自己的规则。
 
 大厅 PlayerState 只保存昵称、房主标记与准备状态。战斗开始后仍由原有成长握手提交每位玩家自己的本地升级树快照，不使用房主进度替换客户端进度。
 
